@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Safety Circuit Trainer</title>
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --ink:#111827; --ink2:#4b5563; --ink3:#6b7280; --line:#e5e7eb; --line2:#d1d5db;
+  --accent:#1d4ed8; --accent-ink:#ffffff; --chip:#eef2ff;
+  --live:#15803d; --live-bg:#dcfce7; --dead:#b91c1c; --dead-bg:#fee2e2; --ret:#1d4ed8; --ret-bg:#dbeafe;
+  --cand:#d97706; --cand-bg:#fef3c7; --fault:#c026d3; --ref:#0f766e;
+  --lcd:#d9e4d0; --lcd-ink:#1f2a1a; --paper:#ffffff; --stage:#e9ebef;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --panel:#171a21; --ink:#e5e7eb; --ink2:#a3aab8; --ink3:#8a92a3; --line:#262b35; --line2:#343a46;
+    --accent:#6b8cff; --accent-ink:#0b1020; --chip:#1e2433;
+    --live:#4ade80; --live-bg:#12301e; --dead:#f87171; --dead-bg:#3a1517; --ret:#7aa2ff; --ret-bg:#18233d;
+    --cand:#fbbf24; --cand-bg:#3a2d0c; --fault:#e879f9; --ref:#2dd4bf;
+    --lcd:#c9d6bd; --lcd-ink:#1a2414; --stage:#0b0d11;
+    --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{ color-scheme:dark;
+    --bg:#0f1115; --panel:#171a21; --ink:#e5e7eb; --ink2:#a3aab8; --ink3:#8a92a3; --line:#262b35; --line2:#343a46;
+    --accent:#6b8cff; --accent-ink:#0b1020; --chip:#1e2433;
+    --live:#4ade80; --live-bg:#12301e; --dead:#f87171; --dead-bg:#3a1517; --ret:#7aa2ff; --ret-bg:#18233d;
+    --cand:#fbbf24; --cand-bg:#3a2d0c; --fault:#e879f9; --ref:#2dd4bf;
+    --lcd:#c9d6bd; --lcd-ink:#1a2414; --stage:#0b0d11;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+header{display:flex;align-items:center;gap:10px;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+header h1{font-size:15px;margin:0;white-space:nowrap;font-weight:650;letter-spacing:.1px}
+header .dwg{color:var(--ink3);font-size:12px;white-space:nowrap}
+.spacer{flex:1}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:9px;padding:8px 12px;min-height:38px;cursor:pointer;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.small{min-height:30px;padding:4px 9px;font-size:13px;border-radius:7px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:7px 12px;min-height:36px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+main{display:grid;grid-template-columns:1fr minmax(330px,380px);min-height:480px}
+@media (max-width:900px){ main{grid-template-columns:1fr;grid-template-rows:minmax(0,56%) minmax(0,44%);min-height:0} #viewport{min-height:0} header .dwg{display:none} }
+@media (max-width:560px){ header{flex-wrap:wrap;row-gap:6px} header h1{font-size:14px} header .spacer{display:none} #btnNotes{margin-left:auto} #sheetSel{max-width:150px} .legend{display:none!important} }
+
+/* viewer */
+.viewer{position:relative;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;background:var(--stage)}
+.sheetbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto;scrollbar-width:none}
+.sheetbar::-webkit-scrollbar{display:none}
+.tab{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;white-space:nowrap;min-height:32px}
+.tab[aria-current="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cand);margin-left:6px;vertical-align:middle}
+select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;min-height:34px}
+#viewport{position:relative;flex:1;min-height:360px;overflow:hidden;touch-action:none;cursor:grab}
+#viewport.dragging{cursor:grabbing}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#stage img{display:block;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none;background:var(--paper);box-shadow:0 2px 18px rgba(0,0,0,.18)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #stage img{filter:invert(.92) hue-rotate(180deg)} }
+:root[data-theme="dark"] #stage img{filter:invert(.92) hue-rotate(180deg)}
+#overlay{position:absolute;left:0;top:0;overflow:visible;max-width:none}
+.zoomctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zoomctl button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);box-shadow:var(--shadow);font-size:18px;cursor:pointer}
+.backchip{position:absolute;left:10px;top:10px;z-index:5;display:none}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:7px 12px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6;max-width:90%;text-align:center}
+.toast.show{opacity:.95}
+.legend{position:absolute;left:10px;bottom:10px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;max-width:calc(100% - 80px);z-index:4}
+.legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%}
+
+/* svg marks */
+.hs-hit{fill:transparent;cursor:pointer}
+.hs-ring{fill:color-mix(in srgb,var(--panel) 35%,transparent);stroke:#2563eb;opacity:.55}
+.hs.board .hs-ring{stroke:#7c3aed;stroke-dasharray:3 2}
+.hs.device .hs-ring{stroke:#0891b2}
+.hs:hover .hs-ring{opacity:1}
+.hs.sel .hs-ring{opacity:1}
+.ref-shape{fill:color-mix(in srgb,var(--ref) 18%,transparent);stroke:var(--ref);cursor:pointer}
+.led-shape{fill:color-mix(in srgb,#f59e0b 22%,transparent);stroke:#b45309;cursor:pointer}
+.mk-live{fill:var(--live);stroke:#fff}
+.mk-dead{fill:#fff;stroke:var(--dead)}
+.mk-ret{fill:var(--ret);stroke:#fff}
+.mk-sib{fill:none;stroke-dasharray:2 2}
+.mk-cand{fill:none;stroke:var(--cand);stroke-dasharray:4 3}
+.mk-pulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:1}}
+.mk-fault{fill:none;stroke:var(--fault)}
+.probe-red{fill:#dc2626;stroke:#fff}
+.probe-black{fill:#111;stroke:#fff}
+.lbl{font:600 1px sans-serif;paint-order:stroke;stroke:var(--panel);fill:var(--ink)}
+
+/* side panel */
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;padding-bottom:env(safe-area-inset-bottom)}
+@media (max-width:900px){ aside{border-left:0;border-top:1px solid var(--line)} }
+section{padding:12px 14px;border-bottom:1px solid var(--line)}
+section h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--ink3);margin:0 0 8px;font-weight:650;display:flex;align-items:center;gap:8px}
+section h2 .grow{flex:1}
+.symptom{font-size:15px;font-weight:600;margin:0 0 4px}
+.muted{color:var(--ink2)}
+.small{font-size:12.5px}
+.meter{background:#2b2f36;border-radius:14px;padding:10px;color:#e5e7eb}
+.lcd{background:var(--lcd);color:var(--lcd-ink);border-radius:8px;padding:8px 12px;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;display:flex;align-items:baseline;justify-content:space-between;min-height:62px;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.lcd .val{font-size:34px;font-weight:600;letter-spacing:1px}
+.lcd .unit{font-size:14px;opacity:.8}
+.lcd .mode{font-size:11px;opacity:.7;align-self:flex-start}
+.probes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.probe{border:2px solid transparent;border-radius:10px;background:#3a3f48;padding:7px 9px;text-align:left;cursor:pointer;min-height:54px;color:#e5e7eb}
+.probe .k{font-size:11px;text-transform:uppercase;letter-spacing:.6px;opacity:.75;display:flex;align-items:center;gap:6px}
+.probe .k i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.probe .v{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.probe .s{font-size:11px;opacity:.7}
+.probe.active{border-color:#fbbf24}
+.meter .hint{font-size:12px;color:#c8ccd4;margin-top:8px}
+.guide{background:var(--chip);border-radius:10px;padding:10px 12px}
+.guide p{margin:0 0 6px}
+.guide p:last-child{margin-bottom:0}
+.guide .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bracket{border:1px dashed var(--cand);background:var(--cand-bg);border-radius:10px;padding:9px 11px;margin-top:8px;font-size:13px}
+.bracket b{font-weight:650}
+.bracket ul{margin:5px 0 0;padding-left:18px}
+.bracket li{margin:1px 0}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.log li{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.log .top{display:flex;gap:8px;align-items:baseline}
+.log .n{color:var(--ink3);font-size:12px;min-width:20px}
+.log .pair{flex:1;font-size:13px}
+.log .rv{font-family:ui-monospace,Menlo,monospace;font-weight:650}
+.tag{display:inline-block;font-size:11px;font-weight:650;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.tag.live{background:var(--live-bg);color:var(--live)}
+.tag.dead{background:var(--dead-bg);color:var(--dead)}
+.tag.ret{background:var(--ret-bg);color:var(--ret)}
+.tag.neu{background:var(--chip);color:var(--ink2)}
+.tag.cand{background:var(--cand-bg);color:var(--cand)}
+.proves{margin-top:6px;display:grid;grid-template-columns:auto 1fr;gap:3px 8px;font-size:12.5px}
+.proves dt{color:var(--ink3);font-weight:600}
+.proves dd{margin:0}
+.proves dd.inf{color:var(--ink2);font-style:italic}
+.empty{color:var(--ink3);font-size:13px}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ledrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.led{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:7px;padding:3px 7px;font-size:12px}
+.led i{width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.led.on i{background:#22c55e;box-shadow:0 0 6px #22c55e}
+.led.off i{background:#4b5563}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.open{display:flex}
+.card{background:var(--panel);border-radius:16px;max-width:620px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.card .hd{padding:16px 18px 6px}
+.card .hd h3{margin:0;font-size:18px}
+.card .bd{padding:6px 18px 12px}
+.card .ft{padding:12px 18px 16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 14px}
+.opt{border:1.5px solid var(--line2);border-radius:11px;padding:10px;text-align:left;cursor:pointer;background:var(--panel);min-height:58px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--chip)}
+.opt b{display:block;font-size:14px}
+.opt span{font-size:12px;color:var(--ink3)}
+.faultlist{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.faultlist h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3)}
+.fitem{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:9px 10px;cursor:pointer;background:var(--panel);text-align:left;min-height:42px}
+.fitem:hover{border-color:var(--accent)}
+.fitem.inb{border-color:var(--cand);background:var(--cand-bg)}
+.notes li{margin:4px 0}
+.kbd{font-family:ui-monospace,Menlo,monospace;background:var(--chip);border-radius:5px;padding:0 5px}
+.debrief-ok{background:var(--live-bg);color:var(--live);border-radius:10px;padding:10px 12px;font-weight:600;margin-bottom:10px}
+.debrief-no{background:var(--dead-bg);color:var(--dead);border-radius:10px;padding:10px 12px;font-weight:600;margin-bottom:10px}
+ol.seq{padding-left:20px;margin:6px 0}
+ol.seq li{margin:2px 0;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Safety Circuit Trainer</h1>
+    <span class="dwg">Print S44100160 · Safety chain exercise</span>
+    <span class="spacer"></span>
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="mGuided" aria-pressed="true">Guided</button>
+      <button id="mChallenge" aria-pressed="false">Challenge</button>
+    </div>
+    <button class="btn ghost small" id="btnNotes" title="Model notes">Model notes</button>
+  </header>
+  <main>
+    <div class="viewer">
+      <div class="sheetbar" id="sheetbar"></div>
+      <div id="viewport">
+        <div id="stage"><img id="sheetImg" alt="Schematic sheet"><svg id="overlay" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <button class="btn small backchip" id="backChip">← Back</button>
+        <div class="toast" id="toast"></div>
+        <div class="zoomctl">
+          <button id="zIn" aria-label="Zoom in">+</button>
+          <button id="zOut" aria-label="Zoom out">−</button>
+          <button id="zFit" aria-label="Fit sheet" style="font-size:13px">Fit</button>
+        </div>
+        <div class="legend" id="legend">
+          <span><i style="background:var(--live)"></i>Voltage confirmed</span>
+          <span><i style="background:#fff;border:2px solid var(--dead)"></i>No voltage</span>
+          <span><i style="background:var(--ret)"></i>Verified return</span>
+          <span class="gonly"><i style="border:2px dashed var(--cand)"></i>Inside bracket</span>
+          <span><i style="background:color-mix(in srgb,var(--ref) 30%,transparent);border:1.5px solid var(--ref);border-radius:2px"></i>Sheet link</span>
+        </div>
+      </div>
+    </div>
+    <aside id="side">
+      <section id="secEx">
+        <h2><span class="grow">Exercise</span><button class="btn small" id="btnNew">New exercise</button></h2>
+        <p class="symptom" id="symptom"></p>
+        <p class="muted small" id="condition"></p>
+        <div class="ledrow" id="ledrow"></div>
+      </section>
+      <section>
+        <h2><span class="grow">Meter · V AC</span><button class="btn small" id="btnClearProbes">Lift probes</button></h2>
+        <div class="meter">
+          <div class="lcd"><span class="mode">V~</span><span class="val" id="lcdVal">– – –</span><span class="unit">VAC</span></div>
+          <div class="probes">
+            <button class="probe active" id="pRed"><div class="k"><i style="background:#dc2626"></i>Red probe</div><div class="v" id="pRedV">tap a point</div><div class="s" id="pRedS">&nbsp;</div></button>
+            <button class="probe" id="pBlack"><div class="k"><i style="background:#111;border:1px solid #888"></i>Black probe</div><div class="v" id="pBlackV">tap a point</div><div class="s" id="pBlackS">&nbsp;</div></button>
+          </div>
+          <div class="hint" id="meterHint">Tap a terminal on the print to place the highlighted probe. Tap a probe box to choose which one moves.</div>
+        </div>
+      </section>
+      <section id="secGuide">
+        <h2 id="guideTitle">Guide</h2>
+        <div class="guide" id="guide"></div>
+        <div id="bracketBox"></div>
+      </section>
+      <section>
+        <h2><span class="grow">Readings</span><span id="readCount" class="muted" style="text-transform:none;letter-spacing:0"></span></h2>
+        <ul class="log" id="log"></ul>
+      </section>
+      <section>
+        <div class="row">
+          <button class="btn primary" id="btnCall">Call the fault</button>
+          <button class="btn" id="btnReset">Clear readings</button>
+          <span id="resetConfirm" hidden class="row"><span class="small muted">Clear all readings?</span><button class="btn small" id="btnResetYes">Clear</button><button class="btn small ghost" id="btnResetNo">Cancel</button></span>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="startModal"><div class="card">
+  <div class="hd"><h3>Start an exercise</h3></div>
+  <div class="bd">
+    <p class="muted" style="margin-top:4px">The simulator has one hidden open in the safety chain or in a circuit that feeds it. You get the symptom and must find the open with a meter on the real print.</p>
+    <b>Mode</b>
+    <div class="opts" id="optMode">
+      <button class="opt" data-v="guided" aria-pressed="true"><b>Guided</b><span>Prompts after each reading, explains what it proves, offers hints</span></button>
+      <button class="opt" data-v="challenge" aria-pressed="false"><b>Challenge</b><span>Same print and meter. You choose every test, with a debrief at the end</span></button>
+    </div>
+    <b>Exercise</b>
+    <div class="opts" id="optFault"></div>
+  </div>
+  <div class="ft"><button class="btn primary" id="btnStart">Start</button></div>
+</div></div>
+
+<div class="modal" id="callModal"><div class="card">
+  <div class="hd"><h3>Call the fault</h3><p class="muted small" style="margin:4px 0 0">Which component or conductor is open? <span id="callHint"></span></p></div>
+  <div class="bd"><div class="faultlist" id="faultList"></div></div>
+  <div class="ft"><button class="btn" data-close>Keep testing</button></div>
+</div></div>
+
+<div class="modal" id="debriefModal"><div class="card">
+  <div class="hd"><h3 id="dbTitle">Debrief</h3></div>
+  <div class="bd" id="dbBody"></div>
+  <div class="ft"><button class="btn" id="dbShow">Show on print</button><button class="btn" data-close>Close</button><button class="btn primary" id="dbNew">New exercise</button></div>
+</div></div>
+
+<div class="modal" id="notesModal"><div class="card">
+  <div class="hd"><h3>Model notes</h3></div>
+  <div class="bd" id="notesBody"></div>
+  <div class="ft"><button class="btn primary" data-close>Close</button></div>
+</div></div>
+
+<script>
+const MODEL = /*__MODEL__*/null;
+const SHEETS = /*__SHEETS__*/null;   // {num: dataURI}
+const TITLES = /*__TITLES__*/null;   // {num: title}
+const IMG_DPI = 200;
+</script>
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const NOM = MODEL.meta.nominal;
+const K = IMG_DPI / MODEL.meta.coordDpi;          // model coords -> image px
+const SVGNS = "http://www.w3.org/2000/svg";
+const LIVE_T = 0.8 * NOM, DEAD_T = 0.1 * NOM;
+const EX_SHEETS = [5, 7, 8, 15];
+
+/* ---------------- model prep ---------------- */
+const nodes = MODEL.nodes;
+const nodeIds = Object.keys(nodes);
+const els = MODEL.elements;
+const elById = Object.fromEntries(els.map(e => [e.id, e]));
+const hsList = [];       // {key,node,sheet,x,y,label}
+for (const id of nodeIds) {
+  (nodes[id].hs || []).forEach((h, i) => hsList.push({ key: id + "#" + i, node: id, sheet: h[0], x: h[1] * K, y: h[2] * K, label: h[3] }));
+}
+const hsByKey = Object.fromEntries(hsList.map(h => [h.key, h]));
+const pairEl = {};
+for (const e of els) { pairEl[e.a + "|" + e.b] = e; pairEl[e.b + "|" + e.a] = e; }
+const paths = MODEL.paths.map(p => ({ ...p, idx: Object.fromEntries(p.nodes.map((n, i) => [n, i])) }));
+function pathElements(p, i, j) { const out = []; for (let k = i; k < j; k++) { const e = pairEl[p.nodes[k] + "|" + p.nodes[k + 1]]; if (e) out.push(e); } return out; }
+const testable = id => !nodes[id].internal && !nodes[id].return;
+const nodeSheetLbl = id => { const h = (nodes[id].hs || [])[0]; return h ? `${h[3]} (sheet ${h[0]})` : id; };
+
+/* ---------------- solver ---------------- */
+function conductance(e, relays, fault) {
+  if (fault && e.id === fault) return 0;
+  switch (e.kind) {
+    case "wire": return 50;
+    case "contact": return 20;
+    case "fuse": return 10;
+    case "open": return 0;
+    case "relay": return relays[e.relay] ? 20 : 0;
+    case "coil": case "load": return 1 / e.ohms;
+  }
+  return 0;
+}
+function solve(fault, meter) {
+  const fixed = { TCX13: NOM, GND: 0 };
+  const unk = nodeIds.filter(n => !(n in fixed));
+  const ix = Object.fromEntries(unk.map((n, i) => [n, i]));
+  let relays = { SDOOR: true, SDOOR20: true, CDOOR: true, CDOOR20: true };
+  let V;
+  for (let iter = 0; iter < 6; iter++) {
+    const n = unk.length;
+    const A = Array.from({ length: n }, () => new Float64Array(n + 1));
+    const stamp = (a, b, g) => {
+      if (!g) return;
+      const ia = ix[a], ib = ix[b];
+      if (ia !== undefined) { A[ia][ia] += g; if (ib !== undefined) A[ia][ib] -= g; else A[ia][n] += g * fixed[b]; }
+      if (ib !== undefined) { A[ib][ib] += g; if (ia !== undefined) A[ib][ia] -= g; else A[ib][n] += g * fixed[a]; }
+    };
+    for (const e of els) stamp(e.a, e.b, conductance(e, relays, fault));
+    for (const u of unk) stamp(u, "GND", 1e-9);
+    if (meter && meter[0] !== meter[1]) stamp(meter[0], meter[1], 1e-7);
+    // gaussian elimination with partial pivoting
+    for (let c = 0; c < n; c++) {
+      let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+      if (p !== c) { const t = A[p]; A[p] = A[c]; A[c] = t; }
+      const pv = A[c][c]; if (Math.abs(pv) < 1e-30) continue;
+      for (let r = c + 1; r < n; r++) { const f = A[r][c] / pv; if (!f) continue; for (let k = c; k <= n; k++) A[r][k] -= f * A[c][k]; }
+    }
+    const x = new Float64Array(n);
+    for (let r = n - 1; r >= 0; r--) { let s = A[r][n]; for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k]; x[r] = Math.abs(A[r][r]) < 1e-30 ? 0 : s / A[r][r]; }
+    V = { ...fixed }; unk.forEach((u, i) => V[u] = x[i]);
+    const next = {};
+    for (const e of els) if (e.kind === "coil") next[e.relay] = Math.abs(V[e.a] - V[e.b]) > 0.6 * NOM;
+    const same = Object.keys(relays).every(k => relays[k] === next[k]);
+    relays = next;
+    if (same) break;
+  }
+  return { V, relays };
+}
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
+function measure(nA, nB, salt) {
+  const { V } = solve(state.fault.element, [nA, nB]);
+  let v = Math.abs(V[nA] - V[nB]);
+  const r = hashStr(nA + "|" + nB + "|" + salt);
+  if (v > 5) v = v * (0.994 + 0.008 * r); else v = v + 0.25 * r;
+  return v;
+}
+
+/* ---------------- state ---------------- */
+const state = {
+  mode: "guided", fault: null, faultChoice: "random",
+  probes: { red: null, black: null }, active: "red",
+  readings: [], marks: {}, verified: {}, leds: {}, calls: 0, solved: false,
+  sheet: 8, history: [], hintKeys: [], revealEl: null
+};
+let ledTruth = {};
+
+/* ---------------- viewer ---------------- */
+const vp = $("#viewport"), stage = $("#stage"), img = $("#sheetImg"), svg = $("#overlay");
+let view = { s: 0.3, x: 0, y: 0 }, imgW = 3306, imgH = 2337;
+function applyView() { stage.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.s})`; scheduleMarkScale(); }
+let scaleRaf = 0;
+function scheduleMarkScale() { if (scaleRaf) return; scaleRaf = requestAnimationFrame(() => { scaleRaf = 0; scaleMarks(); }); }
+let userMoved = false, fitPending = false;
+function fit() {
+  const r = vp.getBoundingClientRect();
+  if (r.width < 20 || r.height < 20) { fitPending = true; return; }   // frame not laid out yet: fit once it has a size
+  fitPending = false; userMoved = false;
+  const s = Math.min(r.width / imgW, r.height / imgH) * 0.98;
+  view = { s, x: (r.width - imgW * s) / 2, y: (r.height - imgH * s) / 2 }; applyView();
+}
+function zoomAt(f, cx, cy) {
+  userMoved = true;
+  const ns = Math.max(0.08, Math.min(3, view.s * f));
+  const k = ns / view.s; view.x = cx - (cx - view.x) * k; view.y = cy - (cy - view.y) * k; view.s = ns; applyView();
+}
+function centerOn(x, y, s) {
+  const r = vp.getBoundingClientRect(); if (s) view.s = s; userMoved = true;
+  view.x = r.width / 2 - x * view.s; view.y = r.height / 2 - y * view.s; applyView();
+}
+$("#zIn").onclick = () => { const r = vp.getBoundingClientRect(); zoomAt(1.4, r.width / 2, r.height / 2); };
+$("#zOut").onclick = () => { const r = vp.getBoundingClientRect(); zoomAt(1 / 1.4, r.width / 2, r.height / 2); };
+$("#zFit").onclick = fit;
+vp.addEventListener("wheel", e => { e.preventDefault(); const r = vp.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0022)), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+const ptrs = new Map(); let gesture = null;
+vp.addEventListener("pointerdown", e => {
+  if (e.target.closest(".zoomctl,.backchip")) return;
+  vp.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() });
+  if (ptrs.size === 1) gesture = { type: "pan", moved: false, vx: view.x, vy: view.y, target: e.target };
+  else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; gesture = { type: "pinch", d: Math.hypot(a.x - b.x, a.y - b.y), s: view.s, vx: view.x, vy: view.y, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, moved: true }; }
+});
+vp.addEventListener("pointermove", e => {
+  const p = ptrs.get(e.pointerId); if (!p || !gesture) return;
+  p.x = e.clientX; p.y = e.clientY;
+  if (gesture.type === "pan" && ptrs.size === 1) {
+    const dx = p.x - p.x0, dy = p.y - p.y0;
+    if (!gesture.moved && Math.hypot(dx, dy) > 8) { gesture.moved = true; vp.classList.add("dragging"); }
+    if (gesture.moved) { userMoved = true; view.x = gesture.vx + dx; view.y = gesture.vy + dy; applyView(); }
+  } else if (gesture.type === "pinch" && ptrs.size >= 2) {
+    const [a, b] = [...ptrs.values()]; const r = vp.getBoundingClientRect();
+    const d = Math.hypot(a.x - b.x, a.y - b.y); const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const ns = Math.max(0.08, Math.min(3, gesture.s * d / gesture.d)); const k = ns / gesture.s;
+    const ox = gesture.mx - r.left, oy = gesture.my - r.top;
+    view.s = ns; view.x = ox - (ox - gesture.vx) * k + (mx - gesture.mx); view.y = oy - (oy - gesture.vy) * k + (my - gesture.my); applyView();
+  }
+});
+function endPtr(e) {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  ptrs.delete(e.pointerId);
+  if (gesture && gesture.type === "pan" && !gesture.moved && ptrs.size === 0 && e.type === "pointerup") {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const t = el && el.closest("[data-k]");
+    if (t) onTap(t.dataset.k, t.dataset.t);
+  }
+  if (ptrs.size === 0) { gesture = null; vp.classList.remove("dragging"); }
+  else if (ptrs.size === 1) { const q = [...ptrs.values()][0]; q.x0 = q.x; q.y0 = q.y; gesture = { type: "pan", moved: true, vx: view.x, vy: view.y }; }
+}
+vp.addEventListener("pointerup", endPtr); vp.addEventListener("pointercancel", endPtr);
+let lastTap = 0;
+vp.addEventListener("dblclick", e => { const r = vp.getBoundingClientRect(); zoomAt(1.8, e.clientX - r.left, e.clientY - r.top); });
+let lastSize = [0, 0];
+new ResizeObserver(() => {
+  const r = vp.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return;
+  const [w0, h0] = lastSize; lastSize = [r.width, r.height];
+  if (fitPending || !userMoved || !w0) { fit(); return; }
+  view.x += (r.width - w0) / 2; view.y += (r.height - h0) / 2; applyView();   // keep the same spot centred
+}).observe(vp);
+
+/* ---------------- sheets ---------------- */
+const sheetNums = Object.keys(SHEETS).map(Number).sort((a, b) => a - b);
+function buildSheetbar() {
+  const bar = $("#sheetbar"); bar.innerHTML = "";
+  const sel = document.createElement("select"); sel.id = "sheetSel"; sel.setAttribute("aria-label", "All sheets");
+  for (const n of sheetNums) { const o = document.createElement("option"); o.value = n; o.textContent = `${n} · ${TITLES[n] || "Sheet " + n}`; sel.appendChild(o); }
+  sel.onchange = () => goSheet(+sel.value, null, true);
+  bar.appendChild(sel);
+  for (const n of EX_SHEETS) {
+    const b = document.createElement("button"); b.className = "tab"; b.dataset.sheet = n;
+    b.innerHTML = `${n} · ${TITLES[n] || ""}`;
+    b.onclick = () => goSheet(n, null, true);
+    bar.appendChild(b);
+  }
+}
+function goSheet(n, focus, pushHist, pulse) {
+  if (pushHist && n !== state.sheet) state.history.push({ sheet: state.sheet, view: { ...view } });
+  const changed = n !== state.sheet || !img.src;
+  state.sheet = n;
+  $("#sheetSel").value = n;
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-current", +t.dataset.sheet === n ? "true" : "false"));
+  $("#backChip").style.display = state.history.length ? "block" : "none";
+  const after = () => {
+    drawOverlay();
+    if (focus) { centerOn(focus[0], focus[1], Math.max(view.s, 0.55)); if (pulse) flashAt(focus[0], focus[1]); }
+    else if (changed) fit();
+  };
+  if (img.dataset.sheet != n) {
+    img.onload = () => { imgW = img.naturalWidth; imgH = img.naturalHeight; img.style.width = imgW + "px"; img.style.height = imgH + "px"; stage.style.width = imgW + "px"; stage.style.height = imgH + "px"; svg.setAttribute("width", imgW); svg.setAttribute("height", imgH); svg.setAttribute("viewBox", `0 0 ${imgW} ${imgH}`); after(); if (goSheet.then) { goSheet.then(); goSheet.then = null; } };
+    img.dataset.sheet = n; img.src = SHEETS[n];
+  } else { after(); if (goSheet.then) { goSheet.then(); goSheet.then = null; } }
+}
+$("#backChip").onclick = () => {
+  const h = state.history.pop(); if (!h) return;
+  goSheet.then = () => { view = h.view; applyView(); };
+  goSheet(h.sheet, null, false);
+};
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ---------------- overlay drawing ---------------- */
+let scalables = [];
+function mk(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+function scalable(el, kind, base) { scalables.push({ el, kind, base }); return el; }
+function scaleMarks() {
+  const s = view.s;
+  for (const it of scalables) {
+    const px = it.base / s;
+    if (it.kind === "r") it.el.setAttribute("r", px);
+    else if (it.kind === "sw") it.el.setAttribute("stroke-width", px);
+    else if (it.kind === "fs") it.el.setAttribute("font-size", px);
+    else if (it.kind === "sq") { const c = it.el._c; it.el.setAttribute("x", c[0] - px); it.el.setAttribute("y", c[1] - px); it.el.setAttribute("width", px * 2); it.el.setAttribute("height", px * 2); }
+    else if (it.kind === "dia") { const c = it.el._c; it.el.setAttribute("points", `${c[0]},${c[1] - px} ${c[0] + px},${c[1]} ${c[0]},${c[1] + px} ${c[0] - px},${c[1]}`); }
+    else if (it.kind === "pin") { const c = it.el._c; const r = px; it.el.setAttribute("d", `M${c[0]},${c[1]} l${-r * .55},${-r * 1.6} a${r * .62},${r * .62} 0 1 1 ${r * 1.1},0 z`); }
+    else if (it.kind === "dash") it.el.setAttribute("stroke-dasharray", `${4 / s} ${3 / s}`);
+  }
+}
+function circ(x, y, r, cls, sw) { const c = mk("circle", { cx: x, cy: y, class: cls }); scalable(c, "r", r); if (sw) scalable(c, "sw", sw); return c; }
+function drawOverlay() {
+  svg.innerHTML = ""; scalables = [];
+  const n = state.sheet;
+  const g = s => mk("g", {}, s);
+  const gRefs = g(), gHs = g(), gMarks = g(), gProbes = g();
+  // sheet links
+  MODEL.refs.filter(r => r.from[0] === n).forEach((r, i) => {
+    const x = r.from[1] * K, y = r.from[2] * K;
+    const d = mk("polygon", { class: "ref-shape", "data-k": "ref:" + MODEL.refs.indexOf(r), "data-t": "ref" }, gRefs); d._c = [x, y];
+    scalable(d, "dia", 13); scalable(d, "sw", 2);
+  });
+  // LEDs
+  for (const [k, l] of Object.entries(MODEL.leds)) {
+    if (l.hs[0] !== n) continue;
+    const x = l.hs[1] * K, y = l.hs[2] * K;
+    const r = mk("rect", { class: "led-shape", rx: 3, "data-k": "led:" + k, "data-t": "led" }, gRefs); r._c = [x, y];
+    scalable(r, "sq", 11); scalable(r, "sw", 2);
+    const obs = state.leds[k];
+    if (obs !== undefined) { const c = circ(x, y, 5, "", 0); c.setAttribute("fill", obs ? "#22c55e" : "#4b5563"); gMarks.appendChild(c); }
+  }
+  // hotspots
+  for (const h of hsList) {
+    if (h.sheet !== n) continue;
+    const acc = nodes[h.node].access || "terminal";
+    const grp = mk("g", { class: `hs ${acc}` }, gHs);
+    const ring = circ(h.x, h.y, 9, "hs-ring", 2); grp.appendChild(ring);
+    const hit = circ(h.x, h.y, 22, "hs-hit"); hit.setAttribute("data-k", h.key); hit.setAttribute("data-t", "hs"); grp.appendChild(hit);
+  }
+  // marks
+  for (const h of hsList) {
+    if (h.sheet !== n) continue;
+    const m = state.marks[h.node];
+    if (m && m.how === "meter") {
+      if (m.key === h.key) { const c = circ(h.x, h.y, 8, m.status === "live" ? "mk-live" : "mk-dead", m.status === "live" ? 2 : 3.5); gMarks.appendChild(c); if (m.status === "dead") { const l = mk("line", { x1: h.x - 5 / view.s, y1: h.y + 5 / view.s, x2: h.x + 5 / view.s, y2: h.y - 5 / view.s, stroke: "var(--dead)", "stroke-linecap": "round" }, gMarks); scalable(l, "sw", 2.5); l._slash = [h.x, h.y]; } }
+      else { const c = circ(h.x, h.y, 12, "mk-sib", 1.5); c.setAttribute("stroke", m.status === "live" ? "var(--live)" : "var(--dead)"); scalable(c, "dash", 0); gMarks.appendChild(c); }
+    }
+    if (state.verified[h.key]) { const r = mk("rect", { class: "mk-ret" }, gMarks); r._c = [h.x, h.y]; scalable(r, "sq", 7); scalable(r, "sw", 2); }
+  }
+  // bracket candidates (guided)
+  if (state.mode === "guided") {
+    const cands = new Set(currentBrackets().flatMap(b => b.cands));
+    for (const h of hsList) {
+      if (h.sheet !== n || !cands.has(h.node)) continue;
+      const c = circ(h.x, h.y, 16, "mk-cand" + (state.hintKeys.includes(h.node) ? " mk-pulse" : ""), 2.5); scalable(c, "dash", 0); gMarks.appendChild(c);
+    }
+  }
+  // fault reveal
+  if (state.revealEl) { const e = elById[state.revealEl]; if (e.pos && e.pos[0] === n) { const c = circ(e.pos[1] * K, e.pos[2] * K, 26, "mk-fault mk-pulse", 5); gMarks.appendChild(c); } }
+  // probes
+  for (const col of ["black", "red"]) {
+    const k = state.probes[col]; if (!k) continue; const h = hsByKey[k]; if (h.sheet !== n) continue;
+    const p = mk("path", { class: "probe-" + col }, gProbes); p._c = [h.x, h.y]; scalable(p, "pin", 11); scalable(p, "sw", 1.5);
+  }
+  scaleMarks();
+  // fix slash endpoints after scale
+  gMarks.querySelectorAll("line").forEach(l => { const [x, y] = l._slash; const d = 5 / view.s; l.setAttribute("x1", x - d); l.setAttribute("y1", y + d); l.setAttribute("x2", x + d); l.setAttribute("y2", y - d); });
+}
+function flashAt(x, y) {
+  const c = circ(x, y, 30, "mk-cand mk-pulse", 4); svg.appendChild(c); scaleMarks();
+  setTimeout(() => c.remove(), 2400);
+}
+
+/* ---------------- interaction ---------------- */
+function onTap(k, type) {
+  if (type === "ref") { const r = MODEL.refs[+k.slice(4)]; toast(`Following ${r.label} → sheet ${r.to[0]}`); goSheet(r.to[0], [r.to[1] * K, r.to[2] * K], true, true); return; }
+  if (type === "led") { observeLed(k.slice(4)); return; }
+  placeProbe(k);
+}
+function placeProbe(k) {
+  const col = state.active;
+  state.probes[col] = k;
+  if (state.probes.red && state.probes.black) {
+    takeReading();
+    state.active = "red";
+  } else state.active = col === "red" ? "black" : "red";
+  state.hintKeys = [];
+  renderAll();
+}
+$("#pRed").onclick = () => { state.active = "red"; renderMeter(); };
+$("#pBlack").onclick = () => { state.active = "black"; renderMeter(); };
+$("#btnClearProbes").onclick = () => { state.probes = { red: null, black: null }; state.active = "red"; $("#lcdVal").textContent = "– – –"; renderMeter(); drawOverlay(); };
+
+function observeLed(k) {
+  const on = ledTruth[k];
+  const first = state.leds[k] === undefined;
+  state.leds[k] = on;
+  const l = MODEL.leds[k];
+  if (first) {
+    state.readings.push({ type: "led", led: k, on, n: state.readings.length + 1 });
+    if (state.marks[l.node] === undefined || state.marks[l.node].how === "led") state.marks[l.node] = { status: on ? "live" : "dead", how: "led", led: k };
+  }
+  toast(`${k} (${l.name}) LED is ${on ? "ON" : "OFF"}`);
+  renderAll();
+}
+
+function fmtV(v) { return v >= 100 ? v.toFixed(1) : v >= 10 ? v.toFixed(1) : v.toFixed(2); }
+function takeReading() {
+  const hr = hsByKey[state.probes.red], hb = hsByKey[state.probes.black];
+  const before = currentBrackets();
+  const v = measure(hr.node, hb.node, state.readings.length);
+  $("#lcdVal").textContent = fmtV(v);
+  const rd = { type: "meter", red: hr.key, black: hb.key, v, n: state.readings.length + 1 };
+  rd.interp = interpret(hr, hb, v, before);
+  state.readings.push(rd);
+}
+
+/* ---------------- interpretation ---------------- */
+function lbl(h) { return `${h.label}`; }
+function interpret(hr, hb, v, before) {
+  const R = nodes[hr.node], B = nodes[hb.node];
+  const out = { proves: "", notProve: "", infer: "", tag: "neu", tagText: "" };
+  const live = v >= LIVE_T, dead = v <= DEAD_T;
+  if (hr.node === hb.node) { out.proves = "Both probes are on the same electrical node (per the print)."; out.notProve = "Anything about the circuit."; out.tagText = "same node"; return out; }
+  if (R.return && B.return) { out.proves = "Both probes are on the return net. 0 V is expected."; out.notProve = "Anything about the chain."; out.tagText = "return–return"; return out; }
+  if (R.return || B.return) {
+    const P = R.return ? hb : hr, Q = R.return ? hr : hb, PN = nodes[P.node];
+    if (live) {
+      const firstVerify = !state.verified[Q.key];
+      state.verified[Q.key] = true;
+      setMark(P, "live");
+      out.tag = "live"; out.tagText = "voltage confirmed";
+      out.proves = `${lbl(P)} is at supply potential relative to ${lbl(Q)}. ${firstVerify ? `${lbl(Q)} is now a verified return.` : ""}`;
+      out.notProve = `That the circuit through ${lbl(P)} can carry load current, or that anything past ${lbl(P)} is intact.`;
+      if (PN.mirror) out.infer = `${lbl(P)} is not on the series path. ${PN.desc}`;
+      if (P.node === "TCX13" || P.node === "X1143") out.infer = "This is upstream of fuse SI-10. It proves the transformer supply, not the fuse.";
+      guidedSplitNote(P.node, before, out);
+    } else if (dead) {
+      if (state.verified[Q.key]) {
+        setMark(P, "dead");
+        out.tag = "dead"; out.tagText = "no voltage";
+        out.proves = `${lbl(P)} is not at supply potential (reference ${lbl(Q)} is verified).`;
+        out.notProve = `Where the open is. It lies between the last point confirmed live and ${lbl(P)}.`;
+        if (PN.beyond) out.infer = "This point is past the end of the exercise path. While the car is idle, RTSC (/9.2) or RTRT is open, so 0 V here is normal.";
+        if (PN.mirror) out.infer = `${lbl(P)} is not on the series path. ${PN.desc}`;
+        guidedSplitNote(P.node, before, out);
+      } else {
+        out.tag = "neu"; out.tagText = "inconclusive";
+        out.proves = "Nothing yet.";
+        out.notProve = `That ${lbl(P)} is dead. ${lbl(Q)} has not been proven as a return. An open return lead also reads 0 V.`;
+        out.infer = `First read a known live point against ${lbl(Q)}.`;
+      }
+    } else { out.tagText = "partial"; out.proves = "An intermediate voltage, which you would not expect in this circuit."; out.notProve = "A clean open or a clean path."; }
+    return out;
+  }
+  // across two non-return points
+  const shared = paths.filter(p => p.idx[hr.node] !== undefined && p.idx[hb.node] !== undefined);
+  if (live) {
+    out.tag = "dead"; out.tagText = "open between";
+    out.proves = `Full voltage across ${lbl(hr)} and ${lbl(hb)}: one is at supply potential and the other is pulled to return through a load.`;
+    out.notProve = "Which side is live. Read each side against a verified return to confirm.";
+    if (shared.length) {
+      const p = shared[0]; let i = p.idx[hr.node], j = p.idx[hb.node]; if (i > j) [i, j] = [j, i];
+      const es = pathElements(p, i, j).filter(e => !e.nofault);
+      out.infer = `On the path from ${nodes[p.nodes[i]].label} to ${nodes[p.nodes[j]].label}, the open is in one of: ${es.map(e => e.name).join("; ")}.`;
+      state.across = state.across || []; state.across.push({ path: p.id, i, j });
+    }
+  } else if (dead) {
+    out.tagText = "0 V across";
+    out.proves = "Both points are at the same potential.";
+    out.notProve = "That the section between them is closed. Two dead points also read 0 V across.";
+    const ml = m => state.marks[m] && state.marks[m].how === "meter" ? state.marks[m].status : null;
+    if (ml(hr.node) === "live" || ml(hb.node) === "live") out.infer = `One end is confirmed live, so the other end is at the same potential (inferred, not marked).`;
+  } else { out.tagText = "partial"; out.proves = "An intermediate voltage."; out.notProve = "A clean open or a clean path."; }
+  return out;
+}
+function setMark(h, status) { state.marks[h.node] = { status, how: "meter", key: h.key }; }
+function guidedSplitNote(node, before, out) {
+  if (!before.length) return;
+  const b = before.find(b => b.path.idx[node] !== undefined);
+  if (!b) { out.split = "outside"; return; }
+  const k = b.path.idx[node];
+  if (k > b.i && k < b.j) {
+    const L = pathElements(b.path, b.i, k).filter(e => !e.nofault).length, Rn = pathElements(b.path, k, b.j).filter(e => !e.nofault).length;
+    out.split = Math.abs(L - Rn) <= 1 ? "half" : "inside"; out.splitLR = [L, Rn];
+  } else out.split = "outside";
+}
+
+/* ---------------- brackets ---------------- */
+function currentBrackets() {
+  const res = [];
+  for (const p of paths) {
+    let lastLive = -1;
+    p.nodes.forEach((n, i) => { const m = state.marks[n]; if (m && m.status === "live" && !nodes[n].mirror && !nodes[n].beyond) lastLive = i; });
+    if (lastLive < 0) continue;
+    let firstDead = -1;
+    for (let i = lastLive + 1; i < p.nodes.length; i++) { const m = state.marks[p.nodes[i]]; if (m && m.status === "dead" && !nodes[p.nodes[i]].mirror) { firstDead = i; break; } }
+    if (firstDead < 0) continue;
+    const elsIn = pathElements(p, lastLive, firstDead);
+    const cands = [];
+    for (let i = lastLive + 1; i < firstDead; i++) if (testable(p.nodes[i])) cands.push(p.nodes[i]);
+    const byLed = [state.marks[p.nodes[lastLive]], state.marks[p.nodes[firstDead]]].some(m => m.how === "led");
+    res.push({ path: p, i: lastLive, j: firstDead, els: elsIn, cands, byLed, a: p.nodes[lastLive], b: p.nodes[firstDead] });
+  }
+  // de-duplicate identical sections on shared prefixes
+  const seen = new Set();
+  return res.filter(b => { const key = b.a + ">" + b.b; if (seen.has(key)) return false; seen.add(key); return true; })
+            .sort((x, y) => relayOnly(x) - relayOnly(y) || x.els.length - y.els.length);
+}
+function relayOnly(b) {   // a bracket holding only relay contacts points at a coil circuit; prefer the coil-circuit bracket once it exists
+  const f = b.els.filter(e => !e.nofault);
+  return f.length > 0 && f.every(e => e.kind === "relay") ? 1 : 0;
+}
+function bestSplit(b) {
+  let best = null, bestD = 1e9;
+  for (const c of b.cands) {
+    const k = b.path.idx[c];
+    const L = pathElements(b.path, b.i, k).filter(e => !e.nofault).length, R = pathElements(b.path, k, b.j).filter(e => !e.nofault).length;
+    const d = Math.abs(L - R) + (nodes[c].access === "board" ? 2 : 0);
+    if (d < bestD) { bestD = d; best = { node: c, L, R }; }
+  }
+  return best;
+}
+
+/* ---------------- rendering ---------------- */
+function probeText(k) { if (!k) return ["tap a point", " "]; const h = hsByKey[k]; return [h.label, `sheet ${h.sheet} · ${nodes[h.node].access === "board" ? "on-board pin" : nodes[h.node].access === "device" ? "at device" : "terminal"}`]; }
+function renderMeter() {
+  const [rv, rs] = probeText(state.probes.red), [bv, bs] = probeText(state.probes.black);
+  $("#pRedV").textContent = rv; $("#pRedS").textContent = rs; $("#pBlackV").textContent = bv; $("#pBlackS").textContent = bs;
+  $("#pRed").classList.toggle("active", state.active === "red"); $("#pBlack").classList.toggle("active", state.active === "black");
+  $("#meterHint").textContent = state.probes.black && state.probes.red ? "The black probe stays put. Tap another point to move the red probe, or tap Black probe to move it." : `Tap a point on the print to place the ${state.active} probe.`;
+}
+function renderLog() {
+  const ul = $("#log"); ul.innerHTML = "";
+  const meterCount = state.readings.filter(r => r.type === "meter").length, ledCount = state.readings.filter(r => r.type === "led").length;
+  $("#readCount").textContent = state.readings.length ? `${meterCount} meter · ${ledCount} LED` : "";
+  if (!state.readings.length) { ul.innerHTML = `<li class="empty" style="border:0;padding:0">No readings yet.</li>`; return; }
+  const guided = state.mode === "guided";
+  [...state.readings].reverse().forEach(r => {
+    const li = document.createElement("li");
+    if (r.type === "led") {
+      const l = MODEL.leds[r.led];
+      li.innerHTML = `<div class="top"><span class="n">#${r.n}</span><span class="pair">${r.led} LED <span class="muted small">(${l.name})</span></span><span class="tag ${r.on ? "live" : "dead"}">${r.on ? "ON" : "OFF"}</span></div>` +
+        (guided ? `<dl class="proves"><dt>Shows</dt><dd>The controller's input at this node ${r.on ? "sees" : "does not see"} the safety voltage.</dd><dt>Not</dt><dd>A meter reading. It is an indication from the board, and it does not show why a downstream point is dead.</dd></dl>` : "");
+    } else {
+      const hr = hsByKey[r.red], hb = hsByKey[r.black], it = r.interp;
+      li.innerHTML = `<div class="top"><span class="n">#${r.n}</span><span class="pair"><b style="color:#dc2626">${hr.label}</b> <span class="muted">→</span> <b>${hb.label}</b><span class="muted small"> · sh ${hr.sheet}${hb.sheet !== hr.sheet ? "/" + hb.sheet : ""}</span></span><span class="rv">${fmtV(r.v)} V</span></div>` +
+        `<div style="margin-top:3px"><span class="tag ${it.tag}">${it.tagText}</span></div>` +
+        (guided ? `<dl class="proves"><dt>Proves</dt><dd>${it.proves}</dd><dt>Not</dt><dd>${it.notProve}</dd>${it.infer ? `<dt>Note</dt><dd class="inf">${it.infer}</dd>` : ""}${it.split ? `<dt>Split</dt><dd>${it.split === "half" ? `Good split: it divides the bracket ${it.splitLR[0]} / ${it.splitLR[1]}.` : it.split === "inside" ? `Inside the bracket (${it.splitLR[0]} / ${it.splitLR[1]}). A point nearer the middle would narrow it faster.` : "Outside the current bracket. It can't narrow the section, but it may still confirm something."}</dd>` : ""}</dl>` : "");
+      li.style.cursor = "pointer";
+      li.onclick = () => { const h = hr; goSheet(h.sheet, [h.x, h.y], h.sheet !== state.sheet, true); };
+    }
+    ul.appendChild(li);
+  });
+}
+function nodeName(n) { return nodes[n].label; }
+function renderGuide() {
+  const box = $("#guide"), bb = $("#bracketBox");
+  const guided = state.mode === "guided";
+  $("#guideTitle").textContent = guided ? "Guide" : "Challenge";
+  document.querySelectorAll(".gonly").forEach(e => e.style.display = guided ? "" : "none");
+  const brs = currentBrackets();
+  const verifiedAny = Object.keys(state.verified).length > 0;
+  const lives = Object.entries(state.marks).filter(([n, m]) => m.status === "live" && m.how === "meter");
+  bb.innerHTML = "";
+  if (!guided) {
+    const mc = state.readings.filter(r => r.type === "meter").length;
+    box.innerHTML = `<p>You choose every test. Readings are logged and points are marked on the print, but no hints or interpretations are shown.</p><p class="muted small">${mc} meter readings so far. Call the fault when you're sure. The debrief shows what each reading proved.</p>`;
+    return;
+  }
+  let html = "", acts = [];
+  if (!verifiedAny) {
+    html = `<p><b>Establish a known condition first.</b> Prove the meter and a return before you trust any 0 V reading.</p><p class="small muted">Measure the safety supply against its return. For example: red on <b>X2-2-1:1</b>, black on <b>X5-1-2:1</b> (sheet 8), or red on <b>TC-X1.3</b>, black on <b>TC-X1.1</b> (sheet 5).</p>`;
+    acts.push(["Show X2-2-1:1", () => focusHs("ASIB110#1")], ["Show TC-X1.3", () => focusHs("TCX13#0")]);
+  } else if (brs.length) {
+    const b = brs[0];
+    const A = nodeName(b.a), Bn = nodeName(b.b);
+    const relayEls = b.els.filter(e => e.kind === "relay");
+    const fieldEls = b.els.filter(e => !e.nofault);
+    if (b.cands.length && !(relayEls.length === fieldEls.length && relayEls.length && b.cands.every(c => nodes[c].access === "board"))) {
+      html = `<p>You've confirmed voltage at <b>${A}</b>${state.marks[b.a].how === "led" ? " (by LED)" : ""}. <b>${Bn}</b> has none${state.marks[b.b].how === "led" ? " (by LED)" : ""}.</p><p><b>Which accessible point would divide the remaining path?</b></p>`;
+      acts.push(["Hint", () => { const s = bestSplit(b); if (s) { state.hintKeys = [s.node]; drawOverlay(); const h = hsList.find(h => h.node === s.node); focusHs(h.key); toast(`Try ${nodes[s.node].label}: it splits the section ${s.L} / ${s.R}`); } }]);
+    } else if (relayEls.length) {
+      const r = relayEls[0]; const ref = MODEL.relayCoilRefs[r.relay];
+      html = `<p>The bracket <b>${A} → ${Bn}</b> holds relay contact${relayEls.length > 1 ? "s" : ""} <b>${relayEls.map(e => e.name.replace(" relay contact", "")).join(", ")}</b>. No field terminals sit between them.</p><p>A relay contact opens when its coil drops. Use the ISKD LEDs to split the contacts, then follow the cross-reference to the coil circuit and test it.</p>`;
+      for (const e of relayEls) { const rf = MODEL.relayCoilRefs[e.relay]; acts.push([`Go to ${e.relay.replace("20", "-20")} coil ${rf.ref}`, () => goSheet(rf.goto[0], [rf.goto[1] * K, rf.goto[2] * K], true, true)]); }
+    } else {
+      const acr = (state.across || []).some(a => { const p = paths.find(p => p.id === a.path); return p === b.path && a.i <= b.i && a.j >= b.j; });
+      html = `<p>No test points remain between <b>${A}</b> and <b>${Bn}</b>.</p><p>${acr ? "You've measured across the section. Call the fault." : `Measure <b>across</b> ${A} to ${Bn} to confirm the open, then call the fault.`}</p>`;
+      acts.push(["Call the fault", openCall]);
+    }
+    const nb = brs.length;
+    bb.innerHTML = `<div class="bracket"><b>Bracketed section</b>${b.byLed ? ' <span class="tag cand">uses LED indication</span>' : ""}<div class="small muted">${b.path.name}: <b>${A}</b> live → <b>${Bn}</b> no voltage</div><ul>${fieldEls.map(e => `<li>${e.name} <span class="muted small">· sh ${e.sheet}</span></li>`).join("")}</ul>${b.cands.length ? `<div class="small muted" style="margin-top:4px">Test points inside: ${b.cands.map(c => nodes[c].label + (nodes[c].access === "board" ? " (on-board)" : "")).join(", ")}</div>` : ""}${nb > 1 ? `<div class="small muted" style="margin-top:4px">+${nb - 1} other bracket${nb > 2 ? "s" : ""}: ${brs.slice(1).map(x => nodeName(x.a) + " → " + nodeName(x.b)).join("; ")}</div>` : ""}</div>`;
+  } else {
+    const lastLive = lastLiveOnMain();
+    const anyDead = Object.values(state.marks).some(m => m.status === "dead" && m.how === "meter");
+    html = `<p>Supply verified${lastLive ? `. The furthest point confirmed live on the chain is <b>${nodeName(lastLive)}</b>` : ""}.</p>` +
+      (Object.keys(state.leds).length < 5 ? `<p class="small">Two ways forward: tap the <b>ISKD LEDs</b> on sheet 8 (amber squares) for the controller's view of five points on the chain, or halve the chain with the meter. Keep the black probe on your verified return.</p>` : `<p class="small">Pick a point further along the chain and read it against your verified return.</p>`) +
+      (anyDead ? `<p class="small muted">Some points read 0 V, but none lies on the path after a confirmed live point. Check you're following the series path in order.</p>` : "");
+    acts.push(["Show ISKD LEDs", () => goSheet(8, [1700 * K, 900 * K], true)]);
+  }
+  box.innerHTML = html + (acts.length ? `<div class="acts"></div>` : "");
+  const ad = box.querySelector(".acts");
+  acts.forEach(([t, f]) => { const b = document.createElement("button"); b.className = "btn small"; b.textContent = t; b.onclick = f; ad.appendChild(b); });
+}
+function lastLiveOnMain() { const p = paths[0]; let ll = null; p.nodes.forEach(n => { const m = state.marks[n]; if (m && m.status === "live" && testable(n)) ll = n; }); return ll; }
+function focusHs(key) { const h = hsByKey[key]; goSheet(h.sheet, [h.x, h.y], h.sheet !== state.sheet, true); }
+function renderEx() {
+  $("#symptom").textContent = "The controller does not see the safety circuit made.";
+  $("#condition").textContent = MODEL.meta.condition + " No other information is available.";
+  const row = $("#ledrow"); row.innerHTML = "";
+  for (const k of Object.keys(MODEL.leds)) {
+    const o = state.leds[k]; const s = document.createElement("button");
+    s.className = "led " + (o === undefined ? "" : o ? "on" : "off"); s.style.cursor = "pointer"; s.style.background = "var(--panel)";
+    s.innerHTML = `<i></i>${k}${o === undefined ? " ?" : ""}`;
+    s.title = `${MODEL.leds[k].name}: tap to find it on sheet 8`;
+    s.onclick = () => { const l = MODEL.leds[k]; goSheet(8, [l.hs[1] * K, l.hs[2] * K], state.sheet !== 8, true); };
+    row.appendChild(s);
+  }
+}
+function renderAll() { renderEx(); renderMeter(); renderGuide(); renderLog(); drawOverlay(); }
+
+/* ---------------- fault call / debrief ---------------- */
+function openCall() {
+  const list = $("#faultList"); list.innerHTML = "";
+  const brs = currentBrackets(); const inB = new Set(brs.flatMap(b => b.els.map(e => e.id)));
+  $("#callHint").textContent = state.mode === "guided" && inB.size ? "Items in your bracket are highlighted." : "";
+  const groups = [["Sheet 5 · Supply", 5], ["Sheet 15 · ACUM", 15], ["Sheet 8 · Safety circuit", 8], ["Sheet 7 · Door locks and gates", 7]];
+  for (const [title, sh] of groups) {
+    const h4 = document.createElement("h4"); h4.textContent = title; list.appendChild(h4);
+    for (const e of els) {
+      if (e.nofault || e.sheet !== sh || e.kind === "relay") continue;
+      const b = document.createElement("button"); b.className = "fitem" + (state.mode === "guided" && inB.has(e.id) ? " inb" : "");
+      b.textContent = e.name; b.onclick = () => callFault(e.id); list.appendChild(b);
+    }
+  }
+  $("#callModal").classList.add("open");
+}
+$("#btnCall").onclick = openCall;
+function callFault(id) {
+  state.calls++;
+  $("#callModal").classList.remove("open");
+  const ok = id === state.fault.element;
+  if (ok) state.solved = true;
+  showDebrief(ok, id);
+}
+function showDebrief(ok, id) {
+  const f = state.fault, e = elById[f.element];
+  const mc = state.readings.filter(r => r.type === "meter").length;
+  let h = "";
+  if (ok) {
+    h += `<div class="debrief-ok">Correct: ${e.name}</div>`;
+    h += `<p>${f.debrief}</p>`;
+    h += `<p class="small muted">${mc} meter reading${mc === 1 ? "" : "s"}, ${Object.keys(state.leds).length} LED observation${Object.keys(state.leds).length === 1 ? "" : "s"}, ${state.calls} call${state.calls === 1 ? "" : "s"}.</p>`;
+    h += `<b>Your sequence</b><ol class="seq">${state.readings.map(r => r.type === "led" ? `<li>${r.led} LED ${r.on ? "ON" : "OFF"}</li>` : `<li>${hsByKey[r.red].label} → ${hsByKey[r.black].label}: <b>${fmtV(r.v)} V</b> <span class="muted">(${r.interp.tagText})</span></li>`).join("") || "<li>No readings</li>"}</ol>`;
+    h += `<b>Other valid routes</b><ol class="seq">${f.routes.map(r => `<li>${r}</li>`).join("")}</ol>`;
+    $("#dbTitle").textContent = "Fault found";
+    state.revealEl = f.element;
+  } else {
+    const called = elById[id];
+    h += `<div class="debrief-no">Not it: ${called.name} is closed.</div>`;
+    const brs = currentBrackets();
+    h += state.mode === "guided"
+      ? `<p>${brs.length ? `Your readings bracket <b>${nodeName(brs[0].a)} → ${nodeName(brs[0].b)}</b>. ${brs[0].els.some(x => x.id === id) ? "That component is in the bracket, but the bracket still holds others. Split it further before calling." : "That component is outside the bracket, so your readings already rule it out."}` : "You don't have a bracket yet. Find a live point and a dead point on the same path first."}</p>`
+      : `<p>Keep testing. In challenge mode, a call should rest on a bracket that holds only one component.</p>`;
+    $("#dbTitle").textContent = "Keep testing";
+  }
+  $("#dbBody").innerHTML = h;
+  $("#dbShow").style.display = ok ? "" : "none";
+  $("#dbNew").style.display = ok ? "" : "none";
+  $("#debriefModal").classList.add("open");
+  renderAll();
+}
+$("#dbShow").onclick = () => { const e = elById[state.fault.element]; $("#debriefModal").classList.remove("open"); goSheet(e.pos[0], [e.pos[1] * K, e.pos[2] * K], e.pos[0] !== state.sheet, true); };
+$("#dbNew").onclick = () => { $("#debriefModal").classList.remove("open"); openStart(); };
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").classList.remove("open"));
+
+/* ---------------- start / modes ---------------- */
+function openStart() {
+  const of = $("#optFault"); of.innerHTML = "";
+  const opts = [["random", "Random", "Any of the six"]].concat(MODEL.faults.map((f, i) => [f.id, `Exercise ${i + 1}`, f.level]));
+  for (const [v, t, s] of opts) { const b = document.createElement("button"); b.className = "opt"; b.dataset.v = v; b.setAttribute("aria-pressed", v === state.faultChoice ? "true" : "false"); b.innerHTML = `<b>${t}</b><span>${s}</span>`; b.onclick = () => { state.faultChoice = v; of.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", o.dataset.v === v ? "true" : "false")); }; of.appendChild(b); }
+  $("#optMode").querySelectorAll(".opt").forEach(o => { o.setAttribute("aria-pressed", o.dataset.v === state.mode ? "true" : "false"); o.onclick = () => { state.mode = o.dataset.v; $("#optMode").querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", x === o ? "true" : "false")); }; });
+  $("#startModal").classList.add("open");
+}
+$("#btnStart").onclick = () => {
+  const pool = MODEL.faults;
+  state.fault = state.faultChoice === "random" ? pool[Math.floor(Math.random() * pool.length)] : pool.find(f => f.id === state.faultChoice);
+  resetReadings();
+  const { V } = solve(state.fault.element, null);
+  ledTruth = Object.fromEntries(Object.entries(MODEL.leds).map(([k, l]) => [k, V[l.node] > 0.6 * NOM]));
+  $("#startModal").classList.remove("open");
+  setMode(state.mode);
+  state.history = []; goSheet(8, null, false);
+  fit();
+};
+function resetReadings() { Object.assign(state, { probes: { red: null, black: null }, active: "red", readings: [], marks: {}, verified: {}, leds: {}, calls: 0, solved: false, hintKeys: [], revealEl: null, across: [] }); $("#lcdVal").textContent = "– – –"; }
+$("#btnReset").onclick = () => { $("#resetConfirm").hidden = false; $("#btnReset").hidden = true; };
+$("#btnResetNo").onclick = () => { $("#resetConfirm").hidden = true; $("#btnReset").hidden = false; };
+$("#btnResetYes").onclick = () => { resetReadings(); $("#resetConfirm").hidden = true; $("#btnReset").hidden = false; renderAll(); };
+$("#btnNew").onclick = openStart;
+function setMode(m) { state.mode = m; $("#mGuided").setAttribute("aria-pressed", m === "guided"); $("#mChallenge").setAttribute("aria-pressed", m === "challenge"); renderAll(); }
+$("#mGuided").onclick = () => setMode("guided");
+$("#mChallenge").onclick = () => setMode("challenge");
+
+/* ---------------- notes ---------------- */
+$("#btnNotes").onclick = () => {
+  $("#notesBody").innerHTML = `
+  <p class="muted">This is a prototype model of one path, traced by hand from the print. An instructor should check it against the drawing and the installed equipment before relying on it.</p>
+  <ul class="notes">
+    <li><b>Source:</b> TC transformer 31–32 (120 VAC, sheet 5) → SI-10 1 A → ASIB_110. Return: ASIB_110_GND, bonded at TC-X1.1. Readings are simulated at 120 VAC with a 10 MΩ meter.</li>
+    <li><b>State:</b> ${MODEL.meta.condition} Front and rear doors are both fitted, as drawn.</li>
+    <li><b>Series path modelled (in order):</b> SI-10 → X2-2-1:1/2 (ISKD1) → pit string → X2-2-1:4 (ISKD2) → RB1 → ACUM TRIP2/TRIP1 (sheet 15) → RB2 → X5-1-1:5 → trail X6:5 → JHC1 → PLANK, COMP_HANGER → TOP_SIDE_EXIT, L/R LOCK &amp; BLOCK → ETS RELAY_1/2 → rear fixed stop → STOP FRONT, pendant STOP → JREC (AUTO) → X12:22 → JRECC (AUTO) → ACCESS ENABLE (NORM) → CIO X5:5 → X5-1-2.5 → ACCESS_ENABLE 4-3 → JRH (AUTO) → door bypass switches (NORM) → X2-1-2:1 (ISKD3) → TOP_OVERTRAVEL, MACH. STOP → governor → X2-1-2:4 → STOP/JHM → X5-1-1:8 → SDOOR, SDOOR-20 (ISKD4) → CDOOR, CDOOR-20 (ISKD5, SAFETY_END).</li>
+    <li><b>Relay contacts</b> SDOOR, SDOOR-20, CDOOR and CDOOR-20 follow their coils on sheet 7. Those coils are fed through the car-top stop switches, the gate contacts and the hoistway locks.</li>
+    <li><b>Branches that carry no chain current in AUTO</b> are marked as such: X5-1-1.7 and CIO X6:7 (fed backward through ACCESS 7-8 NC), X5-1-1:6 (car node after JHC1), and the PHUET/RTRT branch.</li>
+    <li><b>Past SAFETY_END:</b> RTSC (/9.2) is open while idle, so the RSK coils and the ETS return read 0 V even when the chain is healthy.</li>
+    <li><b>Simplifications:</b> the pit devices and the car-top switch pairs have no test points between them (the print shows none). Inspection, access, and bypass branches are modelled only as open or closed contacts in their normal (AUTO / NORM) state.</li>
+    <li><b>Interpretation used:</b> I read contacts with a stop bar as normally closed (ACCESS 7-8, ACCESS_ENABLE 4-3, JRH AUTO, bypass switches NORM). I read STOP_OVRD 7-11 and 12-8 as normally open. These readings set the AUTO path and are worth confirming.</li>
+  </ul>`;
+  $("#notesModal").classList.add("open");
+};
+
+if (location.hash === "#debug") window.__t = { solve, state, onTap, hsList, currentBrackets, MODEL, startWith: (id, mode) => { state.faultChoice = id; state.mode = mode || "guided"; $("#btnStart").click(); } };
+/* ---------------- boot ---------------- */
+buildSheetbar();
+goSheet(8, null, false);
+renderAll();
+openStart();
+})();
+</script>
+</body>
+</html>
