@@ -33,7 +33,7 @@
     --shadow:0 1px 2px rgba(0,0,0,.4);
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
 body{background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
 .app{display:grid;grid-template-rows:auto 1fr;height:100%}
@@ -52,15 +52,27 @@ header .dwg{color:var(--ink3);font-size:12px;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
 main{display:grid;grid-template-columns:1fr minmax(330px,380px);min-height:480px}
 @media (max-width:900px){ main{grid-template-columns:1fr;grid-template-rows:minmax(0,56%) minmax(0,44%);min-height:0} #viewport{min-height:0} header .dwg{display:none} }
-@media (max-width:560px){ header{flex-wrap:wrap;row-gap:6px} header h1{font-size:14px} header .spacer{display:none} #btnNotes{margin-left:auto} #sheetSel{max-width:150px} .legend{display:none!important} }
+@media (max-width:560px){ header{flex-wrap:wrap;row-gap:6px} header h1{font-size:14px} header .spacer{display:none} #btnNotes{margin-left:auto} .sb-cur span{display:none} .sb-sep{display:none} .legend{display:none!important} }
 
 /* viewer */
 .viewer{position:relative;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column;background:var(--stage)}
-.sheetbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto;scrollbar-width:none}
-.sheetbar::-webkit-scrollbar{display:none}
-.tab{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;white-space:nowrap;min-height:32px}
-.tab[aria-current="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-.tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cand);margin-left:6px;vertical-align:middle}
+/* fixed, non-scrolling sheet bar: prev / current-sheet picker / next / exercise-sheet shortcuts */
+.sheetbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel);overflow:hidden;flex:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.sb-btn{flex:none;height:44px;min-width:44px;border:1px solid var(--line2);background:var(--panel);border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;font-variant-numeric:tabular-nums}
+.sb-btn[aria-current="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.sb-btn:disabled{opacity:.35}
+.sb-cur{flex:1 1 auto;min-width:0;justify-content:flex-start;gap:8px;font-weight:500;font-size:14px}
+.sb-cur b{font-size:16px;font-variant-numeric:tabular-nums}
+.sb-cur span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sb-cur i{margin-left:auto;font-style:normal;color:var(--ink3);font-size:12px}
+.sb-sep{flex:none;width:1px;height:28px;background:var(--line2);margin:0 2px}
+.sb-ex{position:relative}
+.sb-ex::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--cand)}
+.sheetgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 14px}
+.sheetgrid button{border:1.5px solid var(--line2);background:var(--panel);border-radius:11px;padding:10px;text-align:left;cursor:pointer;min-height:56px;display:flex;gap:10px;align-items:center}
+.sheetgrid button b{font-size:18px;min-width:26px;font-variant-numeric:tabular-nums}
+.sheetgrid button span{font-size:13px;color:var(--ink2);line-height:1.25}
+.sheetgrid button[aria-current="true"]{border-color:var(--accent);background:var(--chip)}
 select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;min-height:34px}
 #viewport{position:relative;flex:1;min-height:360px;overflow:hidden;touch-action:none;cursor:grab}
 #viewport.dragging{cursor:grabbing}
@@ -278,6 +290,12 @@ ol.seq li{margin:2px 0;font-size:13px}
   <div class="ft"><button class="btn" id="dbShow">Show on print</button><button class="btn" data-close>Close</button><button class="btn primary" id="dbNew">New exercise</button></div>
 </div></div>
 
+<div class="modal" id="sheetModal"><div class="card">
+  <div class="hd"><h3>Go to sheet</h3></div>
+  <div class="bd"><b class="small muted">Sheets used in the exercise</b><div class="sheetgrid" id="sheetGridEx"></div><b class="small muted">All sheets</b><div class="sheetgrid" id="sheetGridAll"></div></div>
+  <div class="ft"><button class="btn" data-close>Close</button></div>
+</div></div>
+
 <div class="modal" id="notesModal"><div class="card">
   <div class="hd"><h3>Model notes</h3></div>
   <div class="bd" id="notesBody"></div>
@@ -460,23 +478,28 @@ new ResizeObserver(() => {
 const sheetNums = Object.keys(SHEETS).map(Number).sort((a, b) => a - b);
 function buildSheetbar() {
   const bar = $("#sheetbar"); bar.innerHTML = "";
-  const sel = document.createElement("select"); sel.id = "sheetSel"; sel.setAttribute("aria-label", "All sheets");
-  for (const n of sheetNums) { const o = document.createElement("option"); o.value = n; o.textContent = `${n} · ${TITLES[n] || "Sheet " + n}`; sel.appendChild(o); }
-  sel.onchange = () => goSheet(+sel.value, null, true);
-  bar.appendChild(sel);
-  for (const n of EX_SHEETS) {
-    const b = document.createElement("button"); b.className = "tab"; b.dataset.sheet = n;
-    b.innerHTML = `${n} · ${TITLES[n] || ""}`;
-    b.onclick = () => goSheet(n, null, true);
-    bar.appendChild(b);
-  }
+  const btn = (cls, html, label, fn) => { const b = document.createElement("button"); b.className = "sb-btn " + cls; b.innerHTML = html; b.setAttribute("aria-label", label); b.onclick = fn; bar.appendChild(b); return b; };
+  btn("sb-prev", "‹", "Previous sheet", () => stepSheet(-1));
+  btn("sb-cur", "", "Choose a sheet", openSheetPicker).id = "sbCur";
+  btn("sb-next", "›", "Next sheet", () => stepSheet(1));
+  const sep = document.createElement("span"); sep.className = "sb-sep"; bar.appendChild(sep);
+  for (const n of EX_SHEETS) { const b = btn("sb-ex", String(n), `Sheet ${n}, ${TITLES[n]}`, () => goSheet(n, null, true)); b.dataset.sheet = n; b.title = TITLES[n]; }
+  // the bar must never scroll or drag; swallow stray scroll on iOS
+  bar.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
+}
+function stepSheet(d) { const i = sheetNums.indexOf(state.sheet) + d; if (i >= 0 && i < sheetNums.length) goSheet(sheetNums[i], null, true); }
+function openSheetPicker() {
+  const fill = (el, list) => { el.innerHTML = ""; for (const n of list) { const b = document.createElement("button"); b.setAttribute("aria-current", n === state.sheet ? "true" : "false"); b.innerHTML = `<b>${n}</b><span>${TITLES[n] || "Sheet " + n}</span>`; b.onclick = () => { $("#sheetModal").classList.remove("open"); goSheet(n, null, true); }; el.appendChild(b); } };
+  fill($("#sheetGridEx"), EX_SHEETS); fill($("#sheetGridAll"), sheetNums);
+  $("#sheetModal").classList.add("open");
 }
 function goSheet(n, focus, pushHist, pulse) {
   if (pushHist && n !== state.sheet) state.history.push({ sheet: state.sheet, view: { ...view } });
   const changed = n !== state.sheet || !img.src;
   state.sheet = n;
-  $("#sheetSel").value = n;
-  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-current", +t.dataset.sheet === n ? "true" : "false"));
+  $("#sbCur").innerHTML = `<b>${n}</b><span>${TITLES[n] || ""}</span><i><span>of ${sheetNums.length} </span>▾</i>`;
+  document.querySelectorAll(".sb-ex").forEach(t => t.setAttribute("aria-current", +t.dataset.sheet === n ? "true" : "false"));
+  document.querySelector(".sb-prev").disabled = n === sheetNums[0]; document.querySelector(".sb-next").disabled = n === sheetNums[sheetNums.length - 1];
   $("#backChip").style.display = state.history.length ? "block" : "none";
   const after = () => {
     drawOverlay();
