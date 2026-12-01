@@ -797,8 +797,8 @@ function renderGuide() {
   }
   let html = "", acts = [];
   if (!verifiedAny) {
-    html = `<p><b>Establish a known condition first.</b> Prove the meter and a return before you trust any 0 V reading.</p><p class="small muted">Measure the safety supply against its return. For example: red on <b>X2-2-1:1</b>, black on <b>X5-1-2:1</b> (sheet 8), or red on <b>TC-X1.3</b>, black on <b>TC-X1.1</b> (sheet 5).</p>`;
-    acts.push(["Show X2-2-1:1", () => focusHs("ASIB110#1")], ["Show TC-X1.3", () => focusHs("TCX13#0")]);
+    html = `<p><b>Establish a known condition first.</b> Prove the meter and a return before you trust any 0 V reading.</p><p class="small muted">Put the <b>black</b> probe on <b>TC-X1.1</b> (sheet 5), the return bonded to ground at the transformer. Then put the <b>red</b> probe on the safety supply, <b>X2-2-1:1</b> (sheet 8). That reading proves the transformer, fuse SI-10 and your return together.</p>`;
+    acts.push(["Black probe → TC-X1.1", () => { state.active = "black"; renderMeter(); focusHs("GND#0"); }], ["Red probe → X2-2-1:1", () => { state.active = "red"; renderMeter(); focusHs("ASIB110#1"); }]);
   } else if (brs.length) {
     const b = brs[0];
     const A = nodeName(b.a), Bn = nodeName(b.b);
