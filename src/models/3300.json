@@ -43,7 +43,7 @@
    "<b>Source:</b> USK from the step-up converter on the LDU (S41326407, sheet 8). Simulated at 36 V DC nominal (from your marked-up print: \"36 VDC on KSS\"). Return: LDU 0 V at SKC 10/18. 10 M\u03a9 meter, DC, so the reading is signed: red on the chain, black on 0V reads positive.",
    "<b>Configuration chosen from the master set:</b> not NYC (S41326408 p1), KTMB and KSS (p3), single access side (2JHC and the NXSDI rear-door board not fitted, so their plugs are jumpered), no car blocking system (KCBS jumper), KLSG pit ladder contact fitted, three landings (KTS-n, KTS-2, KTS-1).",
    "<b>Series path modelled (in order):</b> USK \u2192 JUEKTS_EN, JUEKTC_EN \u2192 SKC 1/18 (trail cable) \u2192 CANCNA RUM, RUM1 \u2192 REC1 5/12 \u2192 JREC_EN \u2192 KSR \u2192 JREC \u2192 REC1 7/12 \u2192 SKCOP 4/11 \u2192 JACCEN \u2192 SKCOP 5/11 \u2192 SKC 3/18 (trail cable) \u2192 ESE JRH, DRH \u2192 JUEKTS, JUEKTC (ISPT) \u2192 SKC 2/18 \u2192 KTC \u2192 SKC 6/18 \u2192 SKS 4/5 \u2192 KTS-n, KTS-2, KTS-1 \u2192 SKS 5/5 (IKTS) \u2192 JHM \u2192 KNE-U \u2192 JHSK \u2192 KSS1-4 \u2192 KBV \u2192 KNE-D \u2192 JHSG \u2192 KLSG \u2192 SKC 12/18 \u2192 KF \u2192 JHC \u2192 KNA \u2192 JHCFF \u2192 JHC1 \u2192 SKC 13/18 \u2192 JUMA-E \u2192 ISK.",
-   "<b>Lamps:</b> the print marks four indication points on the WDPNA as IUSK *___, ISPT **__, IKTS ***_ and ISK ****. They are shown here as four lamps that light as the chain is made up to each point. How your LDU displays them (LEDs or the HMI) should be confirmed.",
+   "<b>Lamps:</b> the print marks four indication points on the WDPNA as IUSK *___, ISPT **__, IKTS ***_ and ISK ****. The CO NX 300-NA diagnostics manual lists the four stars of the ESM safety display as IUSK, ISPT, RTS, ISK; RTS is the tap after the landing door contacts (the print's IKTS, the same name as the 400A SafetyRTS section). They are shown here as four lamps that light as the chain is made up to each point.",
    "<b>Sense inputs</b> on the WDPNA and CANCNA (iusk, irecd, iaccd, iuektc, iktc, ikts, ihm, ihw_1, ihc, ic_1, ihcff, isk) are modelled as 22 k\u03a9 loads to 0 V. They are what pulls a dead section down to 0 V.",
    "<b>Simplifications:</b> the on-board diodes are treated as wires, and the switches between pit devices have no test points (the print shows none)."
   ]
@@ -1555,7 +1555,7 @@
   },
   "IKTS": {
    "node": "S5",
-   "name": "***_ locks",
+   "name": "***_ RTS / doors",
    "hs": [
     13,
     900,
