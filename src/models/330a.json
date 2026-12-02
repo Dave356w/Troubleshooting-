@@ -1,0 +1,1559 @@
+{
+ "meta": {
+  "drawing": "S44100156",
+  "coordDpi": 300,
+  "nominal": 120,
+  "unit": "VAC",
+  "dc": false,
+  "source": "TS1",
+  "ret": "GND",
+  "condition": "Car at a landing in NORMAL, doors closed and locked, no pump-start command.",
+  "symptom": "The CRIPHNA does not see the full safety circuit made.",
+  "exSheets": [
+   5,
+   7,
+   8
+  ],
+  "startSheet": 8,
+  "ledTitle": "CRIPHNA · safety inputs SKD1–SKD6",
+  "ledFocus": [
+   8,
+   2145,
+   930
+  ],
+  "firstStep": {
+   "black": "GND#0",
+   "red": "TS1#0",
+   "blackLabel": "Black probe → CRIP X12.4",
+   "redLabel": "Red probe → CRIP X12.3",
+   "html": "<p class=\"small muted\">On sheet 5, put the <b>black</b> probe on <b>CRIP X12.4</b> (0VAC-CRIP) and the <b>red</b> probe on <b>CRIP X12.3</b>. This verifies the AC return and transformer feed before SI3.</p>"
+  },
+  "beyondNote": "The R-PUMP output is open at idle. The RH (START) coil feed normally reads 0 VAC in this exercise.",
+  "callGroups": [
+   [
+    "Sheet 5 · TDC power supply",
+    5
+   ],
+   [
+    "Sheet 7 · Door locks and gate relays",
+    7
+   ],
+   [
+    "Sheet 8 · Safety circuit",
+    8
+   ]
+  ],
+  "callSections": [
+   {
+    "path": "main",
+    "nodes": [
+     "SKD1",
+     "SKD2"
+    ],
+    "name": "Pit safety string"
+   }
+  ],
+  "notes": [
+   "<b>Configuration:</b> HX-NI safety circuit from S44100156 sheets 5, 7 and 8. TDC supply, three-phase wye-delta starter, front doors only, optional JHC2 and rear fixed stop shown fitted. The normal-service path is active with the doors closed and locked. The inspection, access, leveling and separable-controller paths are outside this exercise.",
+   "<b>Supply:</b> TS1 terminal 34 feeds CRIP X12.3 at 120 VAC nominal. The AC return is CRIP X12.4 (0VAC-CRIP). The fused feed after SI3 is printed as 110V-CRIP. The Miconic HX manual lists the SKD inputs as 120 VAC.",
+   "<b>Controller indications:</b> SKD1–SKD6 correspond to CRIPHNA LEDs 13–18. The Miconic HX service manual gives the lamp meanings and the 330A Hydro I/O Simulation confirms the indication order for phase monitor, pit and car stops, door relays and motor thermostat.",
+   "<b>Door relays:</b> Sheet 7 energizes SDOOR and SDOOR20 from the hoistway lock circuits, and CDOOR and CDOOR20 from the car gate circuits. Sheet 8 carries their contacts in series. The front hoistway locks are one modeled section because the print supplies only the two end terminals.",
+   "<b>Meter model:</b> The virtual AC meter is 10 MΩ. Bridge-rectified door coils use 3 kΩ equivalent loads and the modeled inputs use 22 kΩ sense loads. These are simulator values. The high-resistance gate exercise uses a 3.3 kΩ fault."
+  ]
+ },
+ "nodes": {
+  "GND": {
+   "label": "0VAC-CRIP",
+   "desc": "Safety-circuit AC return from TS1 via CRIPHNA X12.4.",
+   "access": "terminal",
+   "return": true,
+   "hs": [
+    [
+     5,
+     1367,
+     1458,
+     "CRIP X12.4"
+    ],
+    [
+     7,
+     1446,
+     2522,
+     "0VAC-CRIP"
+    ],
+    [
+     8,
+     3232,
+     2783,
+     "0VAC-CRIP"
+    ]
+   ]
+  },
+  "TS1": {
+   "label": "CRIP X12.3",
+   "desc": "The 120 VAC transformer secondary feed before the door-power switch and SI3.",
+   "access": "terminal",
+   "hs": [
+    [
+     5,
+     1171,
+     1458,
+     "CRIP X12.3"
+    ],
+    [
+     5,
+     1171,
+     967,
+     "TS1 terminal 34"
+    ]
+   ]
+  },
+  "PWR_SW": {
+   "label": "Door power switch output",
+   "desc": "Internal connection from the closed door-power switch to the SI3 fuse.",
+   "access": "terminal",
+   "internal": true
+  },
+  "HOT": {
+   "label": "110V-CRIP",
+   "desc": "Fused AC safety supply shared by the main chain and door-relay feeds.",
+   "access": "board",
+   "hs": [
+    [
+     5,
+     1171,
+     2428,
+     "110V-CRIP after SI3"
+    ],
+    [
+     7,
+     541,
+     255,
+     "110V-CRIP door feeder"
+    ],
+    [
+     8,
+     637,
+     270,
+     "110V-CRIP safety feeder"
+    ]
+   ]
+  },
+  "SKD1": {
+   "label": "CRIP X17.1",
+   "desc": "Output of RKPH, the phase monitor contact. This node feeds the pit string.",
+   "access": "terminal",
+   "led": "SKD1",
+   "hs": [
+    [
+     8,
+     637,
+     831,
+     "CRIP X17.1"
+    ]
+   ]
+  },
+  "PIT_MID": {
+   "label": "Between JHSG and pit door",
+   "desc": "Series connection between the pit stop and the pit-door contact.",
+   "access": "terminal",
+   "internal": true
+  },
+  "SKD2": {
+   "label": "CRIP X17.2",
+   "desc": "Return from the pit string, on the same node as the car feed at CRIP X5.9.",
+   "access": "terminal",
+   "led": "SKD2",
+   "hs": [
+    [
+     8,
+     637,
+     1476,
+     "CRIP X17.2"
+    ],
+    [
+     8,
+     637,
+     1659,
+     "CRIP X5.9"
+    ],
+    [
+     8,
+     637,
+     2056,
+     "CIO X1.9"
+    ]
+   ]
+  },
+  "JHC1_IN": {
+   "label": "CIO X15.10",
+   "desc": "Feed to the in-car stop contact JHC1.",
+   "access": "terminal",
+   "hs": [
+    [
+     8,
+     987,
+     2150,
+     "CIO X15.10"
+    ]
+   ]
+  },
+  "JHC1_OUT": {
+   "label": "CIO X15.9",
+   "desc": "Output from JHC1 and feed to the car-top series devices.",
+   "access": "terminal",
+   "hs": [
+    [
+     8,
+     987,
+     2572,
+     "CIO X15.9"
+    ],
+    [
+     8,
+     637,
+     2664,
+     "CIO X18.8"
+    ]
+   ]
+  },
+  "CT5_7": {
+   "label": "CT5.7",
+   "desc": "After the optional JHC2 stop and before the car emergency-exit switch KNA.",
+   "access": "terminal",
+   "hs": [
+    [
+     8,
+     813,
+     2892,
+     "CT5.7"
+    ]
+   ]
+  },
+  "CT5_10": {
+   "label": "CT5.10",
+   "desc": "After KNA at the car-top connector.",
+   "access": "terminal",
+   "hs": [
+    [
+     8,
+     1009,
+     2892,
+     "CT5.10"
+    ]
+   ]
+  },
+  "CT5_8": {
+   "label": "CT5.8",
+   "desc": "Feed to the fixed car-top stop after the optional rear fixed stop.",
+   "access": "terminal",
+   "hs": [
+    [
+     8,
+     1625,
+     2892,
+     "CT5.8"
+    ]
+   ]
+  },
+  "JHC_OUT": {
+   "label": "After fixed car-top stop",
+   "desc": "Connection from the fixed stop to the pendant stop.",
+   "access": "terminal",
+   "internal": true
+  },
+  "PEND_OUT": {
+   "label": "After pendant stop",
+   "desc": "Connection from the pendant stop to JREC.",
+   "access": "terminal",
+   "internal": true
+  },
+  "CT5_11": {
+   "label": "CT5.11",
+   "desc": "Output of the NORMAL contact on the car-top inspection switch JREC.",
+   "access": "terminal",
+   "hs": [
+    [
+     8,
+     2240,
+     3073,
+     "CT5.11"
+    ]
+   ]
+  },
+  "JRECC_OUT": {
+   "label": "After JRECC NORMAL",
+   "desc": "Internal connection between the car operating-panel inspection and access contacts.",
+   "access": "terminal",
+   "internal": true
+  },
+  "CRIP_X5_10": {
+   "label": "CRIP X5.10",
+   "desc": "Car safety string return to the controller, ahead of the machine-room NORMAL contact.",
+   "access": "terminal",
+   "hs": [
+    [
+     8,
+     2029,
+     1677,
+     "CRIP X5.10"
+    ],
+    [
+     8,
+     2773,
+     2049,
+     "CIO X1.10"
+    ]
+   ]
+  },
+  "SKD3": {
+   "label": "SKD3 input B15",
+   "desc": "After the car, car-top and machine-room NORMAL path and before the door-lock relay contacts.",
+   "access": "board",
+   "led": "SKD3",
+   "hs": [
+    [
+     8,
+     2321,
+     1550,
+     "SKD3 input B15"
+    ]
+   ]
+  },
+  "SD_MID": {
+   "label": "Between SDOOR and SDOOR20",
+   "desc": "Internal junction between the two hoistway door-lock relay contacts.",
+   "access": "terminal",
+   "internal": true
+  },
+  "SKD4": {
+   "label": "SKD4 input B16",
+   "desc": "After both SDOOR contacts and before the car-gate relay contacts.",
+   "access": "board",
+   "led": "SKD4",
+   "hs": [
+    [
+     8,
+     2029,
+     940,
+     "SKD4 input B16"
+    ]
+   ]
+  },
+  "CD_MID": {
+   "label": "Between CDOOR20 and CDOOR",
+   "desc": "Internal junction between the two car-gate relay contacts.",
+   "access": "terminal",
+   "internal": true
+  },
+  "SKD5": {
+   "label": "CRIP X13.5",
+   "desc": "After both CDOOR contacts. This node feeds the overload and motor thermostat section.",
+   "access": "terminal",
+   "led": "SKD5",
+   "hs": [
+    [
+     8,
+     3309,
+     372,
+     "CRIP X13.5"
+    ]
+   ]
+  },
+  "SH_OL_OUT": {
+   "label": "CRIP X13.6 / X13.7",
+   "desc": "After the SH overload auxiliary contact, before the motor thermostat.",
+   "access": "terminal",
+   "hs": [
+    [
+     8,
+     3309,
+     955,
+     "CRIP X13.6"
+    ],
+    [
+     8,
+     3309,
+     1066,
+     "CRIP X13.7"
+    ]
+   ]
+  },
+  "SKD6": {
+   "label": "CRIP X13.8",
+   "desc": "After the motor thermostat. This safety input is upstream of the idle pump-start command.",
+   "access": "terminal",
+   "led": "SKD6",
+   "hs": [
+    [
+     8,
+     3309,
+     1471,
+     "CRIP X13.8"
+    ]
+   ]
+  },
+  "RH_FEED": {
+   "label": "RH (START) coil feed",
+   "desc": "Pump-start relay coil feed after the R-PUMP output.",
+   "access": "board",
+   "beyond": true,
+   "hs": [
+    [
+     8,
+     3309,
+     2574,
+     "RH (START) coil feed"
+    ]
+   ]
+  },
+  "DOOR_X5_11": {
+   "label": "CRIP X5.11",
+   "desc": "Feed to the door-coil safety string through the traveling cable.",
+   "access": "terminal",
+   "hs": [
+    [
+     7,
+     541,
+     389,
+     "CRIP X5.11"
+    ],
+    [
+     7,
+     1577,
+     345,
+     "CIO X1.11"
+    ],
+    [
+     7,
+     1577,
+     580,
+     "CT5.6"
+    ]
+   ]
+  },
+  "DOOR_PEND_OUT": {
+   "label": "After door-feed pendant stop",
+   "desc": "Series connection from the pendant stop pole to the front fixed stop pole.",
+   "access": "terminal",
+   "internal": true
+  },
+  "DOOR_FRONT_OUT": {
+   "label": "After front fixed stop",
+   "desc": "Series connection from the front fixed stop to the rear stop on sheet 7.",
+   "access": "terminal",
+   "internal": true
+  },
+  "DOOR_DIST": {
+   "label": "CT5.4 / door coil supply",
+   "desc": "Feed after the door-coil safety stops. It branches to the front and rear gates and hoistway interlocks.",
+   "access": "terminal",
+   "hs": [
+    [
+     7,
+     1577,
+     806,
+     "CT5.4"
+    ],
+    [
+     7,
+     2113,
+     1017,
+     "CIO X1.12"
+    ],
+    [
+     7,
+     2468,
+     1017,
+     "CRIP X5.12"
+    ]
+   ]
+  },
+  "GATE_IN": {
+   "label": "CT5.3",
+   "desc": "Front gate contact input.",
+   "access": "terminal",
+   "hs": [
+    [
+     7,
+     1577,
+     1225,
+     "CT5.3"
+    ]
+   ]
+  },
+  "GATE_OUT": {
+   "label": "CT5.5",
+   "desc": "Front gate contact output.",
+   "access": "terminal",
+   "hs": [
+    [
+     7,
+     1577,
+     1451,
+     "CT5.5"
+    ]
+   ]
+  },
+  "LOCK_IN": {
+   "label": "CRIP X17.4",
+   "desc": "Feed to the series front hoistway door locks.",
+   "access": "terminal",
+   "hs": [
+    [
+     7,
+     2550,
+     1119,
+     "CRIP X17.4"
+    ]
+   ]
+  },
+  "LOCK_OUT": {
+   "label": "CRIP X17.5",
+   "desc": "Return from the front hoistway door locks, also the SDOOR coil feed.",
+   "access": "terminal",
+   "hs": [
+    [
+     7,
+     2550,
+     2026,
+     "CRIP X17.5"
+    ],
+    [
+     7,
+     2550,
+     2247,
+     "SDOOR coil feed"
+    ]
+   ]
+  },
+  "CDOOR_FEED": {
+   "label": "CRIP X5.13",
+   "desc": "Front gate signal and CDOOR coil feed.",
+   "access": "terminal",
+   "hs": [
+    [
+     7,
+     1577,
+     2029,
+     "CRIP X5.13"
+    ],
+    [
+     7,
+     1577,
+     2247,
+     "CDOOR coil feed"
+    ]
+   ]
+  },
+  "CDOOR20_FEED": {
+   "label": "CRIP X5.14",
+   "desc": "Feed for CDOOR20 in the chosen front-door-only configuration.",
+   "access": "terminal",
+   "hs": [
+    [
+     7,
+     1900,
+     2029,
+     "CRIP X5.14"
+    ]
+   ]
+  },
+  "SDOOR20_FEED": {
+   "label": "CRIP X17.6",
+   "desc": "Feed for SDOOR20 in the chosen front-door-only configuration.",
+   "access": "terminal",
+   "hs": [
+    [
+     7,
+     2872,
+     2029,
+     "CRIP X17.6"
+    ]
+   ]
+  },
+  "SDOOR_RET": {
+   "label": "SDOOR coil return",
+   "desc": "Return side of the SDOOR coil before the connection to the common AC rail.",
+   "access": "board",
+   "hs": [
+    [
+     7,
+     2550,
+     2391,
+     "SDOOR coil return"
+    ]
+   ]
+  }
+ },
+ "elements": [
+  {
+   "id": "door_power",
+   "a": "TS1",
+   "b": "PWR_SW",
+   "kind": "contact",
+   "name": "Door-power switch (safety supply pole)",
+   "sheet": 5,
+   "pos": [
+    5,
+    1198,
+    1989
+   ]
+  },
+  {
+   "id": "si3",
+   "a": "PWR_SW",
+   "b": "HOT",
+   "kind": "fuse",
+   "name": "Fuse SI3 (2 A)",
+   "sheet": 5,
+   "pos": [
+    5,
+    1171,
+    2215
+   ]
+  },
+  {
+   "id": "rkph",
+   "a": "HOT",
+   "b": "SKD1",
+   "kind": "contact",
+   "name": "RKPH phase monitor contact",
+   "sheet": 8,
+   "pos": [
+    8,
+    677,
+    533
+   ]
+  },
+  {
+   "id": "jhsg",
+   "a": "SKD1",
+   "b": "PIT_MID",
+   "kind": "contact",
+   "name": "JHSG pit stop",
+   "sheet": 8,
+   "pos": [
+    8,
+    652,
+    1022
+   ]
+  },
+  {
+   "id": "pit_door",
+   "a": "PIT_MID",
+   "b": "SKD2",
+   "kind": "contact",
+   "name": "Pit-door contact",
+   "sheet": 8,
+   "pos": [
+    8,
+    652,
+    1255
+   ]
+  },
+  {
+   "id": "car_feed",
+   "a": "SKD2",
+   "b": "JHC1_IN",
+   "kind": "wire",
+   "name": "Car feed via the traveling cable and CIO",
+   "sheet": 8,
+   "nofault": true
+  },
+  {
+   "id": "jhc1",
+   "a": "JHC1_IN",
+   "b": "JHC1_OUT",
+   "kind": "contact",
+   "name": "JHC1 in-car stop",
+   "sheet": 8,
+   "pos": [
+    8,
+    1176,
+    2302
+   ]
+  },
+  {
+   "id": "jhc2",
+   "a": "JHC1_OUT",
+   "b": "CT5_7",
+   "kind": "contact",
+   "name": "JHC2 optional stop",
+   "sheet": 8,
+   "pos": [
+    8,
+    650,
+    2879
+   ]
+  },
+  {
+   "id": "kna",
+   "a": "CT5_7",
+   "b": "CT5_10",
+   "kind": "contact",
+   "name": "KNA car emergency-exit switch",
+   "sheet": 8,
+   "pos": [
+    8,
+    928,
+    2889
+   ]
+  },
+  {
+   "id": "rear_top_stop",
+   "a": "CT5_10",
+   "b": "CT5_8",
+   "kind": "contact",
+   "name": "Optional rear fixed car-top stop",
+   "sheet": 8,
+   "pos": [
+    8,
+    1463,
+    2882
+   ]
+  },
+  {
+   "id": "jhc",
+   "a": "CT5_8",
+   "b": "JHC_OUT",
+   "kind": "contact",
+   "name": "JHC fixed car-top stop",
+   "sheet": 8,
+   "pos": [
+    8,
+    1835,
+    2882
+   ]
+  },
+  {
+   "id": "pendant_main",
+   "a": "JHC_OUT",
+   "b": "PEND_OUT",
+   "kind": "contact",
+   "name": "Pendant stop (main chain)",
+   "sheet": 8,
+   "pos": [
+    8,
+    1823,
+    2436
+   ]
+  },
+  {
+   "id": "jrec",
+   "a": "PEND_OUT",
+   "b": "CT5_11",
+   "kind": "contact",
+   "name": "JREC car-top inspection switch (NORMAL)",
+   "sheet": 8,
+   "pos": [
+    8,
+    2036,
+    2875
+   ]
+  },
+  {
+   "id": "jrecc",
+   "a": "CT5_11",
+   "b": "JRECC_OUT",
+   "kind": "contact",
+   "name": "JRECC car inspection switch (NORMAL)",
+   "sheet": 8,
+   "pos": [
+    8,
+    2748,
+    2937
+   ]
+  },
+  {
+   "id": "access_norm",
+   "a": "JRECC_OUT",
+   "b": "CRIP_X5_10",
+   "kind": "contact",
+   "name": "Access enable switch (NORMAL)",
+   "sheet": 8,
+   "pos": [
+    8,
+    2750,
+    2277
+   ]
+  },
+  {
+   "id": "mr_norm",
+   "a": "CRIP_X5_10",
+   "b": "SKD3",
+   "kind": "contact",
+   "name": "Machine-room inspection switch (NORMAL)",
+   "sheet": 8,
+   "pos": [
+    8,
+    1887,
+    1362
+   ]
+  },
+  {
+   "id": "sdoor",
+   "a": "SKD3",
+   "b": "SD_MID",
+   "kind": "relay",
+   "name": "SDOOR relay contact",
+   "sheet": 8,
+   "relay": "SDOOR",
+   "pos": [
+    8,
+    2192,
+    1344
+   ]
+  },
+  {
+   "id": "sdoor20",
+   "a": "SD_MID",
+   "b": "SKD4",
+   "kind": "relay",
+   "name": "SDOOR20 relay contact",
+   "sheet": 8,
+   "relay": "SDOOR20",
+   "pos": [
+    8,
+    2192,
+    1178
+   ]
+  },
+  {
+   "id": "cdoor20",
+   "a": "SKD4",
+   "b": "CD_MID",
+   "kind": "relay",
+   "name": "CDOOR20 relay contact",
+   "sheet": 8,
+   "relay": "CDOOR20",
+   "pos": [
+    8,
+    2192,
+    593
+   ]
+  },
+  {
+   "id": "cdoor",
+   "a": "CD_MID",
+   "b": "SKD5",
+   "kind": "relay",
+   "name": "CDOOR relay contact",
+   "sheet": 8,
+   "relay": "CDOOR",
+   "pos": [
+    8,
+    2192,
+    417
+   ]
+  },
+  {
+   "id": "sh_ol",
+   "a": "SKD5",
+   "b": "SH_OL_OUT",
+   "kind": "contact",
+   "name": "SH-OL pump motor overload contact",
+   "sheet": 8,
+   "pos": [
+    8,
+    3127,
+    714
+   ]
+  },
+  {
+   "id": "motor_temp",
+   "a": "SH_OL_OUT",
+   "b": "SKD6",
+   "kind": "contact",
+   "name": "MOTOR_TEMP thermostat",
+   "sheet": 8,
+   "pos": [
+    8,
+    3328,
+    1272
+   ]
+  },
+  {
+   "id": "pump_cmd",
+   "a": "SKD6",
+   "b": "RH_FEED",
+   "kind": "open",
+   "name": "R-PUMP output (open at idle)",
+   "sheet": 8,
+   "pos": [
+    8,
+    3309,
+    1634
+   ],
+   "nofault": true
+  },
+  {
+   "id": "rh_coil",
+   "a": "RH_FEED",
+   "b": "GND",
+   "kind": "load",
+   "name": "RH (START) coil",
+   "sheet": 8,
+   "ohms": 3000,
+   "pos": [
+    8,
+    3309,
+    2574
+   ],
+   "nofault": true
+  },
+  {
+   "id": "door_feed",
+   "a": "HOT",
+   "b": "DOOR_X5_11",
+   "kind": "wire",
+   "name": "Door safety supply feed",
+   "sheet": 7,
+   "nofault": true
+  },
+  {
+   "id": "pendant_door",
+   "a": "DOOR_X5_11",
+   "b": "DOOR_PEND_OUT",
+   "kind": "contact",
+   "name": "Pendant stop (door coil feed)",
+   "sheet": 7,
+   "pos": [
+    7,
+    1803,
+    563
+   ]
+  },
+  {
+   "id": "front_stop_door",
+   "a": "DOOR_PEND_OUT",
+   "b": "DOOR_FRONT_OUT",
+   "kind": "contact",
+   "name": "Front fixed stop (door coil feed)",
+   "sheet": 7,
+   "pos": [
+    7,
+    2078,
+    593
+   ]
+  },
+  {
+   "id": "rear_stop_door",
+   "a": "DOOR_FRONT_OUT",
+   "b": "DOOR_DIST",
+   "kind": "contact",
+   "name": "Rear stop (door coil feed)",
+   "sheet": 7,
+   "pos": [
+    7,
+    2056,
+    813
+   ]
+  },
+  {
+   "id": "gate_feed",
+   "a": "DOOR_DIST",
+   "b": "GATE_IN",
+   "kind": "wire",
+   "name": "Front gate supply to CT5.3",
+   "sheet": 7,
+   "nofault": true
+  },
+  {
+   "id": "ktc",
+   "a": "GATE_IN",
+   "b": "GATE_OUT",
+   "kind": "contact",
+   "name": "KTC front car gate contact",
+   "sheet": 7,
+   "pos": [
+    7,
+    1592,
+    1342
+   ]
+  },
+  {
+   "id": "gate_output",
+   "a": "GATE_OUT",
+   "b": "CDOOR_FEED",
+   "kind": "wire",
+   "name": "Front gate output to CRIP X5.13",
+   "sheet": 7,
+   "nofault": true
+  },
+  {
+   "id": "locks_feed",
+   "a": "DOOR_DIST",
+   "b": "LOCK_IN",
+   "kind": "wire",
+   "name": "Front hoistway lock feed to X17.4",
+   "sheet": 7,
+   "nofault": true
+  },
+  {
+   "id": "front_locks",
+   "a": "LOCK_IN",
+   "b": "LOCK_OUT",
+   "kind": "contact",
+   "name": "Front hoistway door-lock string",
+   "sheet": 7,
+   "pos": [
+    7,
+    2572,
+    1493
+   ]
+  },
+  {
+   "id": "rear_gate_config",
+   "a": "DOOR_DIST",
+   "b": "CDOOR20_FEED",
+   "kind": "wire",
+   "name": "Rear gate circuit, front-door-only factory configuration",
+   "sheet": 7,
+   "nofault": true
+  },
+  {
+   "id": "rear_lock_config",
+   "a": "DOOR_DIST",
+   "b": "SDOOR20_FEED",
+   "kind": "wire",
+   "name": "Rear lock circuit, front-door-only factory configuration",
+   "sheet": 7,
+   "nofault": true
+  },
+  {
+   "id": "sdoor_return",
+   "a": "SDOOR_RET",
+   "b": "GND",
+   "kind": "wire",
+   "name": "SDOOR coil return connection to 0VAC-CRIP",
+   "sheet": 7,
+   "pos": [
+    7,
+    2550,
+    2438
+   ]
+  },
+  {
+   "id": "coil_cdoor",
+   "a": "CDOOR_FEED",
+   "b": "GND",
+   "kind": "coil",
+   "name": "CDOOR relay coil",
+   "sheet": 7,
+   "relay": "CDOOR",
+   "ohms": 3000,
+   "pos": [
+    7,
+    1577,
+    2339
+   ],
+   "nofault": true
+  },
+  {
+   "id": "coil_cdoor20",
+   "a": "CDOOR20_FEED",
+   "b": "GND",
+   "kind": "coil",
+   "name": "CDOOR20 relay coil",
+   "sheet": 7,
+   "relay": "CDOOR20",
+   "ohms": 3000,
+   "pos": [
+    7,
+    1900,
+    2339
+   ],
+   "nofault": true
+  },
+  {
+   "id": "coil_sdoor",
+   "a": "LOCK_OUT",
+   "b": "SDOOR_RET",
+   "kind": "coil",
+   "name": "SDOOR relay coil",
+   "sheet": 7,
+   "relay": "SDOOR",
+   "ohms": 3000,
+   "pos": [
+    7,
+    2550,
+    2339
+   ],
+   "nofault": true
+  },
+  {
+   "id": "sense_sdoor",
+   "a": "LOCK_OUT",
+   "b": "GND",
+   "kind": "load",
+   "name": "SDOOR controller input",
+   "sheet": 7,
+   "ohms": 22000,
+   "nofault": true
+  },
+  {
+   "id": "coil_sdoor20",
+   "a": "SDOOR20_FEED",
+   "b": "GND",
+   "kind": "coil",
+   "name": "SDOOR20 relay coil",
+   "sheet": 7,
+   "relay": "SDOOR20",
+   "ohms": 3000,
+   "pos": [
+    7,
+    2872,
+    2339
+   ],
+   "nofault": true
+  },
+  {
+   "id": "sense_skd1",
+   "a": "SKD1",
+   "b": "GND",
+   "kind": "load",
+   "name": "SKD1 controller input",
+   "sheet": 8,
+   "ohms": 22000,
+   "nofault": true
+  },
+  {
+   "id": "sense_skd2",
+   "a": "SKD2",
+   "b": "GND",
+   "kind": "load",
+   "name": "SKD2 controller input",
+   "sheet": 8,
+   "ohms": 22000,
+   "nofault": true
+  },
+  {
+   "id": "sense_skd3",
+   "a": "SKD3",
+   "b": "GND",
+   "kind": "load",
+   "name": "SKD3 controller input",
+   "sheet": 8,
+   "ohms": 22000,
+   "nofault": true
+  },
+  {
+   "id": "sense_skd4",
+   "a": "SKD4",
+   "b": "GND",
+   "kind": "load",
+   "name": "SKD4 controller input",
+   "sheet": 8,
+   "ohms": 22000,
+   "nofault": true
+  },
+  {
+   "id": "sense_skd5",
+   "a": "SKD5",
+   "b": "GND",
+   "kind": "load",
+   "name": "SKD5 controller input",
+   "sheet": 8,
+   "ohms": 22000,
+   "nofault": true
+  },
+  {
+   "id": "sense_skd6",
+   "a": "SKD6",
+   "b": "GND",
+   "kind": "load",
+   "name": "SKD6 controller input",
+   "sheet": 8,
+   "ohms": 22000,
+   "nofault": true
+  }
+ ],
+ "paths": [
+  {
+   "id": "main",
+   "name": "Safety chain (sheets 5 and 8)",
+   "end": "SKD6",
+   "nodes": [
+    "TS1",
+    "PWR_SW",
+    "HOT",
+    "SKD1",
+    "PIT_MID",
+    "SKD2",
+    "JHC1_IN",
+    "JHC1_OUT",
+    "CT5_7",
+    "CT5_10",
+    "CT5_8",
+    "JHC_OUT",
+    "PEND_OUT",
+    "CT5_11",
+    "JRECC_OUT",
+    "CRIP_X5_10",
+    "SKD3",
+    "SD_MID",
+    "SKD4",
+    "CD_MID",
+    "SKD5",
+    "SH_OL_OUT",
+    "SKD6"
+   ]
+  },
+  {
+   "id": "cdoor",
+   "name": "CDOOR coil circuit (sheet 7)",
+   "relay": "CDOOR",
+   "nodes": [
+    "HOT",
+    "DOOR_X5_11",
+    "DOOR_PEND_OUT",
+    "DOOR_FRONT_OUT",
+    "DOOR_DIST",
+    "GATE_IN",
+    "GATE_OUT",
+    "CDOOR_FEED",
+    "GND"
+   ]
+  },
+  {
+   "id": "cdoor20",
+   "name": "CDOOR20 coil circuit (sheet 7)",
+   "relay": "CDOOR20",
+   "nodes": [
+    "HOT",
+    "DOOR_X5_11",
+    "DOOR_PEND_OUT",
+    "DOOR_FRONT_OUT",
+    "DOOR_DIST",
+    "CDOOR20_FEED",
+    "GND"
+   ]
+  },
+  {
+   "id": "sdoor",
+   "name": "SDOOR coil circuit (sheet 7)",
+   "relay": "SDOOR",
+   "nodes": [
+    "HOT",
+    "DOOR_X5_11",
+    "DOOR_PEND_OUT",
+    "DOOR_FRONT_OUT",
+    "DOOR_DIST",
+    "LOCK_IN",
+    "LOCK_OUT",
+    "SDOOR_RET",
+    "GND"
+   ]
+  },
+  {
+   "id": "sdoor20",
+   "name": "SDOOR20 coil circuit (sheet 7)",
+   "relay": "SDOOR20",
+   "nodes": [
+    "HOT",
+    "DOOR_X5_11",
+    "DOOR_PEND_OUT",
+    "DOOR_FRONT_OUT",
+    "DOOR_DIST",
+    "SDOOR20_FEED",
+    "GND"
+   ]
+  }
+ ],
+ "relayCoilRefs": {
+  "CDOOR": {
+   "path": "cdoor",
+   "ref": "/7.3",
+   "goto": [
+    7,
+    1577,
+    2339
+   ]
+  },
+  "CDOOR20": {
+   "path": "cdoor20",
+   "ref": "/7.3",
+   "goto": [
+    7,
+    1900,
+    2339
+   ]
+  },
+  "SDOOR": {
+   "path": "sdoor",
+   "ref": "/7.5",
+   "goto": [
+    7,
+    2550,
+    2339
+   ]
+  },
+  "SDOOR20": {
+   "path": "sdoor20",
+   "ref": "/7.5",
+   "goto": [
+    7,
+    2872,
+    2339
+   ]
+  }
+ },
+ "leds": {
+  "SKD1": {
+   "node": "SKD1",
+   "name": "Phase monitor",
+   "hs": [
+    8,
+    878,
+    640
+   ]
+  },
+  "SKD2": {
+   "node": "SKD2",
+   "name": "Pit string",
+   "hs": [
+    8,
+    809,
+    1567
+   ]
+  },
+  "SKD3": {
+   "node": "SKD3",
+   "name": "Car stops",
+   "hs": [
+    8,
+    2416,
+    1565
+   ]
+  },
+  "SKD4": {
+   "node": "SKD4",
+   "name": "Door locks",
+   "hs": [
+    8,
+    1954,
+    947
+   ]
+  },
+  "SKD5": {
+   "node": "SKD5",
+   "name": "Car gates",
+   "hs": [
+    8,
+    4596,
+    260
+   ]
+  },
+  "SKD6": {
+   "node": "SKD6",
+   "name": "Motor safety",
+   "hs": [
+    8,
+    3132,
+    1538
+   ]
+  }
+ },
+ "refs": [
+  {
+   "label": "110V-CRIP to door-lock supply",
+   "from": [
+    5,
+    1282,
+    2428
+   ],
+   "to": [
+    7,
+    541,
+    255
+   ]
+  },
+  {
+   "label": "110V-CRIP to TDC power supply",
+   "from": [
+    7,
+    645,
+    221
+   ],
+   "to": [
+    5,
+    1171,
+    2428
+   ]
+  },
+  {
+   "label": "110V-CRIP to safety circuit",
+   "from": [
+    7,
+    650,
+    255
+   ],
+   "to": [
+    8,
+    637,
+    270
+   ]
+  },
+  {
+   "label": "110V-CRIP to TDC power supply",
+   "from": [
+    8,
+    551,
+    265
+   ],
+   "to": [
+    5,
+    1171,
+    2428
+   ]
+  },
+  {
+   "label": "0VAC-CRIP to TDC power supply",
+   "from": [
+    7,
+    1376,
+    2542
+   ],
+   "to": [
+    5,
+    1367,
+    1458
+   ]
+  },
+  {
+   "label": "SDOOR coil /7.5",
+   "from": [
+    8,
+    2334,
+    1354
+   ],
+   "to": [
+    7,
+    2550,
+    2339
+   ]
+  },
+  {
+   "label": "SDOOR20 coil /7.5",
+   "from": [
+    8,
+    2359,
+    1198
+   ],
+   "to": [
+    7,
+    2872,
+    2339
+   ]
+  },
+  {
+   "label": "CDOOR coil /7.3",
+   "from": [
+    8,
+    2349,
+    417
+   ],
+   "to": [
+    7,
+    1577,
+    2339
+   ]
+  },
+  {
+   "label": "CDOOR20 coil /7.3",
+   "from": [
+    8,
+    2371,
+    610
+   ],
+   "to": [
+    7,
+    1900,
+    2339
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "id": "HX1",
+   "element": "si3",
+   "level": "Standard",
+   "debrief": "SI3 is open. CRIP X12.3 still has the AC supply, but 110V-CRIP is dead. All six safety LEDs are dark and neither door-relay branch has supply.",
+   "routes": [
+    "Verify X12.3 against X12.4 on sheet 5. Keep the return and measure 110V-CRIP after SI3.",
+    "Compare the dead 110V-CRIP entry on sheet 8 with the live CRIP X12.3 feed. Follow the supply back to SI3 on sheet 5."
+   ]
+  },
+  {
+   "id": "HX2",
+   "element": "rkph",
+   "level": "Standard",
+   "debrief": "RKPH is open. 110V-CRIP is live and the output at CRIP X17.1 is dead, so SKD1 and all later LEDs go dark. The separate door-relay feeder still has power.",
+   "routes": [
+    "Measure 110V-CRIP and CRIP X17.1 against the verified 0VAC-CRIP return.",
+    "Measure the voltage drop from 110V-CRIP to CRIP X17.1 across RKPH."
+   ]
+  },
+  {
+   "id": "HX3",
+   "element": "jhsg",
+   "level": "Standard",
+   "debrief": "The JHSG pit stop is open in this exercise. SKD1 is lit and SKD2 is dark. The two CRIP terminals bracket both pit devices, so the meter proves the pit section as a group.",
+   "routes": [
+    "Measure CRIP X17.1 and X17.2 against 0VAC-CRIP. A live X17.1 and dead X17.2 isolate the pit section.",
+    "Measure directly across CRIP X17.1 and X17.2. Full supply across them locates the interruption to the pit section."
+   ]
+  },
+  {
+   "id": "HX4",
+   "element": "jhc1",
+   "level": "Standard",
+   "debrief": "JHC1 is open. SKD2 is lit but SKD3 is dark. The voltage drop between CIO X15.10 and X15.9 locates the interruption at the in-car stop.",
+   "routes": [
+    "With the black probe on the verified AC return, measure CIO X15.10, then CIO X15.9.",
+    "Use SKD2 and SKD3 to identify the car-stop section, then measure across CIO X15.10 and X15.9."
+   ]
+  },
+  {
+   "id": "HX5",
+   "element": "front_locks",
+   "level": "Standard",
+   "debrief": "The front hoistway door-lock string is open. CRIP X17.4 is live and X17.5 is dead, so SDOOR drops and SKD4 is the first dark LED. The terminals identify the string as a whole.",
+   "routes": [
+    "Start with SKD3 lit and SKD4 dark on sheet 8. Follow SDOOR to sheet 7 and measure X17.4 and X17.5 against 0VAC-CRIP.",
+    "Measure across CRIP X17.4 and X17.5 on sheet 7. Full supply across the two terminals brackets the front lock string."
+   ]
+  },
+  {
+   "id": "HX6",
+   "element": "motor_temp",
+   "level": "Standard",
+   "debrief": "The motor thermostat is open. SKD5 stays lit while SKD6 goes dark. The reading at CRIP X13.7 separates the thermostat from the upstream SH overload contact.",
+   "routes": [
+    "Measure CRIP X13.7 and X13.8 against 0VAC-CRIP. The first is live and the second is dead.",
+    "Measure across CRIP X13.7 and X13.8 to see the voltage drop across the thermostat section."
+   ]
+  },
+  {
+   "id": "HX7",
+   "element": "ktc",
+   "level": "Advanced",
+   "debrief": "KTC has high resistance. The CDOOR coil receives reduced voltage and drops out, so SKD5 is dark even though the front gate still passes some voltage.",
+   "routes": [
+    "On sheet 7 compare CT5.3 and CT5.5 against 0VAC-CRIP. CT5.3 has supply and CT5.5 reads low. Confirm with a drop measurement across KTC.",
+    "Find SKD4 lit and SKD5 dark on sheet 8. Follow CDOOR to sheet 7 and trace the reduced voltage at X5.13 back to the gate contact."
+   ],
+   "faultOhms": 3300
+  },
+  {
+   "id": "HX8",
+   "element": "sdoor_return",
+   "level": "Advanced",
+   "debrief": "The SDOOR coil's connection to 0VAC-CRIP is open. Both coil ends read near supply against the verified return, with almost no voltage across the coil. SDOOR drops out and SKD4 goes dark.",
+   "routes": [
+    "With the AC return verified, compare the SDOOR coil feed and return on sheet 7. Both are live, locating the loss of continuity on the return side.",
+    "Compare the live CRIP X17.5 feed with the voltage across the SDOOR coil. A live feed and nearly zero volts across the coil point to its return connection."
+   ]
+  }
+ ]
+}
