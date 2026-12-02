@@ -505,7 +505,7 @@ body.ref #btnClearProbes{visibility:hidden}
 </div></div>
 
 <div class="modal" id="callModal"><div class="card">
-  <div class="hd"><h3>Call the fault</h3><p class="muted small" style="margin:4px 0 0">Which component or conductor is open? <span id="callHint"></span></p></div>
+  <div class="hd"><h3>Call the fault</h3><p class="muted small" style="margin:4px 0 0">Where is the fault? <span id="callHint"></span></p></div>
   <div class="bd"><div class="faultlist" id="faultList"></div></div>
   <div class="ft"><button class="btn" data-close>Keep testing</button></div>
 </div></div>
@@ -541,7 +541,7 @@ const COARSE = !!(window.matchMedia && matchMedia("(pointer:coarse)").matches);
 
 /* ---------------- model prep (per elevator) ---------------- */
 let ELEV_ID, ELEV, MODEL, META, TITLES, NOM, K, LIVE_T, DEAD_T, LED_T, RELAY_T, EX_SHEETS, sheetNums;
-let nodes, nodeIds, els, elById, hsList, hsByKey, pairEl, paths;
+let nodes, nodeIds, els, elById, hsList, hsByKey, pairEl, paths, callSections;
 function useElevator(id) {
   if (!ELEVATORS[id]) id = Object.keys(ELEVATORS)[0];
   ELEV_ID = id; ELEV = ELEVATORS[id]; MODEL = ELEV.model; META = MODEL.meta; TITLES = ELEV.titles;
@@ -559,6 +559,14 @@ function useElevator(id) {
   pairEl = {};
   for (const e of els) { pairEl[e.a + "|" + e.b] = e; pairEl[e.b + "|" + e.a] = e; }
   paths = MODEL.paths.map(p => ({ ...p, idx: Object.fromEntries(p.nodes.map((n, i) => [n, i])) }));
+  callSections = (META.callSections || []).map(spec => {
+    const path = paths.find(p => p.id === spec.path);
+    const [a, b] = spec.nodes;
+    const i = path.idx[a], j = path.idx[b];
+    const members = pathElements(path, i, j).filter(e => !e.nofault);
+    const label = `${nodeName(a)} → ${nodeName(b)} · ${spec.name}`;
+    return { path, a, b, i, j, members, label };
+  });
   $("#elevName").textContent = ELEV.name; $("#elevSub").textContent = ELEV.sub || "";
   $("#ledTitle").textContent = META.ledTitle || "Controller · safety inputs";
   $("#lcdMode").textContent = META.dc ? "V⎓" : "V~"; $("#lcdUnit").textContent = META.unit || "V"; $("#meterKind").textContent = META.dc ? "V DC" : "V AC"; $("#lgLed").textContent = META.ledStyle === "esm" ? "Tap live (ESM *)" : "LED lit";
@@ -1241,6 +1249,12 @@ function bestSplit(b) {
   }
   return best;
 }
+function sectionHasEvidence(section) {
+  const a = state.marks[section.a], b = state.marks[section.b];
+  if (a?.how === "meter" && a.status === "live" && b?.how === "meter" && isDead(b)) return true;
+  // An across reading can prove a section without separate measurements to return.
+  return (state.across || []).some(r => r.path === section.path.id && r.i === section.i && r.j === section.j);
+}
 
 /* ---------------- rendering ---------------- */
 function probeText(k) { if (!k) return ["tap a point", " "]; const h = hsByKey[k]; return [h.label, `sheet ${h.sheet} · ${nodes[h.node].access === "board" ? "on-board pin" : nodes[h.node].access === "device" ? "at device" : "terminal"}`]; }
@@ -1300,7 +1314,12 @@ function renderGuide() {
   }
   let html = "", acts = [];
   const fs = META.firstStep;
-  if (!verifiedAny) {
+  const section = callSections.find(sectionHasEvidence);
+  if (section) {
+    html = `<p>Your readings isolate <b>${section.label}</b>. The available test points bracket all of these contacts together. Call the section.</p>`;
+    bb.innerHTML = `<div class="bracket"><b>Components in the bracket</b><ul>${section.members.map(e => `<li>${e.name} <span class="muted small">· sh ${e.sheet}</span></li>`).join("")}</ul></div>`;
+    acts.push(["Call the fault", openCall]);
+  } else if (!verifiedAny) {
     html = `<p><b>Establish a known condition first.</b> The ${IND()} show${META.ledStyle === "esm" ? "s" : ""} where the controller loses the chain, but prove the meter and a return before you trust any 0 V reading.</p>${fs.html}`;
     acts.push([fs.blackLabel, () => { state.active = "black"; renderMeter(); focusHs(fs.black); }], [fs.redLabel, () => { state.active = "red"; renderMeter(); focusHs(fs.red); }]);
   } else if (brs.length) {
@@ -1646,45 +1665,73 @@ function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} }
 function openCall() {
   const list = $("#faultList"); list.innerHTML = "";
   const brs = currentBrackets(); const inB = new Set(brs.flatMap(b => b.els.map(e => e.id)));
-  $("#callHint").textContent = state.mode === "guided" && inB.size ? "Items in your bracket are highlighted." : "";
+  const guided = state.mode === "guided";
+  const addChoice = (label, inBracket, onClick) => {
+    const button = document.createElement("button");
+    button.className = "fitem" + (guided && inBracket ? " inb" : "");
+    button.textContent = label;
+    button.onclick = onClick;
+    list.appendChild(button);
+  };
+  const sectionByElement = new Map(callSections.flatMap(s => s.members.map(e => [e.id, s])));
   const groups = META.callGroups || [...new Set(els.map(e => e.sheet))].map(n => [`Sheet ${n}`, n]);
   for (const [title, sh] of groups) {
     const h4 = document.createElement("h4"); h4.textContent = title; list.appendChild(h4);
     for (const e of els) {
       if (e.nofault || e.sheet !== sh || e.kind === "relay") continue;
-      const b = document.createElement("button"); b.className = "fitem" + (state.mode === "guided" && inB.has(e.id) ? " inb" : "");
-      b.textContent = e.name; b.onclick = () => callFault(e.id); list.appendChild(b);
+      const section = sectionByElement.get(e.id);
+      if (!section) addChoice(e.name, inB.has(e.id), () => callFault(e.id));
+      else if (e === section.members[0]) {
+        const inBracket = sectionHasEvidence(section) || section.members.every(member => inB.has(member.id));
+        addChoice(section.label, inBracket, () => callFault(null, section));
+      }
     }
   }
+  $("#callHint").textContent = list.querySelector(".inb") ? "Items in your bracket are highlighted." : "";
   openModal("#callModal");
 }
 $("#btnCall").onclick = openCall;
-function callFault(id) {
+function callFault(id, section) {
   state.calls++;
   $("#callModal").classList.remove("open");
-  const ok = id === state.fault.element;
+  const ok = section
+    ? sectionHasEvidence(section) && section.members.some(e => e.id === state.fault.element)
+    : id === state.fault.element;
   if (ok) state.solved = true;
-  showDebrief(ok, id);
+  showDebrief(ok, id, section);
 }
-function showDebrief(ok, id) {
+function showDebrief(ok, id, section) {
   const f = state.fault, e = elById[f.element];
   const mc = state.readings.filter(r => r.type === "meter").length;
   let h = "";
   if (ok) {
-    h += `<div class="debrief-ok">Correct: ${e.name}</div>`;
+    h += `<div class="debrief-ok">${section ? `Correct section · ${section.label}` : `Correct: ${e.name}`}</div>`;
     h += `<p>${f.debrief}</p>`;
     h += `<p class="small muted">${mc} meter reading${mc === 1 ? "" : "s"}, ${state.calls} call${state.calls === 1 ? "" : "s"}.</p>`;
     h += `<b>Your sequence</b><ol class="seq">${state.readings.map(r => r.type === "led" ? `<li>${META.ledStyle === "esm" ? `ESM ${(MODEL.leds[r.led] && MODEL.leds[r.led].esm) || r.led} ${r.on ? "*" : "_"} (${r.on ? "live" : "dead"})` : `${r.led} LED ${r.on ? "ON" : "OFF"}`}</li>` : `<li>${hsByKey[r.red].label} → ${hsByKey[r.black].label}: <b>${fmtV(r.v)} V</b> <span class="muted">(${r.interp.tagText})</span></li>`).join("") || "<li>No readings</li>"}</ol>`;
     h += `<b>Other valid routes</b><ol class="seq">${f.routes.map(r => `<li>${r}</li>`).join("")}</ol>`;
-    $("#dbTitle").textContent = "Fault found";
+    $("#dbTitle").textContent = section ? "Fault section found" : "Fault found";
     state.revealEl = f.element;
+  } else if (section) {
+    const A = nodeName(section.a), B = nodeName(section.b);
+    h += `<div class="debrief-no">Your readings need to isolate ${section.label}.</div>`;
+    h += `<p>Check for a voltage drop directly across <b>${A}</b> and <b>${B}</b>, or use a verified return to check for full supply at <b>${A}</b> and a loss of voltage at <b>${B}</b>.</p>`;
+    $("#dbTitle").textContent = "Keep testing";
   } else {
     const called = elById[id];
     h += `<div class="debrief-no">Not it: ${called.name} is closed.</div>`;
-    const brs = currentBrackets();
-    h += state.mode === "guided"
-      ? `<p>${brs.length ? `Your readings bracket <b>${nodeName(brs[0].a)} → ${nodeName(brs[0].b)}</b>. ${brs[0].els.some(x => x.id === id) ? "That component is in the bracket, but the bracket still holds others. Split it further before calling." : "That component is outside the bracket, so your readings already rule it out."}` : "You don't have a bracket yet. Find a live point and a dead point on the same path first."}</p>`
-      : `<p>Keep testing. In challenge mode, a call should rest on a bracket that holds only one component.</p>`;
+    if (state.mode === "guided") {
+      const provenSection = callSections.find(sectionHasEvidence);
+      const [b] = currentBrackets();
+      if (provenSection) h += `<p>Your readings support calling <b>${provenSection.label}</b>.</p>`;
+      else if (b) {
+        let advice = "That component lies outside this bracket.";
+        if (b.els.some(x => x.id === id)) {
+          advice = b.cands.length ? "Test a point inside the bracket to narrow it further." : "Your readings have narrowed it as far as these test points allow.";
+        }
+        h += `<p>Your readings bracket <b>${nodeName(b.a)} → ${nodeName(b.b)}</b>. ${advice}</p>`;
+      } else h += "<p>Find a live point and a dead point on the same path to bracket the fault.</p>";
+    } else h += "<p>Make your call at the narrowest section your readings support.</p>";
     $("#dbTitle").textContent = "Keep testing";
   }
   $("#dbBody").innerHTML = h;
