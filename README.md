@@ -57,7 +57,7 @@ six hidden-open exercises, and each fault can be found by more than one route.
 
 ## Devices
 - Desktop: print on the left, panel on the right.
-- Phones and small tablets in portrait: the print sits on top. The indication lamps and meter stay pinned below it, with Guide / Readings / Exercise tabs. Drag the grip bar above the meter up or down to split the screen between print and panel (double-tap it to reset); the split is remembered. Tap the active tab or ▾ to hide the panel and give the print more room. On the Exercise and Readings tabs, Call the fault stays pinned at the bottom, and the guide's next-step buttons stay pinned on the Guide tab.
+- Phones and small tablets in portrait: the print sits on top. The indication lamps and meter stay pinned below it, with Guide / Readings / Exercise tabs. Drag the grip bar above the meter up or down to split the screen between print and panel (double-tap it to reset); the split is remembered. Tap the active tab or ▾ to hide the panel and give the print more room. Swipe up in the panel to slide it up over the print and read the rest of the guide (the print keeps its zoom underneath); swipe down at the top, or tap the print, to drop it back. On the Exercise and Readings tabs, Call the fault stays pinned at the bottom, and the guide's next-step buttons stay pinned on the Guide tab.
 - Phones in landscape: the print sits on the left with a narrow panel on the right.
 - Pinch or scroll to zoom, drag to pan, double-tap to zoom in. Keyboard: `+` `-` `0` zoom, `[` `]` change sheet, `Esc` closes dialogs.
 - Progress, including the selected elevator, is saved in the browser, so a reload resumes the exercise.

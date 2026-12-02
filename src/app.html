@@ -307,6 +307,28 @@ ol.seq li{margin:2px 0;font-size:13px}
   .grip:active::before,.grip:focus-visible::before{background:var(--accent)}
   aside.sized{height:var(--asideH);max-height:none;min-height:0}
   aside.collapsed{height:auto}
+  /* compact lower screen: indications and meter take less height, so the panel gets more */
+  .board{padding:4px 7px 5px}
+  .board-hd{white-space:nowrap;margin:0 2px 3px;font-size:9.5px}
+  .board-hd #ledTitle{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .board-hd .st{flex:none}
+  .board-leds:not(.esm) .bled{flex-direction:row;justify-content:center;gap:5px;padding:4px 0;min-height:30px}
+  .board-leds:not(.esm) .bled b{font-size:11px}
+  .esm-lcd{padding:3px 8px 2px}
+  .esm-fix,.esm-star b{font-size:19px;line-height:23px}
+  .esm-star span{font-size:8.5px;line-height:10px}
+  .esm-star{min-height:34px;padding:0 4px}
+  .meter{margin-top:5px;padding:5px;gap:5px}
+  .lcd .val{font-size:21px}
+  .probe{padding:3px 7px;min-height:40px;justify-content:center}
+  .guide{padding:8px 10px;font-size:14px;line-height:1.4}
+  .guide .small{font-size:12.5px}
+  .tabs button{min-height:38px}
+  /* bottom sheet: swiping up in the panel slides it up over the print before its content scrolls */
+  .viewer{z-index:1}
+  aside{z-index:2}
+  aside.lifted{border-radius:14px 14px 0 0;box-shadow:0 -10px 28px rgba(0,0,0,.28);max-height:none;min-height:0}
+  aside.settle{transition:height .2s ease,margin-top .2s ease}
 }
 @media (max-width:380px){ header h1{display:none} }
 /* short phones in portrait (iPhone SE and similar): give the panel more height so the guide shows */
@@ -854,7 +876,7 @@ function runSearch() {
   if (r.sheets.length) h += `<div class="sr-g">Sheets</div>` + r.sheets.slice(0, 20).map(sh => `<button class="sr-it sheet" data-sheet="${sh}"><b>${sh}</b><span class="d">${escH(TITLES[sh] || "")}</span></button>`).join("");
   list.innerHTML = h || `<div class="sr-empty">Nothing matches “${escH(q)}” on the ${escH(ELEV.name)} print.</div>`;
 }
-function openSearch() { const b = $("#searchBox"); b.hidden = false; hideTip(); runSearch(); setTimeout(() => { $("#searchIn").focus(); $("#searchIn").select(); }, 0); }
+function openSearch() { const b = $("#searchBox"); b.hidden = false; hideTip(); if (liftPx) setLift(0, true); runSearch(); setTimeout(() => { $("#searchIn").focus(); $("#searchIn").select(); }, 0); }
 function closeSearch() { $("#searchBox").hidden = true; }
 // show a glossary box: jump, centre and open its bubble so it stands out
 function showTermBox(term, sh) {
@@ -881,7 +903,7 @@ document.addEventListener("pointerdown", e => { if (!$("#searchBox").hidden && !
 function goSheet(n, focus, pushHist, pulse) {
   if (pushHist && n !== state.sheet) state.history.push({ sheet: state.sheet, view: { ...view } });
   const changed = n !== state.sheet || img.dataset.sheet !== ELEV_ID + ":" + n;
-  state.sheet = n; hideTip();
+  state.sheet = n; hideTip(); if (liftPx) setLift(0, true);
   $("#sbCur").innerHTML = `<b>${n}</b><span>${TITLES[n] || ""}</span><i><span>of ${sheetNums.length} </span>▾</i>`;
   document.querySelectorAll(".sb-ex").forEach(t => t.setAttribute("aria-current", +t.dataset.sheet === n ? "true" : "false"));
   document.querySelector(".sb-prev").disabled = n === sheetNums[0]; document.querySelector(".sb-next").disabled = n === sheetNums[sheetNums.length - 1];
@@ -1413,6 +1435,7 @@ document.querySelectorAll("#tabs [data-tab]").forEach(b => b.onclick = () => {
   setTab(b.dataset.tab);
 });
 function setCollapsed(c) {
+  if (c && liftPx) setLift(0, false);
   side.classList.toggle("collapsed", c);
   const tg = $("#tabToggle"); tg.textContent = c ? "▴" : "▾"; tg.setAttribute("aria-expanded", c ? "false" : "true"); tg.setAttribute("aria-label", c ? "Show panel" : "Hide panel");
 }
@@ -1445,6 +1468,52 @@ function savedSplit() { try { return parseFloat(localStorage.getItem(SPLIT_KEY))
   // pin Call the fault only when the pane is tall enough not to hide the tab's own content
   const pn = $("#panes"), roomy = () => side.classList.toggle("roomy", pn.clientHeight >= 150);
   if (window.ResizeObserver) new ResizeObserver(roomy).observe(pn); roomy();
+})();
+
+/* phone portrait: the panel works like a bottom sheet. Swiping up raises it over the print
+   (the print keeps its size and zoom underneath) before the content scrolls; swiping down at
+   the top of the content lowers it; tapping the print or opening a sheet drops it back. */
+var liftPx = 0, liftBase = 0;
+function liftMax() { const v = side.previousElementSibling; return v ? Math.max(0, v.clientHeight - ($("#sheetbar") || { offsetHeight: 40 }).offsetHeight - 56) : 0; }
+function setLift(px, animate) {
+  px = PORTRAIT.matches && !side.classList.contains("collapsed") ? Math.max(0, Math.min(liftMax(), Math.round(px))) : 0;
+  if (!liftPx && px) liftBase = side.getBoundingClientRect().height;
+  side.classList.toggle("settle", !!animate);
+  liftPx = px;
+  if (px) { side.classList.add("lifted"); side.style.height = (liftBase + px) + "px"; side.style.marginTop = -px + "px"; }
+  else if (animate && side.classList.contains("lifted")) {
+    side.style.height = liftBase + "px"; side.style.marginTop = "0px";
+    setTimeout(() => { if (!liftPx) { side.classList.remove("lifted", "settle"); side.style.height = side.style.marginTop = ""; } }, 220);
+  } else { side.classList.remove("lifted", "settle"); side.style.height = side.style.marginTop = ""; }
+}
+(() => {
+  const pn = $("#panes"); let t = null;
+  side.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || e.target.closest("#grip") || !PORTRAIT.matches) { t = null; return; }
+    t = { x: e.touches[0].clientX, y: e.touches[0].clientY, lock: 0, inPanes: pn.contains(e.target) };
+  }, { passive: true });
+  side.addEventListener("touchmove", e => {
+    if (!t || e.touches.length !== 1) return;
+    const x = e.touches[0].clientX, y = e.touches[0].clientY, dy = t.y - y;
+    if (!dy && x === t.x) return;
+    if (!t.lock) t.lock = Math.abs(dy) >= Math.abs(x - t.x) ? 1 : -1;
+    if (t.lock < 0 || t.native) return;
+    t.x = x; t.y = y;
+    const top = !t.inPanes || pn.scrollTop <= 0;
+    // once the browser has started scrolling the content, leave the rest of this gesture to it
+    if (e.cancelable && ((dy > 0 && liftPx < liftMax()) || (dy < 0 && liftPx > 0 && top))) { e.preventDefault(); setLift(liftPx + dy, false); }
+    else if (dy && !(dy > 0 && liftPx >= liftMax() && !t.inPanes)) t.native = true;
+  }, { passive: false });
+  const end = () => { if (t && liftPx && liftPx < 28) setLift(0, true); t = null; };
+  side.addEventListener("touchend", end); side.addEventListener("touchcancel", end);
+  pn.addEventListener("wheel", e => {
+    if (!PORTRAIT.matches) return;
+    if ((e.deltaY > 0 && liftPx < liftMax()) || (e.deltaY < 0 && liftPx > 0 && pn.scrollTop <= 0)) { e.preventDefault(); setLift(liftPx + e.deltaY, false); }
+  }, { passive: false });
+  const drop = () => { if (liftPx) setLift(0, true); };
+  side.previousElementSibling.addEventListener("pointerdown", drop, true);
+  $("#grip").addEventListener("pointerdown", () => { if (liftPx) setLift(0, false); }, true);
+  window.addEventListener("resize", () => { if (liftPx) setLift(0, false); });
 })();
 
 /* ---------------- modals ---------------- */
