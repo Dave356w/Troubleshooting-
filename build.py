@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""Build the single-file trainer: renders every sheet of the print and inlines
-model + images into dist/safety-circuit-trainer.html.
+"""Build the trainer.
 
-Usage: python3 build.py path/to/S44100160.pdf   render the sheets from the print, then build
-       python3 build.py                         rebuild from the sheets/ folder already rendered
-       python3 build.py --from-index            pull the sheets out of the current index.html first
+The site is index.html plus the rendered print sheets in print/<elevator>/sheetNN.png,
+which the page loads one sheet at a time.
+
+Usage:
+  python3 build.py                          build index.html from src/ and print/
+  python3 build.py render <elevator> <pdf>  render a print PDF into print/<elevator>/
+  python3 build.py --offline                also write dist/safety-circuit-trainer-offline.html,
+                                            one large file with every sheet inlined
+  python3 build.py --from-index             recover print/400a/ from an old single-file index.html
+
+Elevators are listed in ELEVATORS below; each needs src/models/<id>.json.
 """
-import base64, json, os, subprocess, sys, tempfile, glob
+import base64, glob, json, os, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-TITLES = {1: "Control cabinet overview", 2: "Car wiring overview", 3: "Power distribution", 4: "Extras overview",
+
+TITLES_400A = {1: "Control cabinet overview", 2: "Car wiring overview", 3: "Power distribution", 4: "Extras overview",
           5: "Power supply fusing", 6: "24V distribution", 7: "Door locks", 8: "Safety circuit", 9: "Processor I/O",
           10: "Processor I/O", 11: "Processor I/O", 12: "Brake", 13: "VF33 BR/PMS 420 machine",
           14: "VF44 BR/PMS 420 machine", 15: "Misc. (ACUM)", 16: "Lighting", 17: "Twisted pair/spares",
@@ -19,53 +27,87 @@ TITLES = {1: "Control cabinet overview", 2: "Car wiring overview", 3: "Power dis
           32: "Wiring hints", 33: "HIOMRL board addresses", 34: "Wiring hints LON bus", 35: "Local code I/O",
           36: "EMP panel", 37: "Legend", 38: "Legend", 39: "Legend", 40: "Legend"}
 
-def extract_from_index(sheets_dir):
-    """Recover the rendered sheets from a built index.html (no PDF needed)."""
+def _ranges(spec):
+    out = {}
+    for pages, title in spec:
+        a, b = (pages, pages) if isinstance(pages, int) else pages
+        for n in range(a, b + 1):
+            out[n] = title + (" p%d" % (n - a + 1) if b > a else "")
+    return out
+
+# Master set S41326406: sheet number = PDF page
+TITLES_3300 = _ranges([((1, 2), "Index"), (3, "Building power 208V"), (4, "Building power 480V"),
+    (5, "Building power (drive 480V)"), (6, "Building power (drive 208V)"), (7, "Lift supply RCC"),
+    ((8, 11), "Lift supply LDU"), (12, "Car supply"), ((13, 22), "Safety circuit"), (23, "Landing system"),
+    (24, "Safety circuit NYC"), ((25, 30), "Control (FI GL)"), ((31, 38), "Control (FI GS)"),
+    ((39, 40), "Drive Yaskawa 200V"), ((41, 42), "Drive Yaskawa 400V"), ((43, 44), "Drive VAF"),
+    ((45, 46), "Door drive interface"), (47, "Door drive Varidor"), ((48, 52), "Group interconnections"),
+    ((53, 55), "Duplex common riser LOP"), ((56, 59), "Earthquake / EMP / shunt trip"),
+    ((60, 63), "EMT / access control / fire service"), (64, "Supervisory panel"), (65, "PBM wiring"),
+    ((66, 67), "Installation travel, car panel"), (68, "Installation travel, MR panel"),
+    (69, "Traveling cable connections"), ((70, 73), "Legend")])
+TITLES_3300.update({13: "Safety circuit p1", 15: "Safety circuit p3 (KTMB & KSS)", 16: "Safety circuit p4 (KTMB only)",
+                    19: "Safety I/O p7", 23: "Landing system"})
+
+ELEVATORS = {
+    "400a": {"name": "400A", "sub": "Miconic TX · print S44100160", "titles": TITLES_400A, "colors": None},
+    "3300": {"name": "3300", "sub": "LDU · print S41326406", "titles": TITLES_3300, "colors": 16},
+}
+
+def render(eid, pdf):
+    """Render every page of a print to print/<eid>/sheetNN.png (200 dpi, palette PNG)."""
+    from PIL import Image
+    out = os.path.join(ROOT, "print", eid)
+    os.makedirs(out, exist_ok=True)
+    colors = ELEVATORS[eid]["colors"]
+    with tempfile.TemporaryDirectory() as td:
+        subprocess.run(["pdftoppm", "-r", "200", "-png"] + ([] if colors else ["-gray"]) + [pdf, os.path.join(td, "s")], check=True)
+        for f in sorted(glob.glob(os.path.join(td, "s-*.png"))):
+            n = int(f.rsplit("-", 1)[1].split(".")[0])
+            im = Image.open(f)
+            im = im.convert("RGB").quantize(colors=colors, method=Image.Quantize.MEDIANCUT) if colors else im.convert("L").quantize(colors=8)
+            im.save(os.path.join(out, "sheet%02d.png" % n), optimize=True)
+    print("rendered", len(glob.glob(os.path.join(out, "sheet*.png"))), "sheets into", out)
+
+def extract_from_index():
+    """Recover the 400A sheets from an old single-file index.html (sheets inlined as data URIs)."""
     h = open(os.path.join(ROOT, "index.html")).read()
     i = h.index("const SHEETS = ") + len("const SHEETS = ")
     sheets, _ = json.JSONDecoder().raw_decode(h[i:])
+    out = os.path.join(ROOT, "print", "400a"); os.makedirs(out, exist_ok=True)
     for n, uri in sheets.items():
-        open(os.path.join(sheets_dir, "sheet%02d.png" % int(n)), "wb").write(base64.b64decode(uri.split(",", 1)[1]))
+        open(os.path.join(out, "sheet%02d.png" % int(n)), "wb").write(base64.b64decode(uri.split(",", 1)[1]))
 
-def main(pdf):
-    sheets_dir = os.path.join(ROOT, "sheets")
-    os.makedirs(sheets_dir, exist_ok=True)
-    if pdf == "--from-index":
-        extract_from_index(sheets_dir)
-    elif pdf:
-        render(pdf, sheets_dir)
-    if not glob.glob(os.path.join(sheets_dir, "sheet*.png")):
-        sys.exit("No rendered sheets. Pass the print PDF, or --from-index to reuse the sheets in index.html.")
-    build(sheets_dir)
+def elevator_data(inline):
+    data = {}
+    for eid, cfg in ELEVATORS.items():
+        files = sorted(glob.glob(os.path.join(ROOT, "print", eid, "sheet*.png")))
+        if not files:
+            sys.exit("No sheets in print/%s. Run: python3 build.py render %s <print.pdf>" % (eid, eid))
+        nums = [int(os.path.basename(f)[5:7]) for f in files]
+        d = {"name": cfg["name"], "sub": cfg["sub"], "model": json.load(open(os.path.join(ROOT, "src", "models", eid + ".json"))),
+             "titles": {n: cfg["titles"].get(n, "Sheet %d" % n) for n in nums}, "sheets": nums, "dir": "print/%s/" % eid}
+        if inline:
+            d["inline"] = {n: "data:image/png;base64," + base64.b64encode(open(f, "rb").read()).decode() for n, f in zip(nums, files)}
+        data[eid] = d
+    return data
 
-def render(pdf, sheets_dir):
-    from PIL import Image
-    with tempfile.TemporaryDirectory() as td:
-        subprocess.run(["pdftoppm", "-r", "200", "-gray", "-png", pdf, os.path.join(td, "s")], check=True)
-        for f in sorted(glob.glob(os.path.join(td, "s-*.png"))):
-            n = int(f.rsplit("-", 1)[1].split(".")[0])
-            Image.open(f).convert("L").quantize(colors=8).save(os.path.join(sheets_dir, "sheet%02d.png" % n), optimize=True)
-
-def build(sheets_dir):
-    sheets = {}
-    for f in sorted(glob.glob(os.path.join(sheets_dir, "sheet*.png"))):
-        n = int(os.path.basename(f)[5:7])
-        sheets[n] = "data:image/png;base64," + base64.b64encode(open(f, "rb").read()).decode()
-    model = json.load(open(os.path.join(ROOT, "src", "model.json")))
+def build(offline):
     html = open(os.path.join(ROOT, "src", "app.html")).read()
-    html = html.replace("/*__MODEL__*/null", json.dumps(model, separators=(",", ":")))
-    html = html.replace("/*__SHEETS__*/null", json.dumps(sheets))
-    html = html.replace("/*__TITLES__*/null", json.dumps(TITLES))
-    os.makedirs(os.path.join(ROOT, "dist"), exist_ok=True)
-    out = os.path.join(ROOT, "dist", "safety-circuit-trainer.html")
-    open(out, "w").write(html)
-    print(out, "%.1f MB" % (os.path.getsize(out) / 1e6), len(sheets), "sheets")
-    # artifact variant: the host supplies doctype/html/head/body and the viewport meta
-    art = html
-    for t in ['<!doctype html>\n', '<html lang="en">\n', '<head>\n', '</head>\n', '<body>\n', '</body>\n', '</html>\n']:
-        art = art.replace(t, '', 1)
-    art = "\n".join(l for l in art.split("\n") if not l.startswith(('<meta charset', '<meta name="viewport"', '<meta name="apple-mobile')))
-    open(os.path.join(ROOT, "dist", "safety-trainer-artifact.html"), "w").write(art)
+    def write(path, data):
+        out = html.replace("/*__ELEVATORS__*/null", json.dumps(data, separators=(",", ":")))
+        open(path, "w").write(out)
+        print(path, "%.1f MB" % (os.path.getsize(path) / 1e6))
+    write(os.path.join(ROOT, "index.html"), elevator_data(False))
+    if offline:
+        os.makedirs(os.path.join(ROOT, "dist"), exist_ok=True)
+        write(os.path.join(ROOT, "dist", "safety-circuit-trainer-offline.html"), elevator_data(True))
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    a = sys.argv[1:]
+    if a[:1] == ["render"]:
+        render(a[1], a[2])
+    elif a[:1] == ["--from-index"]:
+        extract_from_index(); build(False)
+    else:
+        build("--offline" in a)
