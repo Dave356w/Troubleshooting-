@@ -1,0 +1,345 @@
+{
+ "terms": {
+  "TS1": {
+   "d": "Control transformer. Terminal 34 supplies the modeled 120 VAC leg.",
+   "loc": "TDC power supply"
+  },
+  "SI3": {
+   "d": "2 A fuse for the 110V-CRIP safety supply.",
+   "loc": "CRIPHNA"
+  },
+  "110V-CRIP": {
+   "d": "Fused AC feed for the safety chain and door-relay circuits.",
+   "loc": "CRIPHNA"
+  },
+  "0VAC-CRIP": {
+   "d": "AC return for the 120 VAC circuits.",
+   "loc": "CRIPHNA"
+  },
+  "RKPH": {
+   "d": "Phase monitor contact. It opens if mainline voltage is low or a phase is missing.",
+   "loc": "Safety circuit"
+  },
+  "JHSG": {
+   "d": "Pit stop switch ahead of SKD2.",
+   "loc": "Pit"
+  },
+  "PIT DOOR": {
+   "d": "Pit-door contact in series with the pit stop.",
+   "loc": "Pit"
+  },
+  "JHC1": {
+   "d": "In-car stop switch on the normal-service safety path.",
+   "loc": "Car"
+  },
+  "JHC2": {
+   "d": "Optional stop contact in the car-top series path.",
+   "loc": "Car"
+  },
+  "KNA": {
+   "d": "Car emergency-exit switch.",
+   "loc": "Car top"
+  },
+  "JHC": {
+   "d": "Fixed car-top stop switch.",
+   "loc": "Car top box"
+  },
+  "JREC": {
+   "d": "Car-top inspection selector.",
+   "loc": "Car top box"
+  },
+  "JRECC": {
+   "d": "Car operating-panel inspection selector contact.",
+   "loc": "Car operating panel"
+  },
+  "KTC": {
+   "d": "Front car gate contact feeding the CDOOR relay.",
+   "loc": "Front car gate"
+  },
+  "KTC2": {
+   "d": "Rear car gate contact for configurations with a rear entrance.",
+   "loc": "Rear car gate"
+  },
+  "CDOOR": {
+   "d": "Front car gate relay. Its coil is on sheet 7 and its safety-chain contact is on sheet 8.",
+   "loc": "CRIPHNA"
+  },
+  "CDOOR20": {
+   "d": "Rear car gate relay. Its contact is in series with CDOOR.",
+   "loc": "CRIPHNA"
+  },
+  "SDOOR": {
+   "d": "Front hoistway lock relay. Its coil is on sheet 7 and its safety-chain contact is on sheet 8.",
+   "loc": "CRIPHNA"
+  },
+  "SDOOR20": {
+   "d": "Rear hoistway lock relay. Its contact is in series with SDOOR.",
+   "loc": "CRIPHNA"
+  },
+  "SH-OL": {
+   "d": "Pump motor starter overload auxiliary contact in series with the thermostat.",
+   "loc": "Power equipment"
+  },
+  "MOTOR_TEMP": {
+   "d": "Motor thermostat, upstream of SKD6.",
+   "loc": "Pump motor"
+  },
+  "R-PUMP": {
+   "d": "Controller output commanding the RH (START) relay.",
+   "loc": "CRIPHNA"
+  },
+  "RH": {
+   "d": "Pump-start relay.",
+   "loc": "CRIPHNA"
+  },
+  "SKD1": {
+   "d": "Phase monitor output, CRIPHNA LED13.",
+   "loc": "CRIPHNA"
+  },
+  "SKD2": {
+   "d": "Pit string output, CRIPHNA LED14.",
+   "loc": "CRIPHNA"
+  },
+  "SKD3": {
+   "d": "Car and car-top stop string output, CRIPHNA LED15.",
+   "loc": "CRIPHNA"
+  },
+  "SKD4": {
+   "d": "Hoistway door-lock relay section output, CRIPHNA LED16.",
+   "loc": "CRIPHNA"
+  },
+  "SKD5": {
+   "d": "Car gate relay section output, CRIPHNA LED17.",
+   "loc": "CRIPHNA"
+  },
+  "SKD6": {
+   "d": "Overload and motor thermostat section output, CRIPHNA LED18.",
+   "loc": "CRIPHNA"
+  }
+ },
+ "labels": {
+  "5": [
+   [
+    662,
+    722,
+    72,
+    42,
+    "TS1"
+   ],
+   [
+    1079,
+    2178,
+    67,
+    47,
+    "SI3"
+   ],
+   [
+    1057,
+    2440,
+    216,
+    42,
+    "110V-CRIP"
+   ],
+   [
+    1250,
+    1806,
+    223,
+    45,
+    "0VAC-CRIP"
+   ]
+  ],
+  "7": [
+   [
+    404,
+    191,
+    166,
+    40,
+    "110V-CRIP"
+   ],
+   [
+    1362,
+    2550,
+    223,
+    42,
+    "0VAC-CRIP"
+   ],
+   [
+    1763,
+    1295,
+    77,
+    40,
+    "KTC"
+   ],
+   [
+    2059,
+    1292,
+    99,
+    42,
+    "KTC2"
+   ],
+   [
+    1404,
+    2321,
+    107,
+    42,
+    "CDOOR"
+   ],
+   [
+    1687,
+    2321,
+    149,
+    45,
+    "CDOOR20"
+   ],
+   [
+    2378,
+    2319,
+    104,
+    42,
+    "SDOOR"
+   ],
+   [
+    2649,
+    2319,
+    151,
+    45,
+    "SDOOR20"
+   ]
+  ],
+  "8": [
+   [
+    570,
+    211,
+    156,
+    37,
+    "110V-CRIP"
+   ],
+   [
+    3021,
+    2760,
+    186,
+    47,
+    "0VAC-CRIP"
+   ],
+   [
+    516,
+    526,
+    89,
+    42,
+    "RKPH"
+   ],
+   [
+    516,
+    1086,
+    117,
+    42,
+    "JHSG"
+   ],
+   [
+    677,
+    1277,
+    213,
+    50,
+    "PIT DOOR"
+   ],
+   [
+    1240,
+    2277,
+    102,
+    50,
+    "JHC1"
+   ],
+   [
+    533,
+    2914,
+    92,
+    42,
+    "JHC2"
+   ],
+   [
+    900,
+    2778,
+    62,
+    50,
+    "KNA"
+   ],
+   [
+    1736,
+    2949,
+    67,
+    47,
+    "JHC"
+   ],
+   [
+    1964,
+    2770,
+    102,
+    45,
+    "JREC"
+   ],
+   [
+    2599,
+    2832,
+    122,
+    47,
+    "JRECC"
+   ],
+   [
+    2242,
+    382,
+    99,
+    37,
+    "CDOOR"
+   ],
+   [
+    2237,
+    575,
+    129,
+    42,
+    "CDOOR20"
+   ],
+   [
+    2242,
+    1290,
+    107,
+    40,
+    "SDOOR"
+   ],
+   [
+    2237,
+    1126,
+    141,
+    40,
+    "SDOOR20"
+   ],
+   [
+    3187,
+    618,
+    161,
+    42,
+    "SH-OL"
+   ],
+   [
+    3063,
+    1290,
+    196,
+    40,
+    "MOTOR_TEMP"
+   ],
+   [
+    3410,
+    1617,
+    134,
+    42,
+    "R-PUMP"
+   ],
+   [
+    3125,
+    2624,
+    159,
+    74,
+    "RH"
+   ]
+  ]
+ }
+}

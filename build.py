@@ -55,9 +55,33 @@ TITLES_3300 = _ranges([((1, 2), "Index"), (3, "Building power 208V"), (4, "Build
 TITLES_3300.update({13: "Safety circuit p1", 15: "Safety circuit p3 (KTMB & KSS)", 16: "Safety circuit p4 (KTMB only)",
                     19: "Safety I/O p7", 23: "Landing system"})
 
+# HX-NI/MOD drawing S44100156: sheet number = PDF page.
+TITLES_330A = _ranges([
+    (1, "System overview"), (2, "Pump motor"), (3, "Single-phase softstart"),
+    (4, "Power supply (QKS16-VF, IDD-P)"), (5, "Power supply (TDC)"),
+    (6, "Transformer wiring (single phase)"), (7, "Door locks"), (8, "Safety circuit (HX-NI)"),
+    (9, "Machine-room I/O"), (10, "Landing zone detectors (CEDES)"), (11, "Cab lighting and alarm"),
+    (12, "Cab I/O"), (13, "Car station fixtures"), (14, "Auxiliary car station fixtures"),
+    (15, "Door operator (QKS16-VF)"), (16, "Door operator (QKS14 and QKS15)"),
+    ((17, 19), "Group fixtures"), (20, "Group inputs"), (21, "Status panel"), (22, "EMP panel"),
+    (23, "330A APE system (QKS16-VF)"), (24, "330A APE system (QKS14 and QKS15)"),
+    (25, "Lift I/O (HFI box)"), (26, "Lift I/O (HF box)"), (27, "Extras overview"),
+    ((28, 29), "Wiring hints"), (30, "Machine-room phone wiring"), (31, "Group I/O (HFI box)"),
+    (32, "Cab I/O (CFI box)"), (33, "Door operator (GAL MOVFR)"), (34, "CFI box"),
+    (35, "Pump motor (separable controller)"), (36, "Safety circuit (separable controller)"),
+    (37, "Machine-room I/O (separable controller)"), (38, "Fire control logic"),
+    ((39, 40), "Fire control logic (Seattle)"), (41, "Pump motor (separable controller)"),
+    (42, "Cab lighting and alarm"), (43, "Cab I/O"), (44, "Wiring hints"),
+    (45, "Lift LON bus wiring hint"), (46, "HX MOD LON bus wiring overview"),
+    (47, "Group LON bus wiring hints"), (48, "Door operator (IDD-P)"),
+    (49, "CE electronics interface"), (50, "External softstarter (inside delta)"),
+    (51, "External softstarter (inline)"), ((52, 54), "Legend"),
+])
+
 ELEVATORS = {
     "400a": {"name": "400A", "sub": "Miconic TX · print S44100160", "titles": TITLES_400A, "colors": None},
     "3300": {"name": "3300", "sub": "LDU · print S41326406", "titles": TITLES_3300, "colors": 16},
+    "330a": {"name": "330A", "sub": "Miconic HX · print S44100156", "titles": TITLES_330A, "colors": None},
 }
 
 def render(eid, pdf):
@@ -103,7 +127,7 @@ def elevator_data(inline):
 
 # ---------------- installable app (PWA) ----------------
 # Sheets every exercise uses: cached when the app is installed, so the exercises work with no signal.
-CORE_SHEETS = {"400a": [5, 7, 8, 15], "3300": [8, 13, 15]}
+CORE_SHEETS = {"400a": [5, 7, 8, 15], "3300": [8, 13, 15], "330a": [5, 7, 8]}
 APP_NAME, APP_SHORT, THEME, BG = "Safety Circuit Trainer", "SC Trainer", "#1d4ed8", "#ffffff"
 PWA_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="%s">\n'
             '<link rel="icon" type="image/png" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">' % THEME)
