@@ -22,20 +22,20 @@ Open the GitHub Pages site, or download the offline build (see Files).
 ### 3300
 - The safety chain from the LDU step-up supply USK through sheets 13 (safety circuit p1) and 15 (p3, KTMB & KSS), returning to 0V at SKC 10/18 on sheet 8.
 - Pit, car-top, machine-space and governor contacts, the JHM tool stop, KNE limits, the car door (KTC) and landing door locks (KTS) for three landings, then KNA and the hoistway door contacts back to ISK on WDPNA.
-- The four LDU indications IUSK, ISPT, IKTS (RTS on the ESM display) and ISK are shown from the start, as on the equipment.
+- The LDU's ESM display is shown as on the equipment: the four asterisks on its top row are the taps IUSK (start), ISPT (inspection/access), RTS (tap ikts, car and shaft doors) and ISK (hoistway, end of chain), with `_` for a dead tap (3300 service training slides 78–81).
 - The meter is DC and signed: with the red probe on the lower-voltage side the reading is negative, and the app warns you.
 - Configuration assumed (shown in "Model notes"): not NYC, KTMB & KSS, single access side (2JHC and NXSDI jumpered), KCBS jumpered, KLSG fitted, three landings. 36 VDC is taken from the field markup "36 VDC on KSS".
 
 ### Device descriptions
 Hover over a device name or acronym on the print, or tap it on a touch screen, to see what it is.
-- **3300:** 288 terms, matched at about 2,000 places on the sheets. Descriptions come from the print legend in the marked-up set (S44100404–417, legend pages 20–22). The CO NX 300-NA diagnostics manual (EJ 41323905) adds board connectors, switches and safety-circuit taps.
+- **3300:** 288 terms, matched at about 2,000 places on the sheets. Descriptions come from the print legend in the marked-up set (S44100404–417, legend pages 20–22). The CO NX 300-NA diagnostics manual (EJ 41323905) adds board connectors, switches and safety-circuit taps. The commissioning manual (EJ 41323903) and the 3300 service training slides add the WDPNA connector groupings and the tap descriptions.
 - **400A:** 191 terms.
   - The legend on sheets 37–40, read by OCR and checked by hand.
   - The 400A sequence-of-operation deck: boards, ASIBNA LEDs and relays, brake contactors and the trip-preparation steps.
   - The Quick Books: SKD lamp meanings (52-QB5), and SMLCD errors 72–76 (Safety110V … SafetyEnd), one for each ISKD section (52-QB4).
   - The 400A print is a scan, so labels were found by OCR and some device names on the sheets are missed.
   - Safety devices that the 400A legend doesn't list (KNE, KBV, KSS…) use the Schindler 3300 legend description and say so.
-- The 400A lamp order matches the deck's ASIBNA LED descriptions. The 3300's third lamp is the tap the print calls IKTS; the diagnostics manual's display calls it RTS (after the landing doors).
+- The 400A lamp order matches the deck's ASIBNA LED descriptions. The 3300's third ESM asterisk is RTS, the tap the print calls IKTS (after the car and shaft doors).
 
 Both elevators use a resistive network solver with a 10 MΩ meter, so readings are computed, not scripted. Each has
 six hidden-open exercises, and each fault can be found by more than one route.
