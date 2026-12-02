@@ -94,6 +94,15 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax
 .backchip{position:absolute;left:max(10px,var(--sal));top:10px;z-index:5;display:none;box-shadow:var(--shadow)}
 .toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:7px 12px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6;max-width:90%;text-align:center}
 .toast.show{opacity:.95}
+.gtip{position:absolute;z-index:7;max-width:min(320px,calc(100% - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:8px 11px 9px;font-size:13px;line-height:1.35;pointer-events:none}
+.gtip[hidden]{display:none}
+.gtip .gt-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.gtip .gt-h b{font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.gtip .gt-h span{font-size:11px;color:var(--ink3)}
+.gtip .gt-m{font-size:12px;color:var(--ink2);margin-top:3px}
+.gbox{position:absolute;z-index:5;border:2px solid var(--accent);border-radius:4px;background:rgba(37,99,235,.12);pointer-events:none}
+.gbox[hidden]{display:none}
+#viewport.over-label{cursor:help}
 .legend{position:absolute;left:max(10px,var(--sal));bottom:10px;background:var(--glass);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;max-width:calc(100% - 80px);z-index:4;pointer-events:none}
 .legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%}
@@ -142,6 +151,16 @@ section h2 .grow{flex:1}
 .board-hd .st.ok{color:var(--led-on)}
 .board-hd .st.bad{color:#ff8a7a}
 .board-leds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+/* ESM (3300 LDU): blue character LCD; top row ends with one asterisk per safety circuit tap */
+.board-leds.esm{display:block}
+.esm-lcd{display:flex;align-items:flex-start;justify-content:center;gap:0;background:linear-gradient(180deg,#2f55d6,#1c37a6);border-radius:7px;padding:6px 10px 4px;box-shadow:inset 0 0 0 2px #0d1c63,inset 0 3px 10px rgba(0,0,0,.45);font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;color:#e9f0ff}
+.esm-fix{font-size:24px;line-height:30px;letter-spacing:3px;opacity:.95;padding-right:2px}
+.esm-star{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:0 3px;border-radius:5px;min-width:0}
+.esm-star:hover{background:rgba(255,255,255,.08)}
+.esm-star b{font-size:24px;line-height:30px;font-weight:700;width:1.1ch;text-align:center;color:#9fb2ea}
+.esm-star.on b{color:#ffffff;text-shadow:0 0 6px rgba(220,235,255,.85)}
+.esm-star span{font-size:9px;letter-spacing:.3px;color:#b9c8f5;line-height:12px}
+.esm-star.on span{color:#ffffff}
 .bled{border:0;background:transparent;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0 2px;border-radius:8px;min-width:0}
 .bled:hover{background:rgba(255,255,255,.05)}
 .bled i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#4a524c,#1f2421 70%);box-shadow:inset 0 1px 2px rgba(0,0,0,.7),0 0 0 1.5px #0a0d0b;transition:background .25s,box-shadow .25s}
@@ -320,6 +339,7 @@ ol.seq li{margin:2px 0;font-size:13px}
         <div class="loading" id="loading" hidden>Loading sheet…</div>
         <button class="btn small backchip" id="backChip">← Back</button>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        <div class="gbox" id="gbox" hidden></div><div class="gtip" id="gtip" role="tooltip" hidden></div>
         <div class="zoomctl">
           <button id="zIn" aria-label="Zoom in">+</button>
           <button id="zOut" aria-label="Zoom out">−</button>
@@ -330,7 +350,7 @@ ol.seq li{margin:2px 0;font-size:13px}
           <span><i style="background:#fff;border:2px solid var(--dead)"></i>No voltage</span>
           <span><i style="background:var(--ret)"></i>Verified return</span>
           <span class="gonly"><i style="border:2px dashed var(--cand)"></i>Inside bracket</span>
-          <span><i style="background:var(--led-on);box-shadow:0 0 6px var(--led-glow)"></i>LED lit</span>
+          <span><i style="background:var(--led-on);box-shadow:0 0 6px var(--led-glow)"></i><span id="lgLed">LED lit</span></span>
           <span><i style="background:rgba(15,118,110,.3);border:1.5px solid var(--ref);border-radius:2px"></i>Sheet link</span>
         </div>
       </div>
@@ -388,7 +408,7 @@ ol.seq li{margin:2px 0;font-size:13px}
 <div class="modal" id="startModal"><div class="card">
   <div class="hd"><h3>Start an exercise</h3></div>
   <div class="bd">
-    <p class="muted" style="margin-top:4px">The simulator has one hidden open in the safety chain or in a circuit that feeds it. You get the symptom and the controller's safety lamps, and must find the open with a meter on the real print.</p>
+    <p class="muted" style="margin-top:4px">The simulator has one hidden open in the safety chain or in a circuit that feeds it. You get the symptom and the controller's safety indication, and must find the open with a meter on the real print.</p>
     <b>Elevator</b>
     <div class="opts" id="optElev"></div>
     <b>Mode</b>
@@ -457,7 +477,7 @@ function useElevator(id) {
   paths = MODEL.paths.map(p => ({ ...p, idx: Object.fromEntries(p.nodes.map((n, i) => [n, i])) }));
   $("#elevName").textContent = ELEV.name; $("#elevSub").textContent = ELEV.sub || "";
   $("#ledTitle").textContent = META.ledTitle || "Controller · safety inputs";
-  $("#lcdMode").textContent = META.dc ? "V⎓" : "V~"; $("#lcdUnit").textContent = META.unit || "V"; $("#meterKind").textContent = META.dc ? "V DC" : "V AC";
+  $("#lcdMode").textContent = META.dc ? "V⎓" : "V~"; $("#lcdUnit").textContent = META.unit || "V"; $("#meterKind").textContent = META.dc ? "V DC" : "V AC"; $("#lgLed").textContent = META.ledStyle === "esm" ? "Tap live (ESM *)" : "LED lit";
   $("#ledrow").innerHTML = "";
   document.title = `${ELEV.name} · Safety Circuit Trainer`;
 }
@@ -554,7 +574,7 @@ function applyView() {
   if (!isFinite(view.s) || view.s <= 0) view.s = fitS || 0.3;
   if (!isFinite(view.x)) view.x = 0; if (!isFinite(view.y)) view.y = 0;
   clampView();
-  stage.style.transform = `translate3d(${view.x}px,${view.y}px,0) scale(${view.s})`; scheduleMarkScale();
+  stage.style.transform = `translate3d(${view.x}px,${view.y}px,0) scale(${view.s})`; scheduleMarkScale(); hideTip();
 }
 let scaleRaf = 0;
 function scheduleMarkScale() { if (scaleRaf) return; scaleRaf = requestAnimationFrame(() => { scaleRaf = 0; scaleMarks(); }); }
@@ -590,6 +610,7 @@ let lastTap = null, lastTouchUp = 0;
 const TAP_SLOP = () => (matchMedia("(pointer:coarse)").matches ? 12 : 6);
 vp.addEventListener("pointerdown", e => {
   if (e.target.closest(".zoomctl,.backchip")) return;
+  hideTip();
   if (e.pointerType === "mouse" && e.button !== 0) return;
   try { vp.setPointerCapture(e.pointerId); } catch (_) {}
   const r = measureVp();
@@ -598,6 +619,7 @@ vp.addEventListener("pointerdown", e => {
   else if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; gesture = { type: "pinch", d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), s: view.s, vx: view.x, vy: view.y, mx: (a.x + b.x) / 2 - r.left, my: (a.y + b.y) / 2 - r.top, moved: true }; vp.classList.add("dragging"); }
 });
 vp.addEventListener("pointermove", e => {
+  if (e.pointerType === "mouse" && !ptrs.size) hoverLabel(e);
   const p = ptrs.get(e.pointerId); if (!p || !gesture) return;
   p.x = e.clientX; p.y = e.clientY;
   if (gesture.type === "pan" && ptrs.size === 1) {
@@ -623,6 +645,10 @@ function endPtr(e) {
   if (gesture && gesture.type === "pan" && !gesture.moved && ptrs.size === 0 && e.type === "pointerup") {
     const t = hitAt(e.clientX, e.clientY);
     if (t) { lastTap = null; onTap(t.dataset.k, t.dataset.t); }
+    else if (e.pointerType !== "mouse" && labelAt(e.clientX, e.clientY) && !(lastTap && performance.now() - lastTap.t < 330)) {
+      // tap on an acronym: show its description (a quick second tap still zooms)
+      showTip(labelAt(e.clientX, e.clientY), e.clientX, e.clientY); lastTap = { t: performance.now(), x: e.clientX, y: e.clientY };
+    }
     else if (e.pointerType !== "mouse") {
       // double-tap on empty print zooms in (touch browsers don't reliably send dblclick)
       const now = performance.now();
@@ -641,6 +667,51 @@ vp.addEventListener("dblclick", e => {
   const r = measureVp(); zoomAt(1.8, e.clientX - r.left, e.clientY - r.top);
 });
 vp.addEventListener("contextmenu", e => e.preventDefault());
+vp.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTip(); });
+
+/* ---------------- acronym descriptions ---------------- */
+// Labels are boxes at model coords (300 dpi) per sheet; terms hold the description from the print legend.
+const tipEl = $("#gtip"), gboxEl = $("#gbox");
+let tipLabel = null, hoverTimer = 0;
+const escH = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function labelAt(cx, cy) {
+  const g = ELEV && ELEV.gloss, L = g && g.labels[state.sheet]; if (!L) return null;
+  const r = vp.getBoundingClientRect(), f = view.s * K;
+  const mx = (cx - r.left - view.x) / f, my = (cy - r.top - view.y) / f, pad = Math.max(3, 5 / f);
+  let best = null, bd = Infinity;
+  for (const l of L) {
+    if (mx < l[0] - pad || mx > l[0] + l[2] + pad || my < l[1] - pad || my > l[1] + l[3] + pad || !g.terms[l[4]]) continue;
+    const d = Math.abs(mx - l[0] - l[2] / 2) + Math.abs(my - l[1] - l[3] / 2);
+    if (d < bd) { bd = d; best = l; }
+  }
+  return best;
+}
+function showTip(l, cx, cy) {
+  const e = ELEV.gloss.terms[l[4]]; if (!e) return;
+  tipLabel = l;
+  tipEl.innerHTML = `<div class="gt-h"><b>${escH(l[4])}</b>${e.loc ? `<span>${escH(e.loc)}</span>` : ""}</div><div class="gt-d">${escH(e.d)}</div>` +
+    (e.m || []).map(x => `<div class="gt-m">${escH(x)}</div>`).join("");
+  const r = vp.getBoundingClientRect(), f = view.s * K;
+  const bx = view.x + l[0] * f, by = view.y + l[1] * f, bw = l[2] * f, bh = l[3] * f;
+  Object.assign(gboxEl.style, { left: bx - 3 + "px", top: by - 3 + "px", width: bw + 6 + "px", height: bh + 6 + "px" }); gboxEl.hidden = false;
+  tipEl.hidden = false;
+  const tw = tipEl.offsetWidth, th = tipEl.offsetHeight, m = 8;
+  let x = Math.min(Math.max(m, bx + bw / 2 - tw / 2), r.width - tw - m);
+  let y = by - th - 10; if (y < m) y = by + bh + 10;
+  if (y + th > r.height - m) y = Math.max(m, r.height - th - m);
+  tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
+}
+function hideTip() { clearTimeout(hoverTimer); if (!tipLabel && tipEl.hidden) return; tipLabel = null; tipEl.hidden = true; gboxEl.hidden = true; vp.classList.remove("over-label"); }
+function hoverLabel(e) {
+  if (e.target.closest("[data-k],.zoomctl,.backchip,.legend")) { hideTip(); return; }
+  const l = labelAt(e.clientX, e.clientY);
+  vp.classList.toggle("over-label", !!l);
+  if (l === tipLabel) return;
+  clearTimeout(hoverTimer);
+  if (!l) { tipLabel = null; tipEl.hidden = true; gboxEl.hidden = true; return; }
+  const x = e.clientX, y = e.clientY;
+  hoverTimer = setTimeout(() => showTip(l, x, y), tipLabel ? 0 : 180);
+}
 let lastSize = [0, 0];
 function onVpResize() {
   const r = measureVp(); if (r.width < 20 || r.height < 20) return;
@@ -676,7 +747,7 @@ function openSheetPicker() {
 function goSheet(n, focus, pushHist, pulse) {
   if (pushHist && n !== state.sheet) state.history.push({ sheet: state.sheet, view: { ...view } });
   const changed = n !== state.sheet || img.dataset.sheet !== ELEV_ID + ":" + n;
-  state.sheet = n;
+  state.sheet = n; hideTip();
   $("#sbCur").innerHTML = `<b>${n}</b><span>${TITLES[n] || ""}</span><i><span>of ${sheetNums.length} </span>▾</i>`;
   document.querySelectorAll(".sb-ex").forEach(t => t.setAttribute("aria-current", +t.dataset.sheet === n ? "true" : "false"));
   document.querySelector(".sb-prev").disabled = n === sheetNums[0]; document.querySelector(".sb-next").disabled = n === sheetNums[sheetNums.length - 1];
@@ -819,7 +890,8 @@ $("#btnClearProbes").onclick = liftProbes; $("#btnLift2").onclick = liftProbes;
 function observeLed(k) {
   if (!state.fault) return;
   const l = MODEL.leds[k], on = state.leds[k];
-  toast(`${k} (${l.name}) is ${on ? "lit: the controller sees safety voltage here" : "dark: no safety voltage at this input"}`);
+  if (META.ledStyle === "esm") toast(`ESM ${l.esm || k} (${l.name}): ${on ? "* shown, voltage present at this tap" : "_ shown, no voltage at this tap"}`);
+  else toast(`${k} (${l.name}) is ${on ? "lit: the controller sees safety voltage here" : "dark: no safety voltage at this input"}`);
 }
 // The ISKD lamps are always visible on the real controller, so they are shown from the start
 // and count as indications (not meter readings) for the bracket.
@@ -974,7 +1046,7 @@ function renderLog() {
     const li = document.createElement("li");
     if (r.type === "led") {
       const l = MODEL.leds[r.led];
-      li.innerHTML = `<div class="top"><span class="n">#${r.n}</span><span class="pair">${r.led} LED <span class="muted small">(${l.name})</span></span><span class="tag ${r.on ? "live" : "dead"}">${r.on ? "ON" : "OFF"}</span></div>` +
+      li.innerHTML = `<div class="top"><span class="n">#${r.n}</span><span class="pair">${META.ledStyle === "esm" ? `ESM ${l.esm || r.led}` : r.led + " LED"} <span class="muted small">(${l.name})</span></span><span class="tag ${r.on ? "live" : "dead"}">${META.ledStyle === "esm" ? (r.on ? "*" : "_") : (r.on ? "ON" : "OFF")}</span></div>` +
         (guided ? `<dl class="proves"><dt>Shows</dt><dd>The controller's input at this node ${r.on ? "sees" : "does not see"} the safety voltage.</dd><dt>Not</dt><dd>A meter reading. It is an indication from the board, and it does not show why a downstream point is dead.</dd></dl>` : "");
     } else {
       const hr = hsByKey[r.red], hb = hsByKey[r.black], it = r.interp;
@@ -1005,7 +1077,7 @@ function renderGuide() {
   let html = "", acts = [];
   const fs = META.firstStep;
   if (!verifiedAny) {
-    html = `<p><b>Establish a known condition first.</b> The safety lamps show where the controller loses the chain, but prove the meter and a return before you trust any 0 V reading.</p>${fs.html}`;
+    html = `<p><b>Establish a known condition first.</b> The ${IND()} shows where the controller loses the chain, but prove the meter and a return before you trust any 0 V reading.</p>${fs.html}`;
     acts.push([fs.blackLabel, () => { state.active = "black"; renderMeter(); focusHs(fs.black); }], [fs.redLabel, () => { state.active = "red"; renderMeter(); focusHs(fs.red); }]);
   } else if (brs.length) {
     const b = brs[0];
@@ -1013,7 +1085,7 @@ function renderGuide() {
     const relayEls = b.els.filter(e => e.kind === "relay");
     const fieldEls = b.els.filter(e => !e.nofault);
     if (b.cands.length && !(relayEls.length === fieldEls.length && relayEls.length && b.cands.every(c => nodes[c].access === "board"))) {
-      html = `<p>You've confirmed voltage at <b>${A}</b>${state.marks[b.a].how === "led" ? " (by LED)" : ""}. <b>${Bn}</b> has none${state.marks[b.b].how === "led" ? " (by LED)" : ""}.</p><p><b>Which accessible point would divide the remaining path?</b></p>`;
+      html = `<p>You've confirmed voltage at <b>${A}</b>${state.marks[b.a].how === "led" ? BYIND() : ""}. <b>${Bn}</b> has none${state.marks[b.b].how === "led" ? BYIND() : ""}.</p><p><b>Which accessible point would divide the remaining path?</b></p>`;
       acts.push(["Hint", () => { const s = bestSplit(b); if (s) { state.hintKeys = [s.node]; drawOverlay(); const h = hsList.find(h => h.node === s.node); focusHs(h.key); toast(`Try ${nodes[s.node].label}: it splits the section ${s.L} / ${s.R}`); } }]);
     } else if (relayEls.length) {
       const r = relayEls[0]; const ref = MODEL.relayCoilRefs[r.relay];
@@ -1025,14 +1097,14 @@ function renderGuide() {
       acts.push(["Call the fault", openCall]);
     }
     const nb = brs.length;
-    bb.innerHTML = `<div class="bracket"><b>Bracketed section</b>${b.byLed ? ' <span class="tag cand">uses LED indication</span>' : ""}<div class="small muted">${b.path.name}: <b>${A}</b> live → <b>${Bn}</b> no voltage</div><ul>${fieldEls.map(e => `<li>${e.name} <span class="muted small">· sh ${e.sheet}</span></li>`).join("")}</ul>${b.cands.length ? `<div class="small muted" style="margin-top:4px">Test points inside: ${b.cands.map(c => nodes[c].label + (nodes[c].access === "board" ? " (on-board)" : "")).join(", ")}</div>` : ""}${nb > 1 ? `<div class="small muted" style="margin-top:4px">+${nb - 1} other bracket${nb > 2 ? "s" : ""}: ${brs.slice(1).map(x => nodeName(x.a) + " → " + nodeName(x.b)).join("; ")}</div>` : ""}</div>`;
+    bb.innerHTML = `<div class="bracket"><b>Bracketed section</b>${b.byLed ? ` <span class="tag cand">uses ${META.ledStyle === "esm" ? "ESM" : "LED"} indication</span>` : ""}<div class="small muted">${b.path.name}: <b>${A}</b> live → <b>${Bn}</b> no voltage</div><ul>${fieldEls.map(e => `<li>${e.name} <span class="muted small">· sh ${e.sheet}</span></li>`).join("")}</ul>${b.cands.length ? `<div class="small muted" style="margin-top:4px">Test points inside: ${b.cands.map(c => nodes[c].label + (nodes[c].access === "board" ? " (on-board)" : "")).join(", ")}</div>` : ""}${nb > 1 ? `<div class="small muted" style="margin-top:4px">+${nb - 1} other bracket${nb > 2 ? "s" : ""}: ${brs.slice(1).map(x => nodeName(x.a) + " → " + nodeName(x.b)).join("; ")}</div>` : ""}</div>`;
   } else {
     const lastLive = lastLiveOnMain();
     const anyDead = Object.values(state.marks).some(m => m.status === "dead" && m.how === "meter");
     html = `<p>Supply verified${lastLive ? `. The furthest point confirmed live on the chain is <b>${nodeName(lastLive)}</b>` : ""}.</p>` +
-      `<p class="small">Compare the <b>safety lamps</b> on the controller with the chain on the print, or halve the chain with the meter. Keep the black probe on your verified return.</p>` +
+      `<p class="small">Compare the <b>${IND()}</b> on the controller with the chain on the print, or halve the chain with the meter. Keep the black probe on your verified return.</p>` +
       (anyDead ? `<p class="small muted">Some points read 0 V, but none lies on the path after a confirmed live point. Check you're following the series path in order.</p>` : "");
-    const lf = META.ledFocus; if (lf) acts.push(["Show lamps on the print", () => goSheet(lf[0], [lf[1] * K, lf[2] * K], lf[0] !== state.sheet)]);
+    const lf = META.ledFocus; if (lf) acts.push([META.ledStyle === "esm" ? "Show the taps on the print" : "Show lamps on the print", () => goSheet(lf[0], [lf[1] * K, lf[2] * K], lf[0] !== state.sheet)]);
   }
   box.innerHTML = html + (acts.length ? `<div class="acts"></div>` : "");
   const ad = box.querySelector(".acts");
@@ -1040,10 +1112,36 @@ function renderGuide() {
 }
 function lastLiveOnMain() { const p = paths[0]; let ll = null; p.nodes.forEach(n => { const m = state.marks[n]; if (m && m.status === "live" && testable(n)) ll = n; }); return ll; }
 function focusHs(key) { const h = hsByKey[key]; goSheet(h.sheet, [h.x, h.y], h.sheet !== state.sheet, true); }
+const BYIND = () => META.ledStyle === "esm" ? " (by ESM)" : " (by LED)";
+const IND = () => META.ledStyle === "esm" ? "ESM safety status" : "safety lamps";
 function renderEx() {
   $("#symptom").textContent = META.symptom || "The controller does not see the safety circuit made.";
-  $("#condition").textContent = META.condition + " The safety lamps are shown as they are lit.";
-  const row = $("#ledrow");
+  $("#condition").textContent = META.condition + (META.ledStyle === "esm" ? " The ESM safety circuit status is shown as it reads." : " The safety lamps are shown as they are lit.");
+  const row = $("#ledrow"), esm = META.ledStyle === "esm", keys = Object.keys(MODEL.leds);
+  row.classList.toggle("esm", esm);
+  if (esm) {
+    if (!row.children.length) {
+      row.innerHTML = `<div class="esm-lcd" role="group" aria-label="ESM safety circuit status"><span class="esm-fix" aria-hidden="true">−000</span></div>`;
+      for (const k of keys) {
+        const b = document.createElement("button"); b.className = "esm-star"; b.dataset.led = k;
+        b.innerHTML = `<b></b><span>${MODEL.leds[k].esm || k}</span>`;
+        b.onclick = () => { const l = MODEL.leds[k]; goSheet(l.hs[0], [l.hs[1] * K, l.hs[2] * K], state.sheet !== l.hs[0], true); observeLed(k); };
+        row.firstChild.appendChild(b);
+      }
+    }
+    let lit = 0;
+    row.querySelectorAll(".esm-star").forEach(b => {
+      const k = b.dataset.led, on = state.leds[k] === true; if (on) lit++;
+      b.classList.toggle("on", on); b.firstChild.textContent = !state.fault ? "*" : on ? "*" : "_";
+      const nm = MODEL.leds[k].esm || k;
+      b.setAttribute("aria-label", `${nm}, ${MODEL.leds[k].name}: ${state.fault ? (on ? "voltage present" : "no voltage") : "no exercise"}`);
+      b.title = `${nm}: ${MODEL.leds[k].name}. ${on ? "Voltage present" : "No voltage"}. Tap to find it on sheet ${MODEL.leds[k].hs[0]}.`;
+    });
+    const st = $("#boardSt"), n = keys.length;
+    st.className = "st " + (!state.fault ? "" : lit === n ? "ok" : "bad");
+    st.textContent = !state.fault ? "" : lit === n ? "Chain made" : `${lit} of ${n} taps live`;
+    return;
+  }
   if (!row.children.length) {
     for (const k of Object.keys(MODEL.leds)) {
       const b = document.createElement("button"); b.className = "bled"; b.dataset.led = k;
@@ -1222,8 +1320,14 @@ $("#btnStart").onclick = () => {
   $("#startModal").classList.remove("open");
   setMode(state.mode); setTab("guide");
   state.history = []; goSheet(META.startSheet, null, false);
-  fit(); save();
+  fit(); save(); glossHint();
 };
+// one-time pointer to the acronym descriptions
+function glossHint() {
+  if (!ELEV.gloss) return;
+  try { if (localStorage.getItem("sct:glossHint")) return; localStorage.setItem("sct:glossHint", "1"); } catch (_) { return; }
+  setTimeout(() => toast(COARSE ? "Tip: tap a device name on the print to see what it is" : "Tip: hover a device name on the print to see what it is"), 2600);
+}
 function resetReadings() { Object.assign(state, { probes: { red: null, black: null }, active: "red", readings: [], marks: {}, verified: {}, calls: 0, solved: false, hintKeys: [], revealEl: null, across: [] }); $("#lcdVal").textContent = "– – –"; }
 $("#btnReset").onclick = () => { $("#resetConfirm").hidden = false; $("#btnReset").hidden = true; };
 $("#btnResetNo").onclick = () => { $("#resetConfirm").hidden = true; $("#btnReset").hidden = false; };
@@ -1248,7 +1352,7 @@ $("#btnNotes").onclick = () => {
 };
 $("#btnNotesIcon").onclick = () => $("#btnNotes").click();
 
-if (location.hash === "#debug") window.__t = { solve, state, onTap, hsList, currentBrackets, MODEL, goSheet, clearSave, view: () => view, startWith: (id, mode, elev) => { startElev = elev || ELEV_ID; state.faultChoice = id; state.mode = mode || "guided"; $("#btnStart").click(); }, elev: () => ELEV_ID, K: () => K, model: () => MODEL };
+if (location.hash === "#debug") window.__t = { solve, state, onTap, hsList, currentBrackets, MODEL, goSheet, clearSave, view: () => view, startWith: (id, mode, elev) => { startElev = elev || ELEV_ID; state.faultChoice = id; state.mode = mode || "guided"; $("#btnStart").click(); }, elev: () => ELEV_ID, K: () => K, model: () => MODEL, gloss: () => ELEV.gloss, centerOn: (x, y, s) => centerOn(x, y, s) };
 /* ---------------- boot ---------------- */
 useElevator(Object.keys(ELEVATORS)[0]);
 buildSheetbar();

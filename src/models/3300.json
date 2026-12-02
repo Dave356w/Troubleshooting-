@@ -15,7 +15,7 @@
    15
   ],
   "startSheet": 13,
-  "ledTitle": "LDU \u00b7 safety circuit indication",
+  "ledTitle": "LDU \u00b7 ESM safety circuit status",
   "ledFocus": [
    13,
    1200,
@@ -43,10 +43,11 @@
    "<b>Source:</b> USK from the step-up converter on the LDU (S41326407, sheet 8). Simulated at 36 V DC nominal (from your marked-up print: \"36 VDC on KSS\"). Return: LDU 0 V at SKC 10/18. 10 M\u03a9 meter, DC, so the reading is signed: red on the chain, black on 0V reads positive.",
    "<b>Configuration chosen from the master set:</b> not NYC (S41326408 p1), KTMB and KSS (p3), single access side (2JHC and the NXSDI rear-door board not fitted, so their plugs are jumpered), no car blocking system (KCBS jumper), KLSG pit ladder contact fitted, three landings (KTS-n, KTS-2, KTS-1).",
    "<b>Series path modelled (in order):</b> USK \u2192 JUEKTS_EN, JUEKTC_EN \u2192 SKC 1/18 (trail cable) \u2192 CANCNA RUM, RUM1 \u2192 REC1 5/12 \u2192 JREC_EN \u2192 KSR \u2192 JREC \u2192 REC1 7/12 \u2192 SKCOP 4/11 \u2192 JACCEN \u2192 SKCOP 5/11 \u2192 SKC 3/18 (trail cable) \u2192 ESE JRH, DRH \u2192 JUEKTS, JUEKTC (ISPT) \u2192 SKC 2/18 \u2192 KTC \u2192 SKC 6/18 \u2192 SKS 4/5 \u2192 KTS-n, KTS-2, KTS-1 \u2192 SKS 5/5 (IKTS) \u2192 JHM \u2192 KNE-U \u2192 JHSK \u2192 KSS1-4 \u2192 KBV \u2192 KNE-D \u2192 JHSG \u2192 KLSG \u2192 SKC 12/18 \u2192 KF \u2192 JHC \u2192 KNA \u2192 JHCFF \u2192 JHC1 \u2192 SKC 13/18 \u2192 JUMA-E \u2192 ISK.",
-   "<b>Lamps:</b> the print marks four indication points on the WDPNA as IUSK *___, ISPT **__, IKTS ***_ and ISK ****. They are shown here as four lamps that light as the chain is made up to each point. How your LDU displays them (LEDs or the HMI) should be confirmed.",
+   "<b>ESM display:</b> the four asterisks on the ESM top row are the safety circuit taps, left to right: IUSK (start of the safety circuit), ISPT (tap iuektc: inspection or access), RTS (tap ikts: car and shaft doors) and ISK (hoistway, end of chain). A lit asterisk means voltage is present at that tap; a dead tap shows \"_\". Sources: 3300 service training slides 78\u201381, CO NX 300-NA diagnostics manual (EJ 41323905) and commissioning manual (EJ 41323903). The print labels the third tap IKTS ***_.",
    "<b>Sense inputs</b> on the WDPNA and CANCNA (iusk, irecd, iaccd, iuektc, iktc, ikts, ihm, ihw_1, ihc, ic_1, ihcff, isk) are modelled as 22 k\u03a9 loads to 0 V. They are what pulls a dead section down to 0 V.",
    "<b>Simplifications:</b> the on-board diodes are treated as wires, and the switches between pit devices have no test points (the print shows none)."
-  ]
+  ],
+  "ledStyle": "esm"
  },
  "nodes": {
   "USK": {
@@ -1537,39 +1538,43 @@
  "leds": {
   "IUSK": {
    "node": "USK",
-   "name": "*___ USK",
+   "name": "start of safety circuit",
    "hs": [
     13,
     1165,
     387
-   ]
+   ],
+   "esm": "IUSK"
   },
   "ISPT": {
    "node": "S2A",
-   "name": "**__ bypass",
+   "name": "inspection or access (iuektc)",
    "hs": [
     13,
     1240,
     777
-   ]
+   ],
+   "esm": "ISPT"
   },
   "IKTS": {
    "node": "S5",
-   "name": "***_ locks",
+   "name": "car and shaft doors (ikts)",
    "hs": [
     13,
     900,
     2690
-   ]
+   ],
+   "esm": "RTS"
   },
   "ISK": {
    "node": "ISK",
-   "name": "**** chain",
+   "name": "hoistway, end of chain",
    "hs": [
     15,
     785,
     1315
-   ]
+   ],
+   "esm": "ISK"
   }
  },
  "refs": [
@@ -1631,7 +1636,7 @@
    "id": "G1",
    "element": "jrec",
    "level": "Standard",
-   "debrief": "The car-top inspection switch JREC was open (left in INSPECTION or a failed contact). IUSK is lit but ISPT is dark, so the chain is lost between USK and WDPNA SKC 2/18. That section runs out to the car and back on trail conductors 1 and 3.",
+   "debrief": "The car-top inspection switch JREC was open (left in INSPECTION or a failed contact). The ESM shows *___ (IUSK live, ISPT dead), so the chain is lost between USK and WDPNA SKC 2/18. That section runs out to the car and back on trail conductors 1 and 3.",
    "routes": [
     "With black on 0V, WDPNA SKC 1/18 and CANCNA SKC 1/18 are live. REC1 5/12 and KSR 2/6 are live, REC1 7/12 is dead. Measure across KSR 2/6 to REC1 7/12.",
     "Split at the car: CANCNA SKC 3/18 is dead, so the open is out on the car. Then REC1 5/12 live and SKCOP 4/11 dead puts it in the car-top inspection box."
@@ -1641,7 +1646,7 @@
    "id": "G2",
    "element": "cab3",
    "level": "Cross-device",
-   "debrief": "Trail cable conductor SKC 3/18 was open. The lamps match G1 (IUSK lit, ISPT dark), but every point on the car reads live. CANCNA SKC 3/18 is live while WDPNA SKC 3/18 at the LDU is dead.",
+   "debrief": "Trail cable conductor SKC 3/18 was open. The ESM matches G1 (*___), but every point on the car reads live. CANCNA SKC 3/18 is live while WDPNA SKC 3/18 at the LDU is dead.",
    "routes": [
     "WDPNA SKC 3/18 is dead, so go to the car: CANCNA SKC 3/18 is live. The open is in the conductor between them.",
     "Measure across WDPNA SKC 3/18 to WDPNA SKC 1/18: full voltage brackets the whole car loop. Then CANCNA SKC 3/18 live narrows it to the trail cable."
@@ -1651,7 +1656,7 @@
    "id": "G3",
    "element": "ktc",
    "level": "Standard",
-   "debrief": "The car door contact KTC was open. ISPT is lit and IKTS is dark, so the open is between WDPNA SKC 2/18 and SKS 5/5. That section holds the car door contact and every hoistway door contact.",
+   "debrief": "The car door contact KTC was open. The ESM shows **__ (ISPT live, RTS/IKTS dead), so the open is between WDPNA SKC 2/18 and SKS 5/5. That section holds the car door contact and every hoistway door contact.",
    "routes": [
     "WDPNA SKC 6/18 is dead, so the open is before the hoistway doors. On the car, KTC 1/2 is live and KTC 2/2 is dead.",
     "Measure across CANCNA KTC 1/2 to KTC 2/2: full voltage across the contact itself."
@@ -1661,7 +1666,7 @@
    "id": "G4",
    "element": "kts2",
    "level": "Standard",
-   "debrief": "The landing 2 hoistway door contact KTS-2 was open. The lamps match G3 (ISPT lit, IKTS dark), but WDPNA SKC 6/18 and SKS 4/5 are live, so the car door is fine and the open is in the hoistway door string.",
+   "debrief": "The landing 2 hoistway door contact KTS-2 was open. The ESM matches G3 (**__), but WDPNA SKC 6/18 and SKS 4/5 are live, so the car door is fine and the open is in the hoistway door string.",
    "routes": [
     "SKS 4/5 is live and SKS 5/5 is dead. At the landings, KTS-n out is live and KTS-2 out is dead.",
     "Measure across KTS-n out to KTS-2 out at the door locks: full voltage across KTS-2."
@@ -1671,7 +1676,7 @@
    "id": "G5",
    "element": "kbv",
    "level": "Standard",
-   "debrief": "The speed governor contact KBV was open. IKTS is lit and ISK is dark, so the open is between SKS 5/5 and the ISK output: JHM, the overhead and pit switches, the slack rope contacts, the governor and the car stops. KBV 1/9 is live and KBV 2/9 is dead.",
+   "debrief": "The speed governor contact KBV was open. The ESM shows ***_ (RTS/IKTS live, ISK dead), so the open is between SKS 5/5 and the ISK output: JHM, the overhead and pit switches, the slack rope contacts, the governor and the car stops. KBV 1/9 is live and KBV 2/9 is dead.",
    "routes": [
     "SKSK 1/4 and LDU_KSS 2/8 are live, SKS 1/5 is dead. Then KBV 1/9 live and KBV 2/9 dead.",
     "Halve the string first: WDPNA SKC 12/18 is dead, so the open is before the car. Then split at SKSK 2/4 (live) and SKS 1/5 (dead)."
@@ -1681,7 +1686,7 @@
    "id": "G6",
    "element": "kna",
    "level": "Cross-device",
-   "debrief": "The car emergency exit contact KNA was open. The lamps match G5 (IKTS lit, ISK dark). WDPNA SKC 12/18 is live, so the hoistway string is fine and the open is on the car. KNA 1/2 is live and KNA 2/2 is dead.",
+   "debrief": "The car emergency exit contact KNA was open. The ESM matches G5 (***_). WDPNA SKC 12/18 is live, so the hoistway string is fine and the open is on the car. KNA 1/2 is live and KNA 2/2 is dead.",
    "routes": [
     "WDPNA SKC 12/18 live, SKC 13/18 dead puts it on the car. On the CANCNA, REC1 3/12 is live and SKCOP 1/11 is dead, then KNA 1/2 live and KNA 2/2 dead.",
     "Measure across CANCNA KNA 1/2 to KNA 2/2: full voltage across the contact."
