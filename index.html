@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Safety Circuit Trainer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   --bg:#f4f5f7; --panel:#ffffff; --ink:#111827; --ink2:#4b5563; --ink3:#596170; --line:#e5e7eb; --line2:#d1d5db;
@@ -929,7 +933,7 @@ function goSheet(n, focus, pushHist, pulse) {
       svg.setAttribute("width", imgW); svg.setAttribute("height", imgH); svg.setAttribute("viewBox", `0 0 ${imgW} ${imgH}`);
       after(); done();
     };
-    img.onerror = () => { if (token !== goSheet.token) return; clearTimeout(lt); loading.hidden = false; loading.textContent = `Sheet ${n} could not be shown on this device.`; goSheet.then = null; };
+    img.onerror = () => { if (token !== goSheet.token) return; clearTimeout(lt); loading.hidden = false; loading.textContent = navigator.onLine === false ? `Sheet ${n} is not saved on this device yet. Open it once with a connection, or use Save all sheets in Model notes.` : `Sheet ${n} could not be shown on this device.`; goSheet.then = null; };
     loading.textContent = "Loading sheet…";
     img.dataset.sheet = imgKey; img.src = sheetSrc(n);
   } else { after(); done(); }
@@ -1759,9 +1763,30 @@ $("#mRef").onclick = () => { if (!REF()) { setMode("reference"); toast(`Referenc
 /* ---------------- notes ---------------- */
 $("#btnNotes").onclick = () => {
   $("#notesBody").innerHTML = `<p class="muted"><b>${ELEV.name}</b> · ${ELEV.sub || ""}. This is a prototype model of one path, traced by hand from the print. An instructor should check it against the drawing and the installed equipment before relying on it.</p>
-  <ul class="notes">${(META.notes || []).map(n => `<li>${n}</li>`).join("")}</ul>`;
+  <ul class="notes">${(META.notes || []).map(n => `<li>${n}</li>`).join("")}</ul>${offlineNote()}`;
+  const sv = $("#btnSaveAll"); if (sv) sv.onclick = saveAllSheets;
   openModal("#notesModal");
 };
+/* ---------------- installable app: offline cache ----------------
+   The service worker (sw.js, built by build.py) keeps the app and the core exercise sheets, and every
+   other sheet once it has been opened. Not on file:// or in the single-file offline build. */
+const SW_OK = "serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !Object.values(ELEVATORS).some(E => E.inline);
+if (SW_OK) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+const allSheetUrls = () => Object.values(ELEVATORS).flatMap(E => E.sheets.map(n => `${E.dir}sheet${String(n).padStart(2, "0")}.png`));
+function offlineNote() {
+  if (!SW_OK) return "";
+  return `<p class="small muted" style="margin-top:12px"><b>Offline use.</b> Once installed or opened here, the app and the exercise sheets work with no signal, and any other sheet you open is kept too.</p><p><button class="btn small" id="btnSaveAll">Save all ${allSheetUrls().length} sheets for offline use</button></p>`;
+}
+async function saveAllSheets() {
+  const b = $("#btnSaveAll"), urls = allSheetUrls(); let done = 0, failed = 0;
+  b.disabled = true;
+  // fetching through the service worker stores each sheet in its cache; a few at a time keeps a phone responsive
+  const queue = urls.slice();
+  const worker = async () => { while (queue.length) { const u = queue.shift(); try { const r = await fetch(u); if (!r.ok) failed++; } catch (_) { failed++; } done++; b.textContent = `Saving sheets… ${done} / ${urls.length}`; } };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  b.textContent = failed ? `Saved ${urls.length - failed} of ${urls.length} sheets. Try again with a connection.` : `All ${urls.length} sheets saved for offline use`;
+  b.disabled = !failed;
+}
 $("#btnNotesIcon").onclick = () => $("#btnNotes").click();
 
 if (location.hash === "#debug") window.__t = { solve, state, onTap, hsList, currentBrackets, MODEL, goSheet, clearSave, view: () => view, startWith: (id, mode, elev) => { startElev = elev || ELEV_ID; state.faultChoice = id; startMode = mode || "guided"; $("#btnStart").click(); }, setMode, refBracket, search: q => searchItems(q), elev: () => ELEV_ID, K: () => K, model: () => MODEL, gloss: () => ELEV.gloss, hs: () => hsList, centerOn: (x, y, s) => centerOn(x, y, s) };

@@ -11,11 +11,14 @@ Usage:
                                             one large file with every sheet inlined
   python3 build.py --from-index             recover print/400a/ from an old single-file index.html
 
+The normal build also writes the installable-app files next to index.html: manifest.webmanifest,
+sw.js (the offline cache, keyed by a hash of the site's contents) and icon-192.png / icon-512.png.
+
 Elevators are listed in ELEVATORS below; each needs src/models/<id>.json. An optional
 src/glossary/<id>.json ({"terms": {TERM: {d, loc?, m?}}, "labels": {sheet: [[x, y, w, h, TERM], ...]}},
 coordinates at 300 dpi) gives the hover descriptions for acronyms on the sheets.
 """
-import base64, glob, json, os, subprocess, sys, tempfile
+import base64, glob, hashlib, json, os, struct, subprocess, sys, tempfile, zlib
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -97,16 +100,70 @@ def elevator_data(inline):
         data[eid] = d
     return data
 
+# ---------------- installable app (PWA) ----------------
+# Sheets every exercise uses: cached when the app is installed, so the exercises work with no signal.
+CORE_SHEETS = {"400a": [5, 7, 8, 15], "3300": [8, 13, 15]}
+APP_NAME, APP_SHORT, THEME, BG = "Safety Circuit Trainer", "SC Trainer", "#1d4ed8", "#ffffff"
+PWA_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="%s">\n'
+            '<link rel="icon" type="image/png" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">' % THEME)
+
+def png(size, pixel):
+    """Encode an RGB PNG with the standard library: pixel(x, y) -> (r, g, b) for 0 <= x, y < 1."""
+    rows = b"".join(b"\0" + bytes(c for x in range(size) for c in pixel((x + .5) / size, (y + .5) / size)) for y in range(size))
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b"")
+
+def icon_pixel(x, y):
+    """App icon: a meter face (white ring, needle and probe dot) on the accent blue, kept inside the
+    maskable safe zone so it survives any launcher shape."""
+    import math
+    blue, white = (0x1d, 0x4e, 0xd8), (255, 255, 255)
+    dx, dy = x - .5, y - .5
+    r = math.hypot(dx, dy)
+    if abs(r - .27) < .035 and dy < .12: return white                     # dial arc, open at the bottom
+    a = math.radians(-50)                                                 # needle from the centre, up and right
+    ux, uy = math.sin(a + math.pi / 2.5), -math.cos(a + math.pi / 2.5)
+    t = dx * ux + dy * uy
+    if 0 <= t <= .22 and abs(dx * uy - dy * ux) < .028: return white
+    if r < .055: return white                                             # needle hub
+    if abs(dx) < .02 and .17 < dy < .33: return white                     # probe lead
+    return blue
+
+def write_pwa():
+    """manifest.webmanifest, the icons and sw.js. All paths are relative, so the site works from any folder
+    (GitHub Pages serves it under /<repo>/)."""
+    icons = []
+    for size in (192, 512):
+        name = "icon-%d.png" % size
+        open(os.path.join(ROOT, name), "wb").write(png(size, icon_pixel))
+        icons.append({"src": name, "sizes": "%dx%d" % (size, size), "type": "image/png", "purpose": "any maskable"})
+    manifest = {"name": APP_NAME, "short_name": APP_SHORT, "description": "Practise finding faults in elevator safety circuits on the real prints, with a simulated meter.",
+                "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
+                "background_color": BG, "theme_color": THEME, "icons": icons}
+    open(os.path.join(ROOT, "manifest.webmanifest"), "w").write(json.dumps(manifest, indent=1) + "\n")
+    core = ["./", "index.html", "manifest.webmanifest"] + [i["src"] for i in icons]
+    core += ["print/%s/sheet%02d.png" % (e, n) for e, ns in CORE_SHEETS.items() for n in ns
+             if os.path.exists(os.path.join(ROOT, "print", e, "sheet%02d.png" % n))]
+    # the cache name changes whenever any served file changes, so an update replaces the old cache
+    h = hashlib.sha256()
+    for f in ["index.html", "manifest.webmanifest"] + [i["src"] for i in icons] + sorted(glob.glob(os.path.join(ROOT, "print", "*", "sheet*.png"))):
+        h.update(f.encode()); h.update(open(os.path.join(ROOT, f), "rb").read())
+    sw = open(os.path.join(ROOT, "src", "sw.js")).read()
+    sw = sw.replace("/*__CACHE__*/\"dev\"", json.dumps("sct-" + h.hexdigest()[:12])).replace("/*__CORE__*/[]", json.dumps(core))
+    open(os.path.join(ROOT, "sw.js"), "w").write(sw)
+    print("sw.js cache", "sct-" + h.hexdigest()[:12], "·", len(core), "files pre-cached")
+
 def build(offline):
     html = open(os.path.join(ROOT, "src", "app.html")).read()
-    def write(path, data):
-        out = html.replace("/*__ELEVATORS__*/null", json.dumps(data, separators=(",", ":")))
+    def write(path, data, pwa):
+        out = html.replace("/*__ELEVATORS__*/null", json.dumps(data, separators=(",", ":"))).replace("<!--__PWA__-->", PWA_HEAD if pwa else "")
         open(path, "w").write(out)
         print(path, "%.1f MB" % (os.path.getsize(path) / 1e6))
-    write(os.path.join(ROOT, "index.html"), elevator_data(False))
+    write(os.path.join(ROOT, "index.html"), elevator_data(False), True)
+    write_pwa()
     if offline:
         os.makedirs(os.path.join(ROOT, "dist"), exist_ok=True)
-        write(os.path.join(ROOT, "dist", "safety-circuit-trainer-offline.html"), elevator_data(True))
+        write(os.path.join(ROOT, "dist", "safety-circuit-trainer-offline.html"), elevator_data(True), False)
 
 if __name__ == "__main__":
     a = sys.argv[1:]

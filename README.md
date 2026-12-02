@@ -67,12 +67,21 @@ Lamps and ESM taps light, and relay coils hold in, above 60 % of nominal. A mode
 - Pinch or scroll to zoom, drag to pan, double-tap to zoom in. Keyboard: `+` `-` `0` zoom, `[` `]` change sheet, `Esc` closes dialogs.
 - Progress, including the selected elevator, is saved in the browser, so a reload resumes the exercise.
 
+## Install and offline use
+On the GitHub Pages site the trainer can be installed as an app (browser menu → Install app, or Add to Home Screen on iPhone). It then works with no signal, for example in a machine room:
+- Installing or first opening the site saves the app and the sheets the exercises use (400A sheets 5, 7, 8, 15; 3300 sheets 8, 13, 15).
+- Any other sheet is saved the first time you open it. **Model notes → Save all sheets for offline use** saves every sheet in one go (about 18 MB).
+- A new build replaces the saved copy automatically: the cache is named after a hash of the site's contents.
+
+Opening `index.html` straight from disk (file://) or the single-file offline build works as before, without the offline cache.
+
 ## Files
 - `src/models/<id>.json`: one model per elevator. Each holds nodes (with hotspot coordinates at 300 dpi), elements, paths, sheet links, lamps, faults, and `meta` (supply, return, units, start sheet, notes). Edit these to correct a model or add exercises. A fault names its `element`; add `faultOhms` to make it a high-resistance fault instead of a clean open. A path can run on through a coil or load to the return (the 400A coil circuits end `… coil feed, coil 14, GND`), and the guide then treats the return as a known 0 V end.
 - `src/glossary/<id>.json`: the device descriptions (`terms`) and where each one appears on each sheet (`labels`, boxes at 300 dpi).
 - `src/app.html`: the app.
 - `print/<id>/sheetNN.png`: the rendered print sheets, loaded one at a time as you open them.
 - `index.html`: the built app that GitHub Pages serves. It needs the `print/` folder next to it.
+- `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`: the installable-app files, written by `build.py` next to `index.html` (edit `src/sw.js`, not `sw.js`).
 - `build.py`:
   - `python3 build.py` rebuilds `index.html` from `src/` and `print/`.
   - `python3 build.py render <id> <print.pdf>` renders a print into `print/<id>/`. This needs `pdftoppm` and Pillow.
