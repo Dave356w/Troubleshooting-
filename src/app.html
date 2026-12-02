@@ -539,13 +539,15 @@ const SVGNS = "http://www.w3.org/2000/svg";
 const COARSE = !!(window.matchMedia && matchMedia("(pointer:coarse)").matches);
 
 /* ---------------- model prep (per elevator) ---------------- */
-let ELEV_ID, ELEV, MODEL, META, TITLES, NOM, K, LIVE_T, DEAD_T, EX_SHEETS, sheetNums;
+let ELEV_ID, ELEV, MODEL, META, TITLES, NOM, K, LIVE_T, DEAD_T, LED_T, RELAY_T, EX_SHEETS, sheetNums;
 let nodes, nodeIds, els, elById, hsList, hsByKey, pairEl, paths;
 function useElevator(id) {
   if (!ELEVATORS[id]) id = Object.keys(ELEVATORS)[0];
   ELEV_ID = id; ELEV = ELEVATORS[id]; MODEL = ELEV.model; META = MODEL.meta; TITLES = ELEV.titles;
   NOM = META.nominal; K = IMG_DPI / META.coordDpi;          // model coords -> image px
   LIVE_T = 0.8 * NOM; DEAD_T = 0.1 * NOM;
+  // an input lamp or ESM tap lights, and a relay coil holds in, only above these fractions of nominal (optional per model)
+  LED_T = (META.ledOn || 0.6) * NOM; RELAY_T = (META.relayHold || 0.6) * NOM;
   sheetNums = ELEV.sheets.slice().sort((a, b) => a - b);
   EX_SHEETS = (META.exSheets || []).filter(n => sheetNums.includes(n));
   nodes = MODEL.nodes; nodeIds = Object.keys(nodes); els = MODEL.elements;
@@ -568,8 +570,9 @@ const testable = id => !nodes[id].internal && !nodes[id].return;
 const nodeSheetLbl = id => { const h = (nodes[id].hs || [])[0]; return h ? `${h[3]} (sheet ${h[0]})` : id; };
 
 /* ---------------- solver ---------------- */
+// fault: an element id (a clean open) or { id, ohms } (a high-resistance contact or wire)
 function conductance(e, relays, fault) {
-  if (fault && e.id === fault) return 0;
+  if (fault && e.id === (fault.id || fault)) return fault.ohms > 0 ? 1 / fault.ohms : 0;
   switch (e.kind) {
     case "wire": return 50;
     case "contact": return 20;
@@ -609,7 +612,7 @@ function solve(fault, meter) {
     for (let r = n - 1; r >= 0; r--) { let s = A[r][n]; for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k]; x[r] = Math.abs(A[r][r]) < 1e-30 ? 0 : s / A[r][r]; }
     V = { ...fixed }; unk.forEach((u, i) => V[u] = x[i]);
     const next = {};
-    for (const e of els) if (e.kind === "coil") next[e.relay] = Math.abs(V[e.a] - V[e.b]) > 0.6 * NOM;
+    for (const e of els) if (e.kind === "coil") next[e.relay] = Math.abs(V[e.a] - V[e.b]) > RELAY_T;
     const same = Object.keys(relays).every(k => relays[k] === next[k]);
     relays = next;
     if (same) break;
@@ -618,7 +621,7 @@ function solve(fault, meter) {
 }
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; }
 function measure(nA, nB, salt) {
-  const { V } = solve(state.fault.element, [nA, nB]);
+  const { V } = solve(faultSpec(), [nA, nB]);
   // AC meters read magnitude; on DC the sign shows which probe is on the higher side
   const raw = V[nA] - V[nB];
   let v = Math.abs(raw);
@@ -993,7 +996,7 @@ function drawOverlay() {
     if (h.sheet !== n || REF()) continue;
     const m = state.marks[h.node];
     if (m && m.how === "meter") {
-      if (m.key === h.key) { const c = circ(h.x, h.y, 8, m.status === "live" ? "mk-live" : "mk-dead", m.status === "live" ? 2 : 3.5); gMarks.appendChild(c); if (m.status === "dead") { const l = mk("line", { x1: h.x - 5 / view.s, y1: h.y + 5 / view.s, x2: h.x + 5 / view.s, y2: h.y - 5 / view.s, stroke: "var(--dead)", "stroke-linecap": "round" }, gMarks); scalable(l, "sw", 2.5); l._slash = [h.x, h.y]; } }
+      if (m.key === h.key) { const c = circ(h.x, h.y, 8, m.status === "live" ? "mk-live" : "mk-dead", m.status === "live" ? 2 : 3.5); gMarks.appendChild(c); if (m.status !== "live") { const l = mk("line", { x1: h.x - 5 / view.s, y1: h.y + 5 / view.s, x2: h.x + 5 / view.s, y2: h.y - 5 / view.s, stroke: "var(--dead)", "stroke-linecap": "round" }, gMarks); scalable(l, "sw", 2.5); l._slash = [h.x, h.y]; } }
       else { const c = circ(h.x, h.y, 12, "mk-sib", 1.5); c.setAttribute("stroke", m.status === "live" ? "var(--live)" : "var(--dead)"); scalable(c, "dash", 0); gMarks.appendChild(c); }
     }
     if (state.verified[h.key]) { const r = mk("rect", { class: "mk-ret" }, gMarks); r._c = [h.x, h.y]; scalable(r, "sq", 7); scalable(r, "sw", 2); }
@@ -1066,9 +1069,10 @@ function applyLeds() {
     if (!m || m.how === "led") state.marks[l.node] = { status: ledTruth[k] ? "live" : "dead", how: "led", led: k };
   }
 }
+const faultSpec = () => state.fault && (state.fault.faultOhms > 0 ? { id: state.fault.element, ohms: state.fault.faultOhms } : state.fault.element);
 function computeLedTruth() {
-  const { V } = solve(state.fault.element, null);
-  ledTruth = Object.fromEntries(Object.entries(MODEL.leds).map(([k, l]) => [k, V[l.node] > 0.6 * NOM]));
+  const { V } = solve(faultSpec(), null);
+  ledTruth = Object.fromEntries(Object.entries(MODEL.leds).map(([k, l]) => [k, V[l.node] - V[META.ret || "GND"] > LED_T]));
 }
 
 function fmtV(v) { const a = Math.abs(v), t = a >= 10 ? a.toFixed(1) : a.toFixed(2); return (v < 0 ? "-" : "") + t; }
@@ -1102,6 +1106,8 @@ function interpret(hr, hb, v, before) {
       out.notProve = `That the circuit through ${lbl(P)} can carry load current, or that anything past ${lbl(P)} is intact.`;
       if (PN.mirror) out.infer = `${lbl(P)} is not on the series path. ${PN.desc}`;
       if (META.upstream && META.upstream.nodes.includes(P.node)) out.infer = META.upstream.text;
+      const ld = loadBelow(P.node);
+      if (ld) out.infer = `${lbl(P)} is on the return side of the ${ld.name}. Full voltage here means no current flows through it, so its return to 0 V is open. A healthy load reads near 0 V on this side.`;
       guidedSplitNote(P.node, before, out);
     } else if (dead) {
       if (state.verified[Q.key]) {
@@ -1111,6 +1117,8 @@ function interpret(hr, hb, v, before) {
         out.notProve = `Where the open is. It lies between the last point confirmed live and ${lbl(P)}.`;
         if (PN.beyond) out.infer = META.beyondNote || "This point is past the end of the exercise path.";
         if (PN.mirror) out.infer = `${lbl(P)} is not on the series path. ${PN.desc}`;
+        const ld = loadBelow(P.node);
+        if (ld) out.infer = `${lbl(P)} is on the return side of the ${ld.name}. 0 V here is normal: the load's return is intact.`;
         guidedSplitNote(P.node, before, out);
       } else {
         out.tag = "neu"; out.tagText = "inconclusive";
@@ -1118,11 +1126,27 @@ function interpret(hr, hb, v, before) {
         out.notProve = `That ${lbl(P)} is dead. ${lbl(Q)} has not been proven as a return. An open return lead also reads 0 V.`;
         out.infer = `First read a known live point against ${lbl(Q)}.`;
       }
-    } else { out.tagText = "partial"; out.proves = "An intermediate voltage, which you would not expect in this circuit."; out.notProve = "A clean open or a clean path."; }
+    } else if (state.verified[Q.key]) {
+      // part of the supply arrives: a high resistance upstream drops the rest under load
+      setMark(P, "low", v);
+      out.tag = "dead"; out.tagText = "low voltage";
+      out.proves = `${lbl(P)} is at only ${Math.round(100 * v / NOM)}% of supply relative to ${lbl(Q)}. Some voltage arrives, but a clean path delivers nearly all of it.`;
+      out.notProve = `That ${lbl(P)} is dead. A high-resistance contact or connection upstream drops the rest of the supply while load current flows.`;
+      out.infer = `Treat ${lbl(P)} as past the fault: the resistance lies between the last full-voltage point and here.`;
+      guidedSplitNote(P.node, before, out);
+    } else { out.tagText = "partial"; out.proves = "An intermediate voltage."; out.notProve = `Anything yet. ${lbl(Q)} has not been proven as a return.`; out.infer = `First read a known live point against ${lbl(Q)}.`; }
     return out;
   }
   // across two non-return points
   const shared = paths.filter(p => p.idx[hr.node] !== undefined && p.idx[hb.node] !== undefined);
+  const ld = pairEl[hr.node + "|" + hb.node], onLoad = ld && (ld.kind === "coil" || ld.kind === "load");
+  if (onLoad && !dead) {
+    // the voltage across a coil or load is what drives it: full means energized, part means something in series drops the rest
+    out.tag = live ? "live" : "dead"; out.tagText = live ? "across the load" : "low across the load";
+    out.proves = live ? `The full supply is across the ${ld.name}, so it is fed and returned.` : `Only ${fmtV(v)} V (${Math.round(100 * v / NOM)}% of supply) across the ${ld.name}. Current flows, but too little${ld.kind === "coil" ? " to hold the relay in" : ""}.`;
+    out.notProve = live ? (ld.kind === "coil" ? "That the coil itself is whole. A relay that stays dropped with full voltage across it has an open coil." : "That the load works.") : "Where the rest of the supply is lost. A high resistance in series with it drops the difference.";
+    return out;
+  }
   if (live) {
     out.tag = "dead"; out.tagText = "open between";
     out.proves = `Full voltage across ${lbl(hr)} and ${lbl(hb)}: one is at supply potential and the other is pulled to return through a load.`;
@@ -1139,10 +1163,24 @@ function interpret(hr, hb, v, before) {
     out.notProve = "That the section between them is closed. Two dead points also read 0 V across.";
     const ml = m => state.marks[m] && state.marks[m].how === "meter" ? state.marks[m].status : null;
     if (ml(hr.node) === "live" || ml(hb.node) === "live") out.infer = `One end is confirmed live, so the other end is at the same potential (inferred, not marked).`;
-  } else { out.tagText = "partial"; out.proves = "An intermediate voltage."; out.notProve = "A clean open or a clean path."; }
+    if (onLoad) out.infer = `No voltage across the ${ld.name}${ml(hr.node) === "live" || ml(hb.node) === "live" ? " although its feed is live" : ""}. No current flows through it, so its return is open (or the ${ld.kind} itself is). Read its return side against your verified return.`;
+  } else {
+    out.tagText = "drop across"; out.tag = "dead";
+    out.proves = `${fmtV(v)} V across ${lbl(hr)} and ${lbl(hb)}. A clean contact or wire drops almost nothing.`;
+    out.notProve = "That the section is fully open. A clean open would read the full supply across it.";
+    if (shared.length) {
+      const p = shared[0]; let i = p.idx[hr.node], j = p.idx[hb.node]; if (i > j) [i, j] = [j, i];
+      const es = pathElements(p, i, j).filter(e => !e.nofault);
+      out.infer = `A high resistance lies between them, in one of: ${es.map(e => e.name).join("; ")}.`;
+      state.across = state.across || []; state.across.push({ path: p.id, i, j });
+    }
+  }
   return out;
 }
-function setMark(h, status) { state.marks[h.node] = { status, how: "meter", key: h.key }; }
+function setMark(h, status, v) { state.marks[h.node] = { status, how: "meter", key: h.key }; if (v !== undefined) state.marks[h.node].v = v; }
+const isDead = m => !!m && (m.status === "dead" || m.status === "low");   // a low reading ends a bracket like a dead one
+// the coil or load just upstream of this node on a path, if the node is its return side
+function loadBelow(n) { for (const p of paths) { const i = p.idx[n]; if (i > 0) { const e = pairEl[p.nodes[i - 1] + "|" + n]; if (e && (e.kind === "coil" || e.kind === "load")) return e; } } return null; }
 function guidedSplitNote(node, before, out) {
   if (!before.length) return;
   const b = before.find(b => b.path.idx[node] !== undefined);
@@ -1162,12 +1200,15 @@ function currentBrackets() {
     p.nodes.forEach((n, i) => { const m = state.marks[n]; if (m && m.status === "live" && !nodes[n].mirror && !nodes[n].beyond) lastLive = i; });
     if (lastLive < 0) continue;
     let firstDead = -1;
-    for (let i = lastLive + 1; i < p.nodes.length; i++) { const m = state.marks[p.nodes[i]]; if (m && m.status === "dead" && !nodes[p.nodes[i]].mirror) { firstDead = i; break; } }
+    // a path that runs on through a load to the return: past the load, the return itself is a known 0 V end
+    const pastLoad = pathElements(p, 0, lastLive).some(e => e.kind === "coil" || e.kind === "load");
+    for (let i = lastLive + 1; i < p.nodes.length; i++) { const n = p.nodes[i]; if ((isDead(state.marks[n]) && !nodes[n].mirror) || (nodes[n].return && pastLoad)) { firstDead = i; break; } }
     if (firstDead < 0) continue;
     const elsIn = pathElements(p, lastLive, firstDead);
+    if (!elsIn.some(e => !e.nofault)) continue;           // live feed, dead return across a healthy load is normal
     const cands = [];
     for (let i = lastLive + 1; i < firstDead; i++) if (testable(p.nodes[i])) cands.push(p.nodes[i]);
-    const byLed = [state.marks[p.nodes[lastLive]], state.marks[p.nodes[firstDead]]].some(m => m.how === "led");
+    const byLed = [state.marks[p.nodes[lastLive]], state.marks[p.nodes[firstDead]]].some(m => m && m.how === "led");
     res.push({ path: p, i: lastLive, j: firstDead, els: elsIn, cands, byLed, a: p.nodes[lastLive], b: p.nodes[firstDead] });
   }
   // de-duplicate identical sections on shared prefixes
@@ -1249,7 +1290,7 @@ function renderGuide() {
   let html = "", acts = [];
   const fs = META.firstStep;
   if (!verifiedAny) {
-    html = `<p><b>Establish a known condition first.</b> The ${IND()} shows where the controller loses the chain, but prove the meter and a return before you trust any 0 V reading.</p>${fs.html}`;
+    html = `<p><b>Establish a known condition first.</b> The ${IND()} show${META.ledStyle === "esm" ? "s" : ""} where the controller loses the chain, but prove the meter and a return before you trust any 0 V reading.</p>${fs.html}`;
     acts.push([fs.blackLabel, () => { state.active = "black"; renderMeter(); focusHs(fs.black); }], [fs.redLabel, () => { state.active = "red"; renderMeter(); focusHs(fs.red); }]);
   } else if (brs.length) {
     const b = brs[0];
@@ -1257,30 +1298,39 @@ function renderGuide() {
     const relayEls = b.els.filter(e => e.kind === "relay");
     const fieldEls = b.els.filter(e => !e.nofault);
     if (b.cands.length && !(relayEls.length === fieldEls.length && relayEls.length && b.cands.every(c => nodes[c].access === "board"))) {
-      html = `<p>You've confirmed voltage at <b>${A}</b>${state.marks[b.a].how === "led" ? BYIND() : ""}. <b>${Bn}</b> has none${state.marks[b.b].how === "led" ? BYIND() : ""}.</p><p><b>Which accessible point would divide the remaining path?</b></p>`;
+      html = `<p>You've confirmed voltage at <b>${A}</b>${state.marks[b.a].how === "led" ? BYIND() : ""}. ${deadText(b.b)}.</p><p><b>Which accessible point would divide the remaining path?</b></p>`;
       acts.push(["Hint", () => { const s = bestSplit(b); if (s) { state.hintKeys = [s.node]; drawOverlay(); const h = hsList.find(h => h.node === s.node); focusHs(h.key); toast(`Try ${nodes[s.node].label}: it splits the section ${s.L} / ${s.R}`); } }]);
     } else if (relayEls.length) {
       const r = relayEls[0]; const ref = MODEL.relayCoilRefs[r.relay];
       html = `<p>The bracket <b>${A} → ${Bn}</b> holds relay contact${relayEls.length > 1 ? "s" : ""} <b>${relayEls.map(e => e.name.replace(" relay contact", "")).join(", ")}</b>. No field terminals sit between them.</p><p>A relay contact opens when its coil drops. The safety lamps on the controller show which contact has dropped. Follow the cross-reference to its coil circuit and test it.</p>`;
       for (const e of relayEls) { const rf = MODEL.relayCoilRefs[e.relay]; acts.push([`Go to ${e.relay.replace("20", "-20")} coil ${rf.ref}`, () => goSheet(rf.goto[0], [rf.goto[1] * K, rf.goto[2] * K], true, true)]); }
       // first reading on a coil circuit: point at the coil terminal of the first relay whose coil end is still untested
-      const coilEnd = e => { const rf = MODEL.relayCoilRefs[e.relay], cp = rf && paths.find(p => p.id === rf.path); if (!cp) return null; for (let i = cp.nodes.length - 1; i >= 0; i--) { const n = cp.nodes[i]; if (testable(n) && hsList.some(h => h.node === n)) return n; } return null; };
-      const next = relayEls.map(e => [e, coilEnd(e)]).find(([, n]) => n && !state.marks[n]);
+      // the coil's feed terminal: the last test point before the coil on its circuit; its return side: the point just after it
+      const coilEnds = e => { const rf = MODEL.relayCoilRefs[e.relay], cp = rf && paths.find(p => p.id === rf.path); if (!cp) return {}; let k = cp.nodes.length - 1; for (let i = 1; i < cp.nodes.length; i++) { const x = pairEl[cp.nodes[i - 1] + "|" + cp.nodes[i]]; if (x && x.kind === "coil") { k = i - 1; break; } } let feed = null; for (let i = k; i >= 0; i--) { const n = cp.nodes[i]; if (testable(n) && hsList.some(h => h.node === n)) { feed = n; break; } } const lo = cp.nodes[k + 1]; return { feed, low: lo && k < cp.nodes.length - 1 && testable(lo) && hsList.some(h => h.node === lo) ? lo : null }; };
+      const ends = relayEls.map(e => [e, coilEnds(e)]);
+      const next = ends.find(([, c]) => c.feed && !state.marks[c.feed]);
+      const lowNext = !next && ends.find(([, c]) => c.feed && c.low && state.marks[c.feed].status === "live" && !state.marks[c.low]);
       if (next) {
-        const [e, n] = next, rl = e.relay.replace("20", "-20");
+        const [e, { feed: n }] = next, rl = e.relay.replace("20", "-20");
         html += `<p class="small">Start at the coil: if <b>${nodes[n].label}</b> has no voltage, the open is in the ${rl} coil circuit and the guide will bracket it from there.</p>`;
         acts.push(["Hint", () => { state.hintKeys = [n]; drawOverlay(); const h = hsList.find(h => h.node === n); focusHs(h.key); toast(`Test ${nodes[n].label}, the ${rl} coil terminal`); }]);
+      } else if (lowNext) {
+        const [e, { feed, low: n }] = lowNext, rl = e.relay.replace("20", "-20");
+        html += `<p class="small">The ${rl} coil feed <b>${nodes[feed].label}</b> is live. If ${rl} has still dropped, no current flows through its coil, so check the return side: read <b>${nodes[n].label}</b> against your verified return, or measure across the coil.</p>`;
+        acts.push(["Hint", () => { state.hintKeys = [n]; drawOverlay(); const h = hsList.find(h => h.node === n); focusHs(h.key); toast(`Test ${nodes[n].label}, the ${rl} coil return side`); }]);
       }
     } else {
       const acr = (state.across || []).some(a => { const p = paths.find(p => p.id === a.path); return p === b.path && a.i <= b.i && a.j >= b.j; });
-      html = `<p>No test points remain between <b>${A}</b> and <b>${Bn}</b>.</p><p>${acr ? "You've measured across the section. Call the fault." : `Measure <b>across</b> ${A} to ${Bn} to confirm the open, then call the fault.`}</p>`;
+      html = !state.marks[b.b] && nodes[b.b].return
+        ? `<p><b>${A}</b> is on the return side of the load, yet it reads full supply against your verified return. No current flows, so the return conductor from ${A} to 0 V is open.</p><p>Call the fault.</p>`
+        : `<p>No test points remain between <b>${A}</b> and <b>${Bn}</b>.</p><p>${acr ? "You've measured across the section. Call the fault." : `Measure <b>across</b> ${A} to ${Bn}, then call the fault. A clean open reads the full supply across it; a high-resistance contact reads part of it.`}</p>`;
       acts.push(["Call the fault", openCall]);
     }
     const nb = brs.length;
-    bb.innerHTML = `<div class="bracket"><b>Bracketed section</b>${b.byLed ? ` <span class="tag cand">uses ${META.ledStyle === "esm" ? "ESM" : "LED"} indication</span>` : ""}<div class="small muted">${b.path.name}: <b>${A}</b> live → <b>${Bn}</b> no voltage</div><ul>${fieldEls.map(e => `<li>${e.name} <span class="muted small">· sh ${e.sheet}</span></li>`).join("")}</ul>${b.cands.length ? `<div class="small muted" style="margin-top:4px">Test points inside: ${b.cands.map(c => nodes[c].label + (nodes[c].access === "board" ? " (on-board)" : "")).join(", ")}</div>` : ""}${nb > 1 ? `<div class="small muted" style="margin-top:4px">+${nb - 1} other bracket${nb > 2 ? "s" : ""}: ${brs.slice(1).map(x => nodeName(x.a) + " → " + nodeName(x.b)).join("; ")}</div>` : ""}</div>`;
+    bb.innerHTML = `<div class="bracket"><b>Bracketed section</b>${b.byLed ? ` <span class="tag cand">uses ${META.ledStyle === "esm" ? "ESM" : "LED"} indication</span>` : ""}<div class="small muted">${b.path.name}: <b>${A}</b> live → <b>${Bn}</b> ${!state.marks[b.b] ? "return" : state.marks[b.b].status === "low" ? `low (${fmtV(state.marks[b.b].v)} V)` : "no voltage"}</div><ul>${fieldEls.map(e => `<li>${e.name} <span class="muted small">· sh ${e.sheet}</span></li>`).join("")}</ul>${b.cands.length ? `<div class="small muted" style="margin-top:4px">Test points inside: ${b.cands.map(c => nodes[c].label + (nodes[c].access === "board" ? " (on-board)" : "")).join(", ")}</div>` : ""}${nb > 1 ? `<div class="small muted" style="margin-top:4px">+${nb - 1} other bracket${nb > 2 ? "s" : ""}: ${brs.slice(1).map(x => nodeName(x.a) + " → " + nodeName(x.b)).join("; ")}</div>` : ""}</div>`;
   } else {
     const lastLive = lastLiveOnMain();
-    const anyDead = Object.values(state.marks).some(m => m.status === "dead" && m.how === "meter");
+    const anyDead = Object.values(state.marks).some(m => isDead(m) && m.how === "meter");
     html = `<p>Supply verified${lastLive ? `. The furthest point confirmed live on the chain is <b>${nodeName(lastLive)}</b>` : ""}.</p>` +
       `<p class="small">Compare the <b>${IND()}</b> on the controller with the chain on the print, or halve the chain with the meter. Keep the black probe on your verified return.</p>` +
       (anyDead ? `<p class="small muted">Some points read 0 V, but none lies on the path after a confirmed live point. Check you're following the series path in order.</p>` : "");
@@ -1301,6 +1351,8 @@ function renderGuide() {
 }
 function lastLiveOnMain() { const p = paths[0]; let ll = null; p.nodes.forEach(n => { const m = state.marks[n]; if (m && m.status === "live" && testable(n)) ll = n; }); return ll; }
 function focusHs(key) { const h = hsByKey[key]; goSheet(h.sheet, [h.x, h.y], h.sheet !== state.sheet, true); }
+// how the far end of a bracket shows the loss: no voltage, low voltage, or the return itself
+function deadText(n) { const m = state.marks[n]; if (!m) return `<b>${nodeName(n)}</b> is the return`; if (m.status === "low") return `<b>${nodeName(n)}</b> reads only ${fmtV(m.v)} V`; return `<b>${nodeName(n)}</b> has none${m.how === "led" ? BYIND() : ""}`; }
 const BYIND = () => META.ledStyle === "esm" ? " (by ESM)" : " (by LED)";
 const IND = () => META.ledStyle === "esm" ? "ESM safety status" : "safety lamps";
 /* ---------------- reference mode (no exercise: read the print, match the indications) ---------------- */

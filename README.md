@@ -45,7 +45,12 @@ Hover over a device name or acronym on the print, or tap it on a touch screen, t
 - The 400A lamp order matches the deck's ASIBNA LED descriptions. The 3300's third ESM asterisk is RTS, the tap the print calls IKTS (after the car and shaft doors).
 
 Both elevators use a resistive network solver with a 10 MΩ meter, so readings are computed, not scripted. Each has
-six hidden-open exercises, and each fault can be found by more than one route.
+eight exercises, and each fault can be found by more than one route:
+- Six clean opens.
+- A high-resistance contact (400A: rear car gate KTC-20; 3300: the JHM stop switch). It is closed but about 3.3 kΩ, so under load the points after it read part of the supply (about 57 VAC at the CDOOR-20 coil, about 16 VDC after JHM) instead of 0 V. That is too little to hold the relay in or light the tap. A reading against a verified return that is neither full nor near 0 V is logged as **low voltage** and ends the bracket like a dead point. A reading across the bad contact shows the drop.
+- A return-side open (400A: the SDOOR coil's return from pin 14 to the ASIB_110_GND bus; 3300: the hoistway return wire from KTS-1 to SKS 5/5). Every point on the hot side still reads full supply, so it takes a reading on the return side or across the load to find it. Across an unenergized coil with a live feed you read about 0 V.
+
+Lamps and ESM taps light, and relay coils hold in, above 60 % of nominal. A model can change these with `meta.ledOn` and `meta.relayHold` (fractions of nominal).
 
 ## Reference mode and search
 - **Reference** (beside Guided and Challenge, or "Reference only" in the start dialog) is a field reference with no exercise.
@@ -63,7 +68,7 @@ six hidden-open exercises, and each fault can be found by more than one route.
 - Progress, including the selected elevator, is saved in the browser, so a reload resumes the exercise.
 
 ## Files
-- `src/models/<id>.json`: one model per elevator. Each holds nodes (with hotspot coordinates at 300 dpi), elements, paths, sheet links, lamps, faults, and `meta` (supply, return, units, start sheet, notes). Edit these to correct a model or add exercises.
+- `src/models/<id>.json`: one model per elevator. Each holds nodes (with hotspot coordinates at 300 dpi), elements, paths, sheet links, lamps, faults, and `meta` (supply, return, units, start sheet, notes). Edit these to correct a model or add exercises. A fault names its `element`; add `faultOhms` to make it a high-resistance fault instead of a clean open. A path can run on through a coil or load to the return (the 400A coil circuits end `… coil feed, coil 14, GND`), and the guide then treats the return as a known 0 V end.
 - `src/glossary/<id>.json`: the device descriptions (`terms`) and where each one appears on each sheet (`labels`, boxes at 300 dpi).
 - `src/app.html`: the app.
 - `print/<id>/sheetNN.png`: the rendered print sheets, loaded one at a time as you open them.
