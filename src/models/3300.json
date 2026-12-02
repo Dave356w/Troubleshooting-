@@ -1,0 +1,1691 @@
+{
+ "meta": {
+  "drawing": "S41326406",
+  "coordDpi": 300,
+  "nominal": 36,
+  "unit": "VDC",
+  "dc": true,
+  "source": "USK",
+  "ret": "GND",
+  "condition": "Car idle at a landing in NORMAL, doors closed, no run command (RBE/RBE1 open).",
+  "symptom": "The LDU does not see the safety circuit made (ISK).",
+  "exSheets": [
+   8,
+   13,
+   15
+  ],
+  "startSheet": 13,
+  "ledTitle": "LDU \u00b7 safety circuit indication",
+  "ledFocus": [
+   13,
+   1200,
+   1500
+  ],
+  "firstStep": {
+   "black": "GND#0",
+   "red": "S1A#0",
+   "html": "<p class=\"small muted\">Put the <b>black</b> probe on <b>0V</b>, SKC 10/18 on the LDU supply (sheet 8). Then put the <b>red</b> probe on <b>WDPNA SKC 1/18</b> (sheet 13). That reading proves USK, the bypass-enable contacts and your 0 V return together.</p>",
+   "blackLabel": "Black probe \u2192 0V",
+   "redLabel": "Red probe \u2192 WDPNA SKC 1/18"
+  },
+  "beyondNote": "This point is past ISK. While the car is idle, RBE/RBE1 on the SEMNA are open, so 0 V here is normal.",
+  "callGroups": [
+   [
+    "Sheet 13 \u00b7 USK to door contacts",
+    13
+   ],
+   [
+    "Sheet 15 \u00b7 JHM to ISK (hoistway, pit, car)",
+    15
+   ]
+  ],
+  "notes": [
+   "<b>Source:</b> USK from the step-up converter on the LDU (S41326407, sheet 8). Simulated at 36 V DC nominal (from your marked-up print: \"36 VDC on KSS\"). Return: LDU 0 V at SKC 10/18. 10 M\u03a9 meter, DC, so the reading is signed: red on the chain, black on 0V reads positive.",
+   "<b>Configuration chosen from the master set:</b> not NYC (S41326408 p1), KTMB and KSS (p3), single access side (2JHC and the NXSDI rear-door board not fitted, so their plugs are jumpered), no car blocking system (KCBS jumper), KLSG pit ladder contact fitted, three landings (KTS-n, KTS-2, KTS-1).",
+   "<b>Series path modelled (in order):</b> USK \u2192 JUEKTS_EN, JUEKTC_EN \u2192 SKC 1/18 (trail cable) \u2192 CANCNA RUM, RUM1 \u2192 REC1 5/12 \u2192 JREC_EN \u2192 KSR \u2192 JREC \u2192 REC1 7/12 \u2192 SKCOP 4/11 \u2192 JACCEN \u2192 SKCOP 5/11 \u2192 SKC 3/18 (trail cable) \u2192 ESE JRH, DRH \u2192 JUEKTS, JUEKTC (ISPT) \u2192 SKC 2/18 \u2192 KTC \u2192 SKC 6/18 \u2192 SKS 4/5 \u2192 KTS-n, KTS-2, KTS-1 \u2192 SKS 5/5 (IKTS) \u2192 JHM \u2192 KNE-U \u2192 JHSK \u2192 KSS1-4 \u2192 KBV \u2192 KNE-D \u2192 JHSG \u2192 KLSG \u2192 SKC 12/18 \u2192 KF \u2192 JHC \u2192 KNA \u2192 JHCFF \u2192 JHC1 \u2192 SKC 13/18 \u2192 JUMA-E \u2192 ISK.",
+   "<b>Lamps:</b> the print marks four indication points on the WDPNA as IUSK *___, ISPT **__, IKTS ***_ and ISK ****. They are shown here as four lamps that light as the chain is made up to each point. How your LDU displays them (LEDs or the HMI) should be confirmed.",
+   "<b>Sense inputs</b> on the WDPNA and CANCNA (iusk, irecd, iaccd, iuektc, iktc, ikts, ihm, ihw_1, ihc, ic_1, ihcff, isk) are modelled as 22 k\u03a9 loads to 0 V. They are what pulls a dead section down to 0 V.",
+   "<b>Simplifications:</b> the on-board diodes are treated as wires, and the switches between pit devices have no test points (the print shows none)."
+  ]
+ },
+ "nodes": {
+  "USK": {
+   "label": "USK (LDU)",
+   "desc": "Safety circuit voltage from the step-up converter on the LDU",
+   "access": "board",
+   "led": "IUSK",
+   "hs": [
+    [
+     13,
+     950,
+     295,
+     "USK (WDPNA)"
+    ]
+   ]
+  },
+  "J1": {
+   "label": "between JUEKTS_EN and JUEKTC_EN",
+   "desc": "WDPNA internal",
+   "access": "terminal",
+   "internal": true
+  },
+  "S1A": {
+   "label": "WDPNA SKC 1/18",
+   "desc": "Safety chain out of the WDPNA to the car (trail cable conductor 1)",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     1812,
+     295,
+     "WDPNA SKC 1/18"
+    ]
+   ]
+  },
+  "S1B": {
+   "label": "CANCNA SKC 1/18",
+   "desc": "iusk on the car controller",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     2845,
+     295,
+     "CANCNA SKC 1/18"
+    ]
+   ]
+  },
+  "R1": {
+   "label": "between RUM and RUM1",
+   "desc": "CANCNA internal",
+   "access": "terminal",
+   "internal": true
+  },
+  "REC5": {
+   "label": "REC1 5/12",
+   "desc": "CANCNA to RECNXNA (car-top inspection box) after RUM/RUM1",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     3625,
+     295,
+     "CANCNA REC1 5/12"
+    ],
+    [
+     13,
+     3990,
+     295,
+     "RECNXNA REC1 5/12"
+    ]
+   ]
+  },
+  "KSR1": {
+   "label": "KSR 1/6",
+   "desc": "RECNXNA after JREC_EN",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     4725,
+     295,
+     "RECNXNA KSR 1/6"
+    ]
+   ]
+  },
+  "KSR2": {
+   "label": "KSR 2/6",
+   "desc": "RECNXNA after the KSR safety-space plug",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     4725,
+     460,
+     "RECNXNA KSR 2/6"
+    ]
+   ]
+  },
+  "REC7": {
+   "label": "REC1 7/12 / SKCOP 4/11",
+   "desc": "After the car-top inspection switch JREC (irecd)",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     3990,
+     460,
+     "RECNXNA REC1 7/12"
+    ],
+    [
+     13,
+     3625,
+     460,
+     "CANCNA REC1 7/12"
+    ],
+    [
+     13,
+     2795,
+     460,
+     "CANCNA SKCOP 4/11"
+    ]
+   ]
+  },
+  "ACC5": {
+   "label": "SKCOP 5/11 / SKC 3/18",
+   "desc": "After JACCEN in the car panel (iaccd)",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     2795,
+     530,
+     "CANCNA SKCOP 5/11"
+    ],
+    [
+     13,
+     2845,
+     790,
+     "CANCNA SKC 3/18"
+    ]
+   ]
+  },
+  "S3A": {
+   "label": "WDPNA SKC 3/18 / ESE 3/11",
+   "desc": "Chain back at the LDU, into the maintenance tool (ienacd)",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     1812,
+     790,
+     "WDPNA SKC 3/18"
+    ],
+    [
+     13,
+     720,
+     507,
+     "WDPNA ESE 3/11"
+    ]
+   ]
+  },
+  "E9": {
+   "label": "ESE 9/11",
+   "desc": "Between JRH and DRH on the maintenance tool (irhd)",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     720,
+     673,
+     "WDPNA ESE 9/11"
+    ]
+   ]
+  },
+  "E5": {
+   "label": "ESE 5/11",
+   "desc": "After the maintenance tool (idrh-e)",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     720,
+     838,
+     "WDPNA ESE 5/11"
+    ]
+   ]
+  },
+  "B1": {
+   "label": "between JUEKTS and JUEKTC",
+   "desc": "WDPNA internal",
+   "access": "terminal",
+   "internal": true
+  },
+  "S2A": {
+   "label": "WDPNA SKC 2/18",
+   "desc": "iuektc: after the door bypass switches, out to the car door contact",
+   "access": "terminal",
+   "led": "ISPT",
+   "hs": [
+    [
+     13,
+     1812,
+     838,
+     "WDPNA SKC 2/18"
+    ]
+   ]
+  },
+  "S2B": {
+   "label": "SKC 2/18 / KTC 1/2",
+   "desc": "Car door contact feed on the CANCNA",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     2845,
+     838,
+     "CANCNA SKC 2/18"
+    ],
+    [
+     13,
+     2795,
+     1333,
+     "CANCNA KTC 1/2"
+    ]
+   ]
+  },
+  "KTC2": {
+   "label": "KTC 2/2 / SKC 6/18",
+   "desc": "After the car door contact (iktc)",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     2795,
+     1380,
+     "CANCNA KTC 2/2"
+    ],
+    [
+     13,
+     2845,
+     1027,
+     "CANCNA SKC 6/18"
+    ]
+   ]
+  },
+  "S6A": {
+   "label": "SKC 6/18 / SKS 4/5",
+   "desc": "Into the hoistway door contacts (ikts_in)",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     1812,
+     1027,
+     "WDPNA SKC 6/18"
+    ],
+    [
+     13,
+     1812,
+     2965,
+     "WDPNA SKS 4/5"
+    ],
+    [
+     13,
+     1985,
+     2965,
+     "KTS-n in (top landing)"
+    ]
+   ]
+  },
+  "KN": {
+   "label": "KTS-n out / KTS-2 in",
+   "desc": "Between the top landing and landing 2 door contacts",
+   "access": "device",
+   "hs": [
+    [
+     13,
+     2173,
+     2965,
+     "KTS-n out / KTS-2 in"
+    ]
+   ]
+  },
+  "K2": {
+   "label": "KTS-2 out / KTS-1 in",
+   "desc": "Between landing 2 and landing 1 door contacts",
+   "access": "device",
+   "hs": [
+    [
+     13,
+     2386,
+     2965,
+     "KTS-2 out / KTS-1 in"
+    ]
+   ]
+  },
+  "K1": {
+   "label": "KTS-1 out",
+   "desc": "After the bottom landing door contact, start of the return wire",
+   "access": "device",
+   "hs": [
+    [
+     13,
+     2598,
+     2965,
+     "KTS-1 out (bottom landing)"
+    ]
+   ]
+  },
+  "S5": {
+   "label": "SKS 5/5 / ESE 1/11",
+   "desc": "ikts: door locks made, into JHM",
+   "access": "terminal",
+   "led": "IKTS",
+   "hs": [
+    [
+     13,
+     1812,
+     3010,
+     "WDPNA SKS 5/5"
+    ],
+    [
+     13,
+     720,
+     2775,
+     "WDPNA ESE 1/11"
+    ]
+   ]
+  },
+  "JHM2": {
+   "label": "ESE 2/11 / SKSK 1/4",
+   "desc": "After the JHM stop switch (ihm)",
+   "access": "terminal",
+   "hs": [
+    [
+     13,
+     720,
+     2822,
+     "WDPNA ESE 2/11"
+    ],
+    [
+     15,
+     1255,
+     353,
+     "WDPNA SKSK 1/4"
+    ]
+   ]
+  },
+  "KU": {
+   "label": "between KNE-U and JHSK",
+   "desc": "No terminal between them",
+   "access": "terminal",
+   "internal": true
+  },
+  "K78": {
+   "label": "LDU_KSS 7/8",
+   "desc": "Into the slack-rope switches",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     1960,
+     353,
+     "LDU_KSS 7/8"
+    ]
+   ]
+  },
+  "KS1": {
+   "label": "between KSS1 and KSS2",
+   "desc": "No terminal between them",
+   "access": "terminal",
+   "internal": true
+  },
+  "K63": {
+   "label": "LDU_KSS 6/8 / 3/8",
+   "desc": "Between KSS2 and KSS3 (jumpered 6/8 to 3/8)",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     1960,
+     400,
+     "LDU_KSS 6/8"
+    ],
+    [
+     15,
+     1960,
+     448,
+     "LDU_KSS 3/8"
+    ]
+   ]
+  },
+  "KS3": {
+   "label": "between KSS3 and KSS4",
+   "desc": "No terminal between them",
+   "access": "terminal",
+   "internal": true
+  },
+  "K28": {
+   "label": "LDU_KSS 2/8",
+   "desc": "After KSS4",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     1960,
+     495,
+     "LDU_KSS 2/8"
+    ]
+   ]
+  },
+  "SK24": {
+   "label": "SKSK 2/4 / KBV 1/9",
+   "desc": "Back at the WDPNA, into the governor contact",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     1255,
+     400,
+     "WDPNA SKSK 2/4"
+    ],
+    [
+     15,
+     1255,
+     672,
+     "WDPNA KBV 1/9"
+    ]
+   ]
+  },
+  "KBV2": {
+   "label": "KBV 2/9 / SKS 1/5",
+   "desc": "After the governor contact, out to the pit",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     1255,
+     720,
+     "WDPNA KBV 2/9"
+    ],
+    [
+     15,
+     1255,
+     1156,
+     "WDPNA SKS 1/5"
+    ]
+   ]
+  },
+  "P1": {
+   "label": "between KNE-D and JHSG",
+   "desc": "No terminal between them",
+   "access": "terminal",
+   "internal": true
+  },
+  "P2": {
+   "label": "between JHSG and KLSG",
+   "desc": "No terminal between them",
+   "access": "terminal",
+   "internal": true
+  },
+  "S12A": {
+   "label": "SKS 2/5 / SKC 12/18",
+   "desc": "Back from the pit, out to the car (ihw_1)",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     1255,
+     1204,
+     "WDPNA SKS 2/5"
+    ],
+    [
+     15,
+     1255,
+     1287,
+     "WDPNA SKC 12/18"
+    ]
+   ]
+  },
+  "S12B": {
+   "label": "CANCNA SKC 12/18 / UCC 1/7",
+   "desc": "ihw_1 on the car controller, out to the safety gear contact",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     3400,
+     230,
+     "CANCNA SKC 12/18"
+    ],
+    [
+     15,
+     3885,
+     230,
+     "CANCNA UCC 1/7"
+    ]
+   ]
+  },
+  "KF2": {
+   "label": "UCC 2/7 / 2JHC 1/4",
+   "desc": "After the safety gear contact",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     3885,
+     277,
+     "CANCNA UCC 2/7"
+    ],
+    [
+     15,
+     3885,
+     395,
+     "CANCNA 2JHC 1/4"
+    ]
+   ]
+  },
+  "J24": {
+   "label": "2JHC 2/4 / REC1 1/12",
+   "desc": "Into the car-top stop switch",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     3885,
+     442,
+     "CANCNA 2JHC 2/4"
+    ],
+    [
+     15,
+     3840,
+     630,
+     "CANCNA REC1 1/12"
+    ],
+    [
+     15,
+     4370,
+     630,
+     "RECNXNA REC1 1/12"
+    ]
+   ]
+  },
+  "IHC": {
+   "label": "REC1 3/12 / KCBS 1/3",
+   "desc": "ihc: after the car-top stop switch",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     4370,
+     726,
+     "RECNXNA REC1 3/12"
+    ],
+    [
+     15,
+     3840,
+     726,
+     "CANCNA REC1 3/12"
+    ],
+    [
+     15,
+     3840,
+     1015,
+     "CANCNA KCBS 1/3"
+    ]
+   ]
+  },
+  "KC3": {
+   "label": "KCBS 3/3 / KNA 1/2",
+   "desc": "Into the emergency exit contact",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     3840,
+     1109,
+     "CANCNA KCBS 3/3"
+    ],
+    [
+     15,
+     3890,
+     1228,
+     "CANCNA KNA 1/2"
+    ]
+   ]
+  },
+  "KNA2": {
+   "label": "KNA 2/2 / SKCOP 1/11",
+   "desc": "ic_1: after the emergency exit contact, into the car panel",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     3890,
+     1275,
+     "CANCNA KNA 2/2"
+    ],
+    [
+     15,
+     3355,
+     1275,
+     "CANCNA SKCOP 1/11"
+    ]
+   ]
+  },
+  "IHCFF": {
+   "label": "SKCOP 2/11",
+   "desc": "Between JHCFF and JHC1 in the car panel (ihcff)",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     3355,
+     1517,
+     "CANCNA SKCOP 2/11"
+    ]
+   ]
+  },
+  "C13": {
+   "label": "SKCOP 3/11 / SKC 13/18",
+   "desc": "After the car panel stops, back to the LDU",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     3355,
+     1605,
+     "CANCNA SKCOP 3/11"
+    ],
+    [
+     15,
+     3400,
+     1840,
+     "CANCNA SKC 13/18"
+    ]
+   ]
+  },
+  "S13A": {
+   "label": "WDPNA SKC 13/18",
+   "desc": "Chain back at the WDPNA, before JUMA-E",
+   "access": "terminal",
+   "hs": [
+    [
+     15,
+     1255,
+     1340,
+     "WDPNA SKC 13/18"
+    ]
+   ]
+  },
+  "ISK": {
+   "label": "ISK (WDPNA)",
+   "desc": "isk: safety circuit made, out to the drive",
+   "access": "board",
+   "led": "ISK",
+   "hs": [
+    [
+     15,
+     610,
+     1340,
+     "ISK (WDPNA)"
+    ]
+   ]
+  },
+  "GND": {
+   "label": "0V",
+   "desc": "LDU 0 V, return for USK",
+   "access": "terminal",
+   "return": true,
+   "hs": [
+    [
+     8,
+     4264,
+     1725,
+     "SKC 10/18 (0V)"
+    ]
+   ]
+  }
+ },
+ "elements": [
+  {
+   "id": "juekts_en",
+   "a": "USK",
+   "b": "J1",
+   "kind": "contact",
+   "name": "JUEKTS_EN (hoistway door bypass switch fitted)",
+   "sheet": 13,
+   "pos": [
+    13,
+    1250,
+    305
+   ]
+  },
+  {
+   "id": "juektc_en",
+   "a": "J1",
+   "b": "S1A",
+   "kind": "contact",
+   "name": "JUEKTC_EN (car door bypass switch fitted)",
+   "sheet": 13,
+   "pos": [
+    13,
+    1480,
+    305
+   ]
+  },
+  {
+   "id": "cab1",
+   "a": "S1A",
+   "b": "S1B",
+   "kind": "wire",
+   "name": "Trail cable conductor SKC 1/18",
+   "sheet": 13,
+   "pos": [
+    13,
+    2080,
+    295
+   ]
+  },
+  {
+   "id": "rum",
+   "a": "S1B",
+   "b": "R1",
+   "kind": "contact",
+   "name": "RUM contact on the CANCNA",
+   "sheet": 13,
+   "pos": [
+    13,
+    3105,
+    295
+   ]
+  },
+  {
+   "id": "rum1",
+   "a": "R1",
+   "b": "REC5",
+   "kind": "contact",
+   "name": "RUM1 contact on the CANCNA",
+   "sheet": 13,
+   "pos": [
+    13,
+    3390,
+    305
+   ]
+  },
+  {
+   "id": "jrec_en",
+   "a": "REC5",
+   "b": "KSR1",
+   "kind": "contact",
+   "name": "JREC_EN (car-top inspection enable)",
+   "sheet": 13,
+   "pos": [
+    13,
+    4370,
+    305
+   ]
+  },
+  {
+   "id": "ksr",
+   "a": "KSR1",
+   "b": "KSR2",
+   "kind": "contact",
+   "name": "KSR safety space contact / plug 1/6-2/6",
+   "sheet": 13,
+   "pos": [
+    13,
+    4810,
+    380
+   ]
+  },
+  {
+   "id": "jrec",
+   "a": "KSR2",
+   "b": "REC7",
+   "kind": "contact",
+   "name": "JREC car-top inspection switch (NORMAL)",
+   "sheet": 13,
+   "pos": [
+    13,
+    4580,
+    440
+   ]
+  },
+  {
+   "id": "jaccen",
+   "a": "REC7",
+   "b": "ACC5",
+   "kind": "contact",
+   "name": "JACCEN access enable switch (car panel)",
+   "sheet": 13,
+   "pos": [
+    13,
+    2545,
+    530
+   ]
+  },
+  {
+   "id": "cab3",
+   "a": "ACC5",
+   "b": "S3A",
+   "kind": "wire",
+   "name": "Trail cable conductor SKC 3/18",
+   "sheet": 13,
+   "pos": [
+    13,
+    2080,
+    790
+   ]
+  },
+  {
+   "id": "jrh",
+   "a": "S3A",
+   "b": "E9",
+   "kind": "contact",
+   "name": "JRH inspection switch on the maintenance tool (NORMAL)",
+   "sheet": 13,
+   "pos": [
+    13,
+    600,
+    570
+   ]
+  },
+  {
+   "id": "drh",
+   "a": "E9",
+   "b": "E5",
+   "kind": "contact",
+   "name": "DRH enable button contact on the maintenance tool",
+   "sheet": 13,
+   "pos": [
+    13,
+    600,
+    735
+   ]
+  },
+  {
+   "id": "juekts",
+   "a": "E5",
+   "b": "B1",
+   "kind": "contact",
+   "name": "JUEKTS hoistway door bypass switch (NORMAL)",
+   "sheet": 13,
+   "pos": [
+    13,
+    950,
+    815
+   ]
+  },
+  {
+   "id": "juektc",
+   "a": "B1",
+   "b": "S2A",
+   "kind": "contact",
+   "name": "JUEKTC car door bypass switch (NORMAL)",
+   "sheet": 13,
+   "pos": [
+    13,
+    1090,
+    815
+   ]
+  },
+  {
+   "id": "cab2",
+   "a": "S2A",
+   "b": "S2B",
+   "kind": "wire",
+   "name": "Trail cable conductor SKC 2/18",
+   "sheet": 13,
+   "pos": [
+    13,
+    2080,
+    838
+   ]
+  },
+  {
+   "id": "ktc",
+   "a": "S2B",
+   "b": "KTC2",
+   "kind": "contact",
+   "name": "KTC car door contact",
+   "sheet": 13,
+   "pos": [
+    13,
+    2500,
+    1320
+   ]
+  },
+  {
+   "id": "cab6",
+   "a": "KTC2",
+   "b": "S6A",
+   "kind": "wire",
+   "name": "Trail cable conductor SKC 6/18",
+   "sheet": 13,
+   "pos": [
+    13,
+    2080,
+    1027
+   ]
+  },
+  {
+   "id": "ktsn",
+   "a": "S6A",
+   "b": "KN",
+   "kind": "contact",
+   "name": "KTS-n hoistway door contact (top landing)",
+   "sheet": 13,
+   "pos": [
+    13,
+    2080,
+    2950
+   ]
+  },
+  {
+   "id": "kts2",
+   "a": "KN",
+   "b": "K2",
+   "kind": "contact",
+   "name": "KTS-2 hoistway door contact",
+   "sheet": 13,
+   "pos": [
+    13,
+    2270,
+    2950
+   ]
+  },
+  {
+   "id": "kts1",
+   "a": "K2",
+   "b": "K1",
+   "kind": "contact",
+   "name": "KTS-1 hoistway door contact (bottom landing)",
+   "sheet": 13,
+   "pos": [
+    13,
+    2490,
+    2950
+   ]
+  },
+  {
+   "id": "ktsret",
+   "a": "K1",
+   "b": "S5",
+   "kind": "wire",
+   "name": "Hoistway return wire, KTS-1 to SKS 5/5",
+   "sheet": 13,
+   "pos": [
+    13,
+    2200,
+    3010
+   ]
+  },
+  {
+   "id": "jhm",
+   "a": "S5",
+   "b": "JHM2",
+   "kind": "contact",
+   "name": "JHM stop switch on the maintenance tool",
+   "sheet": 13,
+   "pos": [
+    13,
+    540,
+    2790
+   ]
+  },
+  {
+   "id": "kneu",
+   "a": "JHM2",
+   "b": "KU",
+   "kind": "contact",
+   "name": "KNE-U final limit switch, up (via plug XSK)",
+   "sheet": 15,
+   "pos": [
+    15,
+    1600,
+    355
+   ]
+  },
+  {
+   "id": "jhsk",
+   "a": "KU",
+   "b": "K78",
+   "kind": "contact",
+   "name": "JHSK stop switch, overhead machinery space",
+   "sheet": 15,
+   "pos": [
+    15,
+    1760,
+    360
+   ]
+  },
+  {
+   "id": "kss1",
+   "a": "K78",
+   "b": "KS1",
+   "kind": "contact",
+   "name": "KSS1 slack rope contact",
+   "sheet": 15,
+   "pos": [
+    15,
+    2340,
+    175
+   ]
+  },
+  {
+   "id": "kss2",
+   "a": "KS1",
+   "b": "K63",
+   "kind": "contact",
+   "name": "KSS2 slack rope contact",
+   "sheet": 15,
+   "pos": [
+    15,
+    2340,
+    330
+   ]
+  },
+  {
+   "id": "kss3",
+   "a": "K63",
+   "b": "KS3",
+   "kind": "contact",
+   "name": "KSS3 slack rope contact",
+   "sheet": 15,
+   "pos": [
+    15,
+    2340,
+    488
+   ]
+  },
+  {
+   "id": "kss4",
+   "a": "KS3",
+   "b": "K28",
+   "kind": "contact",
+   "name": "KSS4 slack rope contact",
+   "sheet": 15,
+   "pos": [
+    15,
+    2340,
+    640
+   ]
+  },
+  {
+   "id": "kssw",
+   "a": "K28",
+   "b": "SK24",
+   "kind": "wire",
+   "name": "Field wire LDU_KSS 2/8 to SKSK 2/4",
+   "sheet": 15,
+   "pos": [
+    15,
+    1650,
+    495
+   ]
+  },
+  {
+   "id": "kbv",
+   "a": "SK24",
+   "b": "KBV2",
+   "kind": "contact",
+   "name": "KBV speed governor contact",
+   "sheet": 15,
+   "pos": [
+    15,
+    1650,
+    675
+   ]
+  },
+  {
+   "id": "kned",
+   "a": "KBV2",
+   "b": "P1",
+   "kind": "contact",
+   "name": "KNE-D final limit switch, down (via plug XSK)",
+   "sheet": 15,
+   "pos": [
+    15,
+    1790,
+    1160
+   ]
+  },
+  {
+   "id": "jhsg",
+   "a": "P1",
+   "b": "P2",
+   "kind": "contact",
+   "name": "JHSG pit stop switch",
+   "sheet": 15,
+   "pos": [
+    15,
+    2010,
+    1160
+   ]
+  },
+  {
+   "id": "klsg",
+   "a": "P2",
+   "b": "S12A",
+   "kind": "contact",
+   "name": "KLSG pit ladder contact",
+   "sheet": 15,
+   "pos": [
+    15,
+    2210,
+    1160
+   ]
+  },
+  {
+   "id": "cab12",
+   "a": "S12A",
+   "b": "S12B",
+   "kind": "wire",
+   "name": "Trail cable conductor SKC 12/18",
+   "sheet": 15,
+   "pos": [
+    15,
+    3136,
+    232
+   ]
+  },
+  {
+   "id": "kf",
+   "a": "S12B",
+   "b": "KF2",
+   "kind": "contact",
+   "name": "KF safety gear contact",
+   "sheet": 15,
+   "pos": [
+    15,
+    4190,
+    240
+   ]
+  },
+  {
+   "id": "j2jhc",
+   "a": "KF2",
+   "b": "J24",
+   "kind": "wire",
+   "name": "2JHC plug jumper (no second access stop)",
+   "sheet": 15,
+   "pos": [
+    15,
+    3885,
+    420
+   ],
+   "nofault": true
+  },
+  {
+   "id": "jhc",
+   "a": "J24",
+   "b": "IHC",
+   "kind": "contact",
+   "name": "JHC stop switch on car top",
+   "sheet": 15,
+   "pos": [
+    15,
+    4540,
+    640
+   ]
+  },
+  {
+   "id": "kcbs",
+   "a": "IHC",
+   "b": "KC3",
+   "kind": "wire",
+   "name": "KCBS plug jumper (no car blocking system)",
+   "sheet": 15,
+   "pos": [
+    15,
+    4010,
+    1060
+   ],
+   "nofault": true
+  },
+  {
+   "id": "kna",
+   "a": "KC3",
+   "b": "KNA2",
+   "kind": "contact",
+   "name": "KNA emergency exit contact",
+   "sheet": 15,
+   "pos": [
+    15,
+    4190,
+    1240
+   ]
+  },
+  {
+   "id": "jhcff",
+   "a": "KNA2",
+   "b": "IHCFF",
+   "kind": "contact",
+   "name": "JHCFF firefighter stop switch in car",
+   "sheet": 15,
+   "pos": [
+    15,
+    3020,
+    1290
+   ]
+  },
+  {
+   "id": "jhc1",
+   "a": "IHCFF",
+   "b": "C13",
+   "kind": "contact",
+   "name": "JHC1 stop switch in car",
+   "sheet": 15,
+   "pos": [
+    15,
+    3020,
+    1590
+   ]
+  },
+  {
+   "id": "cab13",
+   "a": "C13",
+   "b": "S13A",
+   "kind": "wire",
+   "name": "Trail cable conductor SKC 13/18",
+   "sheet": 15,
+   "pos": [
+    15,
+    3140,
+    1840
+   ]
+  },
+  {
+   "id": "jumae",
+   "a": "S13A",
+   "b": "ISK",
+   "kind": "contact",
+   "name": "JUMA-E contact on the WDPNA",
+   "sheet": 15,
+   "pos": [
+    15,
+    940,
+    1330
+   ]
+  },
+  {
+   "id": "in_USK",
+   "a": "USK",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at USK (LDU)",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_S1B",
+   "a": "S1B",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at CANCNA SKC 1/18",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_REC7",
+   "a": "REC7",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at REC1 7/12 / SKCOP 4/11",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_ACC5",
+   "a": "ACC5",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at SKCOP 5/11 / SKC 3/18",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_S3A",
+   "a": "S3A",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at WDPNA SKC 3/18 / ESE 3/11",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_E9",
+   "a": "E9",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at ESE 9/11",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_E5",
+   "a": "E5",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at ESE 5/11",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_S2A",
+   "a": "S2A",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at WDPNA SKC 2/18",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_KTC2",
+   "a": "KTC2",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at KTC 2/2 / SKC 6/18",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_S6A",
+   "a": "S6A",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at SKC 6/18 / SKS 4/5",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_S5",
+   "a": "S5",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at SKS 5/5 / ESE 1/11",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_JHM2",
+   "a": "JHM2",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at ESE 2/11 / SKSK 1/4",
+   "nofault": true,
+   "sheet": 13
+  },
+  {
+   "id": "in_S12A",
+   "a": "S12A",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at SKS 2/5 / SKC 12/18",
+   "nofault": true,
+   "sheet": 15
+  },
+  {
+   "id": "in_S12B",
+   "a": "S12B",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at CANCNA SKC 12/18 / UCC 1/7",
+   "nofault": true,
+   "sheet": 15
+  },
+  {
+   "id": "in_IHC",
+   "a": "IHC",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at REC1 3/12 / KCBS 1/3",
+   "nofault": true,
+   "sheet": 15
+  },
+  {
+   "id": "in_KNA2",
+   "a": "KNA2",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at KNA 2/2 / SKCOP 1/11",
+   "nofault": true,
+   "sheet": 15
+  },
+  {
+   "id": "in_IHCFF",
+   "a": "IHCFF",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at SKCOP 2/11",
+   "nofault": true,
+   "sheet": 15
+  },
+  {
+   "id": "in_C13",
+   "a": "C13",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at SKCOP 3/11 / SKC 13/18",
+   "nofault": true,
+   "sheet": 15
+  },
+  {
+   "id": "in_ISK",
+   "a": "ISK",
+   "b": "GND",
+   "kind": "load",
+   "ohms": 22000,
+   "name": "Sense input at ISK (WDPNA)",
+   "nofault": true,
+   "sheet": 15
+  }
+ ],
+ "paths": [
+  {
+   "id": "main",
+   "name": "Safety chain",
+   "nodes": [
+    "USK",
+    "J1",
+    "S1A",
+    "S1B",
+    "R1",
+    "REC5",
+    "KSR1",
+    "KSR2",
+    "REC7",
+    "ACC5",
+    "S3A",
+    "E9",
+    "E5",
+    "B1",
+    "S2A",
+    "S2B",
+    "KTC2",
+    "S6A",
+    "KN",
+    "K2",
+    "K1",
+    "S5",
+    "JHM2",
+    "KU",
+    "K78",
+    "KS1",
+    "K63",
+    "KS3",
+    "K28",
+    "SK24",
+    "KBV2",
+    "P1",
+    "P2",
+    "S12A",
+    "S12B",
+    "KF2",
+    "J24",
+    "IHC",
+    "KC3",
+    "KNA2",
+    "IHCFF",
+    "C13",
+    "S13A",
+    "ISK"
+   ]
+  }
+ ],
+ "relayCoilRefs": {},
+ "leds": {
+  "IUSK": {
+   "node": "USK",
+   "name": "*___ USK",
+   "hs": [
+    13,
+    1165,
+    387
+   ]
+  },
+  "ISPT": {
+   "node": "S2A",
+   "name": "**__ bypass",
+   "hs": [
+    13,
+    1240,
+    777
+   ]
+  },
+  "IKTS": {
+   "node": "S5",
+   "name": "***_ locks",
+   "hs": [
+    13,
+    900,
+    2690
+   ]
+  },
+  "ISK": {
+   "node": "ISK",
+   "name": "**** chain",
+   "hs": [
+    15,
+    785,
+    1315
+   ]
+  }
+ },
+ "refs": [
+  {
+   "from": [
+    13,
+    1000,
+    3070
+   ],
+   "to": [
+    15,
+    1255,
+    353
+   ],
+   "label": "JHM / S41326408 p3"
+  },
+  {
+   "from": [
+    15,
+    700,
+    353
+   ],
+   "to": [
+    13,
+    720,
+    2822
+   ],
+   "label": "JHM / S41326408 p1"
+  },
+  {
+   "from": [
+    13,
+    1050,
+    420
+   ],
+   "to": [
+    8,
+    4486,
+    1398
+   ],
+   "label": "USK / Lift supply S41326407"
+  },
+  {
+   "from": [
+    8,
+    4700,
+    1398
+   ],
+   "to": [
+    13,
+    950,
+    295
+   ],
+   "label": "USK / Safety circuit p1"
+  }
+ ],
+ "faults": [
+  {
+   "id": "G1",
+   "element": "jrec",
+   "level": "Standard",
+   "debrief": "The car-top inspection switch JREC was open (left in INSPECTION or a failed contact). IUSK is lit but ISPT is dark, so the chain is lost between USK and WDPNA SKC 2/18. That section runs out to the car and back on trail conductors 1 and 3.",
+   "routes": [
+    "With black on 0V, WDPNA SKC 1/18 and CANCNA SKC 1/18 are live. REC1 5/12 and KSR 2/6 are live, REC1 7/12 is dead. Measure across KSR 2/6 to REC1 7/12.",
+    "Split at the car: CANCNA SKC 3/18 is dead, so the open is out on the car. Then REC1 5/12 live and SKCOP 4/11 dead puts it in the car-top inspection box."
+   ]
+  },
+  {
+   "id": "G2",
+   "element": "cab3",
+   "level": "Cross-device",
+   "debrief": "Trail cable conductor SKC 3/18 was open. The lamps match G1 (IUSK lit, ISPT dark), but every point on the car reads live. CANCNA SKC 3/18 is live while WDPNA SKC 3/18 at the LDU is dead.",
+   "routes": [
+    "WDPNA SKC 3/18 is dead, so go to the car: CANCNA SKC 3/18 is live. The open is in the conductor between them.",
+    "Measure across WDPNA SKC 3/18 to WDPNA SKC 1/18: full voltage brackets the whole car loop. Then CANCNA SKC 3/18 live narrows it to the trail cable."
+   ]
+  },
+  {
+   "id": "G3",
+   "element": "ktc",
+   "level": "Standard",
+   "debrief": "The car door contact KTC was open. ISPT is lit and IKTS is dark, so the open is between WDPNA SKC 2/18 and SKS 5/5. That section holds the car door contact and every hoistway door contact.",
+   "routes": [
+    "WDPNA SKC 6/18 is dead, so the open is before the hoistway doors. On the car, KTC 1/2 is live and KTC 2/2 is dead.",
+    "Measure across CANCNA KTC 1/2 to KTC 2/2: full voltage across the contact itself."
+   ]
+  },
+  {
+   "id": "G4",
+   "element": "kts2",
+   "level": "Standard",
+   "debrief": "The landing 2 hoistway door contact KTS-2 was open. The lamps match G3 (ISPT lit, IKTS dark), but WDPNA SKC 6/18 and SKS 4/5 are live, so the car door is fine and the open is in the hoistway door string.",
+   "routes": [
+    "SKS 4/5 is live and SKS 5/5 is dead. At the landings, KTS-n out is live and KTS-2 out is dead.",
+    "Measure across KTS-n out to KTS-2 out at the door locks: full voltage across KTS-2."
+   ]
+  },
+  {
+   "id": "G5",
+   "element": "kbv",
+   "level": "Standard",
+   "debrief": "The speed governor contact KBV was open. IKTS is lit and ISK is dark, so the open is between SKS 5/5 and the ISK output: JHM, the overhead and pit switches, the slack rope contacts, the governor and the car stops. KBV 1/9 is live and KBV 2/9 is dead.",
+   "routes": [
+    "SKSK 1/4 and LDU_KSS 2/8 are live, SKS 1/5 is dead. Then KBV 1/9 live and KBV 2/9 dead.",
+    "Halve the string first: WDPNA SKC 12/18 is dead, so the open is before the car. Then split at SKSK 2/4 (live) and SKS 1/5 (dead)."
+   ]
+  },
+  {
+   "id": "G6",
+   "element": "kna",
+   "level": "Cross-device",
+   "debrief": "The car emergency exit contact KNA was open. The lamps match G5 (IKTS lit, ISK dark). WDPNA SKC 12/18 is live, so the hoistway string is fine and the open is on the car. KNA 1/2 is live and KNA 2/2 is dead.",
+   "routes": [
+    "WDPNA SKC 12/18 live, SKC 13/18 dead puts it on the car. On the CANCNA, REC1 3/12 is live and SKCOP 1/11 is dead, then KNA 1/2 live and KNA 2/2 dead.",
+    "Measure across CANCNA KNA 1/2 to KNA 2/2: full voltage across the contact."
+   ]
+  }
+ ]
+}
