@@ -47,6 +47,8 @@ Open the GitHub Pages site, or download the offline build (see Files).
 
 ### Device descriptions
 Hover over a device name or acronym on the print, or tap it on a touch screen, to see what it is.
+- Names that have a description are shown in dark blue on the print (light blue in dark mode). Pin, tap and symbol marks keep their print colour.
+- A hint bubble at the start of each exercise explains this; **Don't show again** turns it off on that device.
 - **3300:** 288 terms, matched at about 2,000 places on the sheets. Descriptions come from the print legend in the marked-up set (S44100404–417, legend pages 20–22). The CO NX 300-NA diagnostics manual (EJ 41323905) adds board connectors, switches and safety-circuit taps. The commissioning manual (EJ 41323903) and the 3300 service training slides add the WDPNA connector groupings and the tap descriptions.
 - **400A:** 261 terms. On the exercise sheets (5, 7, 8 and 15) the bubbles cover the supply and fuses (TC, SI-10, ASIB_110 and its return), the stop, gate and lock contacts, and terminals. They also separate each door relay's coil (13–14, 120 VAC) from its 3–4 safety-chain contact and from its 1–2 contact, which switches the 24 VDC ASILOG input.
   - The legend on sheets 37–40, read by OCR and checked by hand.
