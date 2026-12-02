@@ -86,9 +86,19 @@ Opening `index.html` straight from disk (file://) or the single-file offline bui
   - `python3 build.py` rebuilds `index.html` from `src/` and `print/`.
   - `python3 build.py render <id> <print.pdf>` renders a print into `print/<id>/`. This needs `pdftoppm` and Pillow.
   - `python3 build.py --offline` also writes `dist/safety-circuit-trainer-offline.html`, one large file with every sheet inlined. You can open it without the `print/` folder.
+  - Every build first checks the models, and `python3 build.py --check` runs only the check. It stops the build with an error when the topology is broken:
+    - an element end that is not a node
+    - a path step with no element between its nodes
+    - a lamp, coil reference or fault that points at something missing
+    - a relay contact with no coil
+
+    It warns, and still builds, about:
+    - a hotspot, label or link outside its sheet, or a link to a sheet that doesn't exist
+    - a fault on a `nofault` element
+    - a glossary label whose term is missing
 - To add an elevator, add an entry to `ELEVATORS` in `build.py`, render its print, and write `src/models/<id>.json`.
 
-Open the page with `#debug` on the end of the URL to expose a test hook (`window.__t`).
+Open the page with `#debug` on the end of the URL to expose a test hook (`window.__t`). In that mode, Shift+Click on the print picks a model coordinate: `[sheet, x, y]` at 300 dpi, ready to paste into a model or glossary. It is logged to the console, copied to the clipboard and shown in a toast.
 
 ## Check before use
 Open "Model notes" in the app.

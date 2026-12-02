@@ -695,6 +695,16 @@ for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEv
 const ptrs = new Map(); let gesture = null;
 let lastTap = null, lastTouchUp = 0;
 const TAP_SLOP = () => (matchMedia("(pointer:coarse)").matches ? 12 : 6);
+// #debug: Shift+Click picks a model coordinate [sheet, x, y] at the model's dpi (300), logs it and copies it
+if (location.hash === "#debug") vp.addEventListener("pointerdown", e => {
+  if (!e.shiftKey || e.target.closest(".zoomctl,.backchip,.search")) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const r = measureVp(), x = (e.clientX - r.left - view.x) / view.s / K, y = (e.clientY - r.top - view.y) / view.s / K;
+  const c = `[${state.sheet}, ${Math.round(x)}, ${Math.round(y)}]`;
+  console.log("picked", c);
+  const done = ok => toast(`${c} ${ok ? "copied" : "logged to the console"}`);
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(() => done(true), () => done(false)); else done(false);
+}, true);
 vp.addEventListener("pointerdown", e => {
   if (e.target.closest(".zoomctl,.backchip,.search")) return;
   hideTip();
