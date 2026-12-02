@@ -1175,6 +1175,58 @@
     ]
    ],
    "access": "terminal"
+  },
+  "X63R": {
+   "label": "CDOOR coil 14",
+   "desc": "CDOOR relay coil, return side (pin 14) on the ASIBNA; joins the ASIB_110_GND bus",
+   "access": "board",
+   "hs": [
+    [
+     7,
+     658,
+     2680,
+     "CDOOR 14"
+    ]
+   ]
+  },
+  "X64R": {
+   "label": "CDOOR-20 coil 14",
+   "desc": "CDOOR-20 relay coil, return side (pin 14) on the ASIBNA; joins the ASIB_110_GND bus",
+   "access": "board",
+   "hs": [
+    [
+     7,
+     995,
+     2680,
+     "CDOOR-20 14"
+    ]
+   ]
+  },
+  "X2133R": {
+   "label": "SDOOR coil 14",
+   "desc": "SDOOR relay coil, return side (pin 14) on the ASIBNA; joins the ASIB_110_GND bus",
+   "access": "board",
+   "hs": [
+    [
+     7,
+     2480,
+     2680,
+     "SDOOR 14"
+    ]
+   ]
+  },
+  "X2136R": {
+   "label": "SDOOR-20 coil 14",
+   "desc": "SDOOR-20 relay coil, return side (pin 14) on the ASIBNA; joins the ASIB_110_GND bus",
+   "access": "board",
+   "hs": [
+    [
+     7,
+     2816,
+     2680,
+     "SDOOR-20 14"
+    ]
+   ]
   }
  },
  "elements": [
@@ -1962,7 +2014,7 @@
   {
    "id": "cdoorc",
    "a": "X63",
-   "b": "GND",
+   "b": "X63R",
    "kind": "coil",
    "relay": "CDOOR",
    "ohms": 3000,
@@ -1973,6 +2025,19 @@
     7,
     657,
     2600
+   ]
+  },
+  {
+   "id": "cdoorr",
+   "a": "X63R",
+   "b": "GND",
+   "kind": "wire",
+   "name": "CDOOR coil return (pin 14 to ASIB_110_GND bus)",
+   "sheet": 7,
+   "pos": [
+    7,
+    658,
+    2708
    ]
   },
   {
@@ -2015,7 +2080,7 @@
   {
    "id": "cdoor20c",
    "a": "X64",
-   "b": "GND",
+   "b": "X64R",
    "kind": "coil",
    "relay": "CDOOR20",
    "ohms": 3000,
@@ -2026,6 +2091,19 @@
     7,
     994,
     2600
+   ]
+  },
+  {
+   "id": "cdoor20r",
+   "a": "X64R",
+   "b": "GND",
+   "kind": "wire",
+   "name": "CDOOR-20 coil return (pin 14 to ASIB_110_GND bus)",
+   "sheet": 7,
+   "pos": [
+    7,
+    995,
+    2708
    ]
   },
   {
@@ -2099,13 +2177,26 @@
   {
    "id": "sdoorc",
    "a": "X2133",
-   "b": "GND",
+   "b": "X2133R",
    "kind": "coil",
    "relay": "SDOOR",
    "ohms": 3000,
    "name": "SDOOR relay coil",
    "sheet": 7,
    "nofault": true
+  },
+  {
+   "id": "sdoorr",
+   "a": "X2133R",
+   "b": "GND",
+   "kind": "wire",
+   "name": "SDOOR coil return (pin 14 to ASIB_110_GND bus)",
+   "sheet": 7,
+   "pos": [
+    7,
+    2480,
+    2708
+   ]
   },
   {
    "id": "w73",
@@ -2152,13 +2243,26 @@
   {
    "id": "sdoor20c",
    "a": "X2136",
-   "b": "GND",
+   "b": "X2136R",
    "kind": "coil",
    "relay": "SDOOR20",
    "ohms": 3000,
    "name": "SDOOR-20 relay coil",
    "sheet": 7,
    "nofault": true
+  },
+  {
+   "id": "sdoor20r",
+   "a": "X2136R",
+   "b": "GND",
+   "kind": "wire",
+   "name": "SDOOR-20 coil return (pin 14 to ASIB_110_GND bus)",
+   "sheet": 7,
+   "pos": [
+    7,
+    2816,
+    2708
+   ]
   },
   {
    "id": "iskd1",
@@ -2277,7 +2381,9 @@
     "CT53",
     "CT55",
     "DX12",
-    "X63"
+    "X63",
+    "X63R",
+    "GND"
    ]
   },
   {
@@ -2295,7 +2401,9 @@
     "CT52",
     "CT51",
     "DX15",
-    "X64"
+    "X64",
+    "X64R",
+    "GND"
    ]
   },
   {
@@ -2315,7 +2423,9 @@
     "X71",
     "H1",
     "X72",
-    "X2133"
+    "X2133",
+    "X2133R",
+    "GND"
    ]
   },
   {
@@ -2335,7 +2445,9 @@
     "X73",
     "H2",
     "X74",
-    "X2136"
+    "X2136",
+    "X2136R",
+    "GND"
    ]
   }
  ],
@@ -2763,6 +2875,27 @@
    "routes": [
     "X2-1-2:3 is live and X2-1-2:4 is dead. Governor terminals 3 and 4 are both live, so the open is in the return wire.",
     "Measure across governor terminal 4 to X2-1-2:4. A full-voltage reading with both ends wired points to the conductor."
+   ]
+  },
+  {
+   "id": "F7",
+   "element": "ktc20",
+   "faultOhms": 3300,
+   "level": "High resistance",
+   "debrief": "The rear car gate contact KTC-20 was pitted: closed, but about 3.3 k\u03a9. The CDOOR-20 coil draws its current through it, so the contact dropped about 63 V and left only about 57 V on the coil, too little to hold CDOOR-20 in. Its contact on sheet 8 opened, so ISKD5 dropped while ISKD4 stayed on. CT5.2 reads the full 120 V and CT5.1 only about 57 V. A reading that is low but not zero points to a resistance, not an open.",
+   "routes": [
+    "ISKD4 on and ISKD5 off bracket the CDOOR and CDOOR-20 contacts. Follow /7.2 to the CDOOR-20 coil: X6:4 reads about 57 V against TC-X1.1, not 120 V. Work back up the coil circuit: CIO X1:5 and CT5.1 read low, and CT5.2 reads full. Measure across CT5.2 to CT5.1: about 63 V across a closed gate contact.",
+    "Check both coil feeds first. X6:3 (CDOOR) reads 120 V, but X6:4 (CDOOR-20) reads only about 57 V, so the CDOOR-20 circuit is losing voltage under load. On the car top, CT5.6 is live and CT5.1 is low, which leaves KTC-20 between CT5.2 and CT5.1."
+   ]
+  },
+  {
+   "id": "F8",
+   "element": "sdoorr",
+   "level": "Return side",
+   "debrief": "The SDOOR coil had lost its return: the connection from coil pin 14 to the ASIB_110_GND bus on the ASIBNA was open. Nothing upstream was wrong, so the coil feed X2-1-3:3 still read the full 120 V. With no path back to the transformer, no current flowed and SDOOR dropped. Its contact on sheet 8 opened, so ISKD4 went off. Pin 14 also read the full 120 V against TC-X1.1, and across the coil read about 0 V. Supply on both ends of a load, with nothing across it, means its return is open.",
+   "routes": [
+    "ISKD3 on and ISKD4 off bracket the SDOOR and SDOOR-20 contacts. Follow /7.4 to the SDOOR coil: X2-1-3:3 is live, and so is SDOOR 14 against TC-X1.1. The return from pin 14 to the ASIB_110_GND bus is open.",
+    "Measure across the SDOOR coil, X2-1-3:3 to SDOOR 14: about 0 V, though the feed reads 120 V. No voltage across an unenergized coil with a live feed means no current, so test its return side next."
    ]
   }
  ]

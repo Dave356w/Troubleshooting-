@@ -1691,6 +1691,27 @@
     "WDPNA SKC 12/18 live, SKC 13/18 dead puts it on the car. On the CANCNA, REC1 3/12 is live and SKCOP 1/11 is dead, then KNA 1/2 live and KNA 2/2 dead.",
     "Measure across CANCNA KNA 1/2 to KNA 2/2: full voltage across the contact."
    ]
+  },
+  {
+   "id": "G7",
+   "element": "jhm",
+   "faultOhms": 3300,
+   "level": "High resistance",
+   "debrief": "The JHM stop switch on the maintenance tool had a burnt contact: closed, but about 3.3 k\u03a9. The 22 k\u03a9 sense inputs downstream draw current through it, so it dropped about 20 V. ESE 2/11 and everything after it sat at about 16 V, below the ESM tap threshold, so ISK dropped while RTS/IKTS stayed live. A reading of 16 V rather than 0 V points to a resistance, not an open.",
+   "routes": [
+    "The ESM shows ***_ (RTS/IKTS live, ISK dead). With black on 0V, WDPNA SKS 5/5 reads 36 V and ESE 2/11 reads about 16 V. Measure across ESE 1/11 to ESE 2/11: about 20 V across a closed stop switch.",
+    "Work back from the far end: WDPNA SKC 13/18 reads about 16 V, not 0 V, so the chain is not open. Something upstream drops voltage under load. Move back until the reading jumps to the full 36 V: SKS 5/5 is full and ESE 2/11 is low."
+   ]
+  },
+  {
+   "id": "G8",
+   "element": "ktsret",
+   "level": "Return side",
+   "debrief": "The hoistway return wire from KTS-1 back to SKS 5/5 was open. Every landing door contact still read the full 36 V against 0V, because the open was after them, on the conductor that brings the chain back to the WDPNA. The return terminal, WDPNA SKS 5/5, read 0 V. Testing only the door contacts finds nothing wrong: the reading on the return terminal is what isolates it.",
+   "routes": [
+    "The ESM shows **__ (ISPT live, RTS/IKTS dead). KTS-n in, KTS-2 in and KTS-1 out all read 36 V against 0V. WDPNA SKS 5/5 reads 0 V. Measure across KTS-1 out to SKS 5/5: the full 36 V.",
+    "Start at the WDPNA: SKS 4/5 (out to the hoistway) is live and SKS 5/5 (back from it) is dead. Then go to the bottom landing: KTS-1 out is live, so the open is on the return conductor, not in a door contact."
+   ]
   }
  ]
 }
