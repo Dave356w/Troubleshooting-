@@ -88,11 +88,22 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #stage img{filter:invert(.92) hue-rotate(180deg)} }
 :root[data-theme="dark"] #stage img{filter:invert(.92) hue-rotate(180deg)}
 #overlay{position:absolute;left:0;top:0;overflow:visible;max-width:none}
+/* names with a description: the print's black ink is shown dark blue (lighten turns black ink to the tint, white paper stays white) */
+#tint{position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:lighten}
+#tint rect{fill:var(--tint)}
+:root{--tint:#1e40af}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #tint{mix-blend-mode:darken} :root:not([data-theme="light"]){--tint:#93c5fd} }
+:root[data-theme="dark"] #tint{mix-blend-mode:darken} :root[data-theme="dark"]{--tint:#93c5fd}
 #overlay .nohit{pointer-events:none}
 .loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--ink3);font-size:13px;pointer-events:none}
 .zoomctl{position:absolute;right:max(10px,var(--sar));bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .zoomctl button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);box-shadow:var(--shadow);font-size:18px;cursor:pointer;padding:0}
 .backchip{position:absolute;left:max(10px,var(--sal));top:10px;z-index:5;display:none;box-shadow:var(--shadow)}
+.hintbub{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;width:min(340px,calc(100% - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-left:4px solid var(--tint);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:10px 12px;font-size:13px;line-height:1.4}
+.hintbub[hidden]{display:none}
+.hintbub p{margin:5px 0 0}
+.hintbub .tintword{color:var(--tint);font-weight:650}
+.hintbub-btns{display:flex;justify-content:flex-end;gap:6px;margin-top:9px;flex-wrap:wrap}
 .toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:7px 12px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:6;max-width:90%;text-align:center}
 .toast.show{opacity:.95}
 .gtip{position:absolute;z-index:7;max-width:min(320px,calc(100% - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:8px 11px 9px;font-size:13px;line-height:1.35;pointer-events:none}
@@ -415,7 +426,8 @@ body.ref #btnClearProbes{visibility:hidden}
     <div class="viewer">
       <div class="sheetbar" id="sheetbar"></div>
       <div id="viewport">
-        <div id="stage"><img id="sheetImg" alt="Schematic sheet" decoding="async"><svg id="overlay" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <div id="stage"><img id="sheetImg" alt="Schematic sheet" decoding="async"><svg id="tint" aria-hidden="true"></svg><svg id="overlay" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <div class="hintbub" id="hintBub" role="dialog" aria-labelledby="hintBubT" hidden><b id="hintBubT">Descriptions on the print</b><p>Names shown in <span class="tintword">blue</span> have a description: <span id="hintBubHow">hover over one</span> to read what it is. Search (<span aria-hidden="true">⌕</span>) finds any device, terminal or sheet.</p><p class="muted small" id="hintBubTp">Tapping a test point (ring) places a probe instead.</p><div class="hintbub-btns"><button class="btn ghost small" id="hintBubNever">Don't show again</button><button class="btn small primary" id="hintBubOk">Got it</button></div></div>
         <div class="loading" id="loading" hidden>Loading sheet…</div>
         <button class="btn small backchip" id="backChip">← Back</button>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -976,7 +988,7 @@ function goSheet(n, focus, pushHist, pulse) {
       clearTimeout(lt); loading.hidden = true;
       imgW = img.naturalWidth || imgW; imgH = img.naturalHeight || imgH;
       img.style.width = imgW + "px"; img.style.height = imgH + "px"; stage.style.width = imgW + "px"; stage.style.height = imgH + "px";
-      svg.setAttribute("width", imgW); svg.setAttribute("height", imgH); svg.setAttribute("viewBox", `0 0 ${imgW} ${imgH}`);
+      for (const el of [svg, tintEl]) { el.setAttribute("width", imgW); el.setAttribute("height", imgH); el.setAttribute("viewBox", `0 0 ${imgW} ${imgH}`); }
       after(); done();
     };
     img.onerror = () => { if (token !== goSheet.token) return; clearTimeout(lt); loading.hidden = false; loading.textContent = navigator.onLine === false ? `Sheet ${n} is not saved on this device yet. Open it once with a connection, or use Save all sheets in Model notes.` : `Sheet ${n} could not be shown on this device.`; goSheet.then = null; };
@@ -1009,7 +1021,15 @@ function scaleMarks() {
   }
 }
 function circ(x, y, r, cls, sw) { const c = mk("circle", { cx: x, cy: y, class: cls }); scalable(c, "r", r); if (sw) scalable(c, "sw", sw); return c; }
+// tint the device names that have a description (not the symbol marks: pins, taps, arrows)
+const tintEl = $("#tint");
+function drawTint() {
+  const key = ELEV_ID + ":" + state.sheet; if (tintEl.dataset.k === key) return; tintEl.dataset.k = key;
+  const L = ((ELEV.gloss && ELEV.gloss.labels) || {})[state.sheet] || [];
+  tintEl.innerHTML = L.filter(l => !String(l[4]).startsWith("§")).map(l => `<rect x="${(l[0] * K).toFixed(1)}" y="${(l[1] * K).toFixed(1)}" width="${(l[2] * K).toFixed(1)}" height="${(l[3] * K).toFixed(1)}"/>`).join("");
+}
 function drawOverlay() {
+  drawTint();
   svg.innerHTML = ""; scalables = [];
   const n = state.sheet;
   const g = s => mk("g", {}, s);
@@ -1809,11 +1829,19 @@ $("#btnStart").onclick = () => {
   fit(); save(); glossHint();
 };
 // one-time pointer to the acronym descriptions
+// shown at the start of each exercise until the user picks "Don't show again"
 function glossHint() {
-  if (!ELEV.gloss) return;
-  try { if (localStorage.getItem("sct:glossHint")) return; localStorage.setItem("sct:glossHint", "1"); } catch (_) { return; }
-  setTimeout(() => toast(COARSE ? "Tip: tap a device name on the print to see what it is" : "Tip: hover a device name on the print to see what it is"), 2600);
+  const bub = $("#hintBub");
+  if (!ELEV.gloss) { bub.hidden = true; return; }
+  try { if (localStorage.getItem("sct:hintBubOff")) return; } catch (_) {}
+  $("#hintBubHow").textContent = COARSE ? "tap one" : "hover over one";
+  $("#hintBubTp").hidden = !COARSE;
+  clearTimeout(glossHint.t); glossHint.t = setTimeout(() => { bub.hidden = false; }, 700);
 }
+// keep the print's pan/zoom pointer capture from swallowing clicks on the bubble
+for (const ev of ["pointerdown", "pointerup", "dblclick", "wheel"]) $("#hintBub").addEventListener(ev, e => e.stopPropagation());
+$("#hintBubOk").onclick = () => { clearTimeout(glossHint.t); $("#hintBub").hidden = true; };
+$("#hintBubNever").onclick = () => { clearTimeout(glossHint.t); $("#hintBub").hidden = true; try { localStorage.setItem("sct:hintBubOff", "1"); } catch (_) {} toast("Hint hidden. Blue names still show descriptions."); };
 function resetReadings() { Object.assign(state, { probes: { red: null, black: null }, active: "red", readings: [], marks: {}, verified: {}, calls: 0, solved: false, hintKeys: [], revealEl: null, across: [] }); $("#lcdVal").textContent = "– – –"; }
 $("#btnReset").onclick = () => { $("#resetConfirm").hidden = false; $("#btnReset").hidden = true; };
 $("#btnResetNo").onclick = () => { $("#resetConfirm").hidden = true; $("#btnReset").hidden = false; };
