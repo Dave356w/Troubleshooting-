@@ -7,7 +7,7 @@
 <title>Safety Circuit Trainer</title>
 <style>
 :root{
-  --bg:#f4f5f7; --panel:#ffffff; --ink:#111827; --ink2:#4b5563; --ink3:#6b7280; --line:#e5e7eb; --line2:#d1d5db;
+  --bg:#f4f5f7; --panel:#ffffff; --ink:#111827; --ink2:#4b5563; --ink3:#596170; --line:#e5e7eb; --line2:#d1d5db;
   --accent:#1d4ed8; --accent-ink:#ffffff; --chip:#eef2ff;
   --live:#15803d; --live-bg:#dcfce7; --dead:#b91c1c; --dead-bg:#fee2e2; --ret:#1d4ed8; --ret-bg:#dbeafe;
   --cand:#d97706; --cand-bg:#fef3c7; --fault:#c026d3; --ref:#0f766e;
@@ -184,6 +184,9 @@ section h2 .grow{flex:1}
 .meter .hint{font-size:12px;color:#c8ccd4;margin-top:7px}
 
 .tabs{display:none}
+.grip{display:none}
+.panes{display:contents}
+#secEx{order:-1}
 .guide{background:var(--chip);border-radius:10px;padding:10px 12px}
 .guide p{margin:0 0 6px}
 .guide p:last-child{margin-bottom:0}
@@ -265,9 +268,10 @@ ol.seq li{margin:2px 0;font-size:13px}
   .tabs{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--panel);padding:0 4px}
   .tabs button{flex:1;border:0;background:transparent;padding:8px 4px;min-height:40px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink3);border-bottom:2.5px solid transparent;white-space:nowrap}
   .tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
-  .tabs .tab-n{font-weight:500;opacity:.8}
+  .tabs .tab-n{font-weight:500}
+  .tabs .tablist{display:flex;flex:1;min-width:0}
   .tabs .tab-tg{flex:none;width:44px;font-size:16px;color:var(--ink2)}
-  .panes{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .panes{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   aside[data-tab="guide"] .pane:not([data-pane="guide"]),
   aside[data-tab="log"] .pane:not([data-pane="log"]),
   aside[data-tab="ex"] .pane:not([data-pane="ex"]){display:none}
@@ -278,6 +282,14 @@ ol.seq li{margin:2px 0;font-size:13px}
   .secAct .btn{min-height:36px}
   #btnLift2{display:inline-flex;align-items:center}
   .zoomctl button{width:38px;height:38px;font-size:17px}
+  /* the guide pane is short on phones: keep its next-step buttons pinned in view */
+  [data-pane="guide"] .guide .acts{position:sticky;bottom:0;z-index:1;flex-wrap:nowrap;overflow-x:auto;background:var(--panel);margin:8px -12px -10px;padding:6px 12px 8px;border-top:1px solid var(--line);scrollbar-width:none}
+  [data-pane="guide"] .guide .acts .btn{flex:none}
+  /* Exercise and Readings tabs: keep Call the fault reachable without scrolling */
+}
+@media (pointer:coarse){
+  .card .ft .btn{min-height:44px;padding:10px 18px}
+  .secAct .btn,.guide .acts .btn{min-height:42px}
 }
 /* tall narrow screens: print on top, panel below */
 @media (max-width:900px) and (orientation:portrait){
@@ -286,6 +298,20 @@ ol.seq li{margin:2px 0;font-size:13px}
   aside{border-left:0;border-top:1px solid var(--line);height:50%;min-height:210px;max-height:540px}
   aside.collapsed{height:auto;min-height:0}
   .legend{display:none}
+  /* Exercise and Readings tabs: keep Call the fault reachable without scrolling */
+  aside.roomy[data-tab="ex"] .secAct,aside.roomy[data-tab="log"] .secAct{position:sticky;bottom:0;z-index:1;background:var(--panel)}
+  /* drag handle: resize the print / panel split */
+  aside{position:relative}
+  .grip{display:flex;justify-content:center;align-items:center;height:16px;margin:0 0 -4px;touch-action:none;cursor:row-resize;user-select:none;-webkit-user-select:none}
+  .grip::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--line2)}
+  .grip:active::before,.grip:focus-visible::before{background:var(--accent)}
+  aside.sized{height:var(--asideH);max-height:none;min-height:0}
+  aside.collapsed{height:auto}
+}
+@media (max-width:380px){ header h1{display:none} }
+/* short phones in portrait (iPhone SE and similar): give the panel more height so the guide shows */
+@media (max-width:900px) and (orientation:portrait) and (max-height:700px){
+  aside:not(.sized){height:60%}
 }
 /* short landscape screens: print left, panel right */
 @media (max-height:540px) and (orientation:landscape), (max-width:900px) and (orientation:landscape){
@@ -356,11 +382,7 @@ ol.seq li{margin:2px 0;font-size:13px}
       </div>
     </div>
     <aside id="side" data-tab="guide">
-      <section id="secEx" class="pane" data-pane="ex">
-        <h2><span class="grow">Exercise</span><button class="btn small" id="btnNew">New exercise</button></h2>
-        <p class="symptom" id="symptom"></p>
-        <p class="muted small" id="condition"></p>
-      </section>
+      <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Drag to resize the print and panel" tabindex="0" title="Drag to resize · double-tap to reset"></div>
       <div class="dock" id="dock">
         <div class="dock-hd"><span class="grow">Equipment · Meter <span id="meterKind">V AC</span></span><button class="btn small" id="btnClearProbes">Lift probes</button></div>
         <div class="board" id="ledBoard" role="group" aria-label="Controller safety input LEDs">
@@ -376,13 +398,18 @@ ol.seq li{margin:2px 0;font-size:13px}
           <div class="hint" id="meterHint">Tap a terminal on the print to place the highlighted probe. Tap a probe box to choose which one moves.</div>
         </div>
       </div>
-      <nav class="tabs" id="tabs" role="tablist">
+      <nav class="tabs" id="tabs"><div class="tablist" role="tablist" aria-label="Panel">
         <button role="tab" data-tab="guide" aria-selected="true" id="tabGuide">Guide</button>
         <button role="tab" data-tab="log" aria-selected="false">Readings <span class="tab-n" id="tabLogN"></span></button>
-        <button role="tab" data-tab="ex" aria-selected="false">Exercise</button>
+        <button role="tab" data-tab="ex" aria-selected="false">Exercise</button></div>
         <button class="tab-tg" id="tabToggle" aria-label="Hide panel" aria-expanded="true">▾</button>
       </nav>
       <div class="panes" id="panes">
+        <section id="secEx" class="pane" data-pane="ex">
+          <h2><span class="grow">Exercise</span><button class="btn small" id="btnNew">New exercise</button></h2>
+          <p class="symptom" id="symptom"></p>
+          <p class="muted small" id="condition"></p>
+        </section>
         <section id="secGuide" class="pane" data-pane="guide">
           <h2 id="guideTitle">Guide</h2>
           <div class="guide" id="guide"></div>
@@ -1106,9 +1133,18 @@ function renderGuide() {
       (anyDead ? `<p class="small muted">Some points read 0 V, but none lies on the path after a confirmed live point. Check you're following the series path in order.</p>` : "");
     const lf = META.ledFocus; if (lf) acts.push([META.ledStyle === "esm" ? "Show the taps on the print" : "Show lamps on the print", () => goSheet(lf[0], [lf[1] * K, lf[2] * K], lf[0] !== state.sheet)]);
   }
+  const changed = box.dataset.h !== html + acts.map(a => a[0]).join("|");
+  box.dataset.h = html + acts.map(a => a[0]).join("|");
   box.innerHTML = html + (acts.length ? `<div class="acts"></div>` : "");
   const ad = box.querySelector(".acts");
   acts.forEach(([t, f]) => { const b = document.createElement("button"); b.className = "btn small"; b.textContent = t; b.onclick = f; ad.appendChild(b); });
+  if (changed) {
+    const pn = $("#panes");
+    if (pn && pn.scrollHeight > pn.clientHeight + 2) {
+      pn.scrollTop = 0;
+      if (ad) { const pr = pn.getBoundingClientRect(), r = ad.getBoundingClientRect(); if (r.bottom > pr.bottom) pn.scrollTop = Math.min(r.bottom - pr.bottom + 6, box.getBoundingClientRect().top - pr.top); }
+    }
+  }
 }
 function lastLiveOnMain() { const p = paths[0]; let ll = null; p.nodes.forEach(n => { const m = state.marks[n]; if (m && m.status === "live" && testable(n)) ll = n; }); return ll; }
 function focusHs(key) { const h = hsByKey[key]; goSheet(h.sheet, [h.x, h.y], h.sheet !== state.sheet, true); }
@@ -1181,6 +1217,35 @@ function setCollapsed(c) {
   const tg = $("#tabToggle"); tg.textContent = c ? "▴" : "▾"; tg.setAttribute("aria-expanded", c ? "false" : "true"); tg.setAttribute("aria-label", c ? "Show panel" : "Hide panel");
 }
 $("#tabToggle").onclick = () => setCollapsed(!side.classList.contains("collapsed"));
+
+/* phone portrait: drag the grip to split the screen between print and panel */
+const PORTRAIT = matchMedia("(max-width:900px) and (orientation:portrait)");
+const SPLIT_KEY = "sct:split";
+function asideMinH() { let h = 0; for (const id of ["grip", "dock", "tabs"]) { const e = document.getElementById(id); if (e) h += e.offsetHeight; } return h + 60; }
+function setSplit(frac, save) {
+  const main = side.parentElement, mh = main.clientHeight;
+  if (!PORTRAIT.matches || !frac || !mh) { side.classList.remove("sized"); side.style.removeProperty("--asideH"); return; }
+  const h = Math.max(Math.min(asideMinH(), mh - 160), Math.min(mh - 160, frac * mh));
+  side.style.setProperty("--asideH", Math.round(h) + "px"); side.classList.add("sized");
+  $("#grip").setAttribute("aria-valuenow", String(Math.round(100 * h / mh)));
+  if (save) try { localStorage.setItem(SPLIT_KEY, String(h / mh)); } catch (_) {}
+}
+function savedSplit() { try { return parseFloat(localStorage.getItem(SPLIT_KEY)) || 0; } catch (_) { return 0; } }
+(() => {
+  const g = $("#grip"); let drag = null;
+  g.addEventListener("pointerdown", e => { e.preventDefault(); g.setPointerCapture(e.pointerId); if (side.classList.contains("collapsed")) setCollapsed(false); drag = { y: e.clientY, h: side.getBoundingClientRect().height }; });
+  g.addEventListener("pointermove", e => { if (!drag) return; const mh = side.parentElement.clientHeight; setSplit((drag.h + drag.y - e.clientY) / mh, false); });
+  const end = e => { if (!drag) return; drag = null; const mh = side.parentElement.clientHeight; setSplit(side.getBoundingClientRect().height / mh, true); };
+  g.addEventListener("pointerup", end); g.addEventListener("pointercancel", end);
+  g.addEventListener("dblclick", () => { try { localStorage.removeItem(SPLIT_KEY); } catch (_) {} setSplit(0); });
+  g.addEventListener("keydown", e => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); const mh = side.parentElement.clientHeight; setSplit((side.getBoundingClientRect().height + (e.key === "ArrowUp" ? 24 : -24)) / mh, true); });
+  const apply = () => setSplit(savedSplit(), false);
+  PORTRAIT.addEventListener ? PORTRAIT.addEventListener("change", apply) : PORTRAIT.addListener(apply);
+  window.addEventListener("resize", apply); apply();
+  // pin Call the fault only when the pane is tall enough not to hide the tab's own content
+  const pn = $("#panes"), roomy = () => side.classList.toggle("roomy", pn.clientHeight >= 150);
+  if (window.ResizeObserver) new ResizeObserver(roomy).observe(pn); roomy();
+})();
 
 /* ---------------- modals ---------------- */
 function openModal(id) { $(id).classList.add("open"); }
@@ -1268,7 +1333,7 @@ function showDebrief(ok, id) {
     h += `<div class="debrief-ok">Correct: ${e.name}</div>`;
     h += `<p>${f.debrief}</p>`;
     h += `<p class="small muted">${mc} meter reading${mc === 1 ? "" : "s"}, ${state.calls} call${state.calls === 1 ? "" : "s"}.</p>`;
-    h += `<b>Your sequence</b><ol class="seq">${state.readings.map(r => r.type === "led" ? `<li>${r.led} LED ${r.on ? "ON" : "OFF"}</li>` : `<li>${hsByKey[r.red].label} → ${hsByKey[r.black].label}: <b>${fmtV(r.v)} V</b> <span class="muted">(${r.interp.tagText})</span></li>`).join("") || "<li>No readings</li>"}</ol>`;
+    h += `<b>Your sequence</b><ol class="seq">${state.readings.map(r => r.type === "led" ? `<li>${META.ledStyle === "esm" ? `ESM ${(MODEL.leds[r.led] && MODEL.leds[r.led].esm) || r.led} ${r.on ? "*" : "_"} (${r.on ? "live" : "dead"})` : `${r.led} LED ${r.on ? "ON" : "OFF"}`}</li>` : `<li>${hsByKey[r.red].label} → ${hsByKey[r.black].label}: <b>${fmtV(r.v)} V</b> <span class="muted">(${r.interp.tagText})</span></li>`).join("") || "<li>No readings</li>"}</ol>`;
     h += `<b>Other valid routes</b><ol class="seq">${f.routes.map(r => `<li>${r}</li>`).join("")}</ol>`;
     $("#dbTitle").textContent = "Fault found";
     state.revealEl = f.element;
@@ -1352,7 +1417,7 @@ $("#btnNotes").onclick = () => {
 };
 $("#btnNotesIcon").onclick = () => $("#btnNotes").click();
 
-if (location.hash === "#debug") window.__t = { solve, state, onTap, hsList, currentBrackets, MODEL, goSheet, clearSave, view: () => view, startWith: (id, mode, elev) => { startElev = elev || ELEV_ID; state.faultChoice = id; state.mode = mode || "guided"; $("#btnStart").click(); }, elev: () => ELEV_ID, K: () => K, model: () => MODEL, gloss: () => ELEV.gloss, centerOn: (x, y, s) => centerOn(x, y, s) };
+if (location.hash === "#debug") window.__t = { solve, state, onTap, hsList, currentBrackets, MODEL, goSheet, clearSave, view: () => view, startWith: (id, mode, elev) => { startElev = elev || ELEV_ID; state.faultChoice = id; state.mode = mode || "guided"; $("#btnStart").click(); }, elev: () => ELEV_ID, K: () => K, model: () => MODEL, gloss: () => ELEV.gloss, hs: () => hsList, centerOn: (x, y, s) => centerOn(x, y, s) };
 /* ---------------- boot ---------------- */
 useElevator(Object.keys(ELEVATORS)[0]);
 buildSheetbar();
