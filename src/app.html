@@ -716,7 +716,12 @@ function labelAt(cx, cy) {
 function showTip(l, cx, cy) {
   const e = ELEV.gloss.terms[l[4]]; if (!e) return;
   tipLabel = l;
-  tipEl.innerHTML = `<div class="gt-h"><b>${escH(l[4])}</b>${e.loc ? `<span>${escH(e.loc)}</span>` : ""}</div><div class="gt-d">${escH(e.d)}</div>` +
+  // a label can carry its own title (l[5]) and an instance note (l[6]), e.g. a pin or a diode found on the sheet
+  const T = ELEV.gloss.terms; let title = l[5] || e.t || l[4], note = l[6] || "";
+  if (l[4] === "§pin") { const [n, tot] = String(l[5]).split("/"); title = "Pin " + l[5]; note = `Pin ${n} of ${tot}` + (l[6] ? ` on connector ${l[6]}` + (T[l[6]] ? `: ${T[l[6]].d}` : "") : ""); }
+  else if (note[0] === "=" && T[note.slice(1)]) note = `${note.slice(1)}: ${T[note.slice(1)].d}`;
+  tipEl.innerHTML = `<div class="gt-h"><b>${escH(title)}</b>${e.loc ? `<span>${escH(e.loc)}</span>` : ""}</div>` +
+    (note ? `<div class="gt-d"><b>${escH(note)}</b></div>` : "") + `<div class="gt-d">${escH(e.d)}</div>` +
     (e.m || []).map(x => `<div class="gt-m">${escH(x)}</div>`).join("");
   const r = vp.getBoundingClientRect(), f = view.s * K;
   const bx = view.x + l[0] * f, by = view.y + l[1] * f, bw = l[2] * f, bh = l[3] * f;
