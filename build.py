@@ -78,10 +78,34 @@ TITLES_330A = _ranges([
     (51, "External softstarter (inline)"), ((52, 54), "Legend"),
 ])
 
+# MPH II drawing 7265C30: sheet number = PDF page; the print is organized by column ("COL. n").
+TITLES_MPH2 = {1: "Col 1 · Single-car system overview", 2: "Col 2 · Multi-car system", 3: "Col 3 · Motor starting",
+    4: "Col 4 · AC power supply", 5: "Col 5 · 24 VDC power supply", 6: "Col 6 · Safety circuit and door locks",
+    7: "Col 7 · Starter and valve circuits", 8: "Col 8 · MHC inputs (K29, K40)", 9: "Col 9 · Inspection and door power inputs",
+    10: "Col 10 · Run and leveling circuits", 11: "Col 11 · Fire service and emergency power inputs",
+    12: "Col 12 · Car lighting, alarm and fan", 13: "Col 13 · Main car station", 14: "Col 14 · Main car station (cont.)",
+    15: "Col 15 · Main car station (cont.)", 16: "Col 16 · Auxiliary car station", 17: "Col 17 · Car station data links (HVM)",
+    18: "Col 18 · Car station data links (FCB)", 19: "Col 19 · Trail cable hookup", 20: "Col 20 · Door operator wiring",
+    21: "Col 21 · Safety edge / ray wiring", 22: "Col 22 · Car-top wiring (WID door operators)",
+    23: "Col 23 · Top terminal limits and door locks", 24: "Col 24 · Top terminal access switches",
+    25: "Col 25 · Corridor pushbutton wiring", 26: "Col 26 · Corridor pushbuttons and hall lanterns",
+    27: "Col 27 · Corridor pushbuttons and hall lanterns", 28: "Col 28 · Corridor pushbuttons and hall lanterns",
+    29: "Col 29 · Multicar main hall FCB link", 30: "Col 30 · Multicar aux FCB link", 31: "Col 31 · Hallway horizontal PI",
+    32: "Col 33 · Multicar hallway fire signals", 33: "Col 34 · Status panel / emergency power data link",
+    34: "Col 35 · Controller switch settings", 35: "Col 36 · Cab/corridor horizontal PI with FCB",
+    36: "Col 37 · Multicar car-to-car connections", 37: "Col 38 · Remotely mounted power modules",
+    38: "Col 39 · Connector reference (power module, car station)", 39: "Col 40 · Connector reference (MPH–RMH ribbon)",
+    40: "Col 41 · Connector reference", 41: "Col 42 · Connector reference", 42: "Col 43 · Connector reference",
+    43: "Col 31A · Multicar hallway PI", 44: "Col 11A · Inputs (software v8.8 and later)", 45: "Col 13A · Main car station",
+    46: "Soft-start motor wiring", 47: "Col 6A · Top front / bottom rear access switches",
+    48: "Col 23A · Top terminal limits and door locks", 49: "Col 6B · Bottom front / top rear access switches",
+    50: "Col 23B · Top terminal limits and door locks"}
+
 ELEVATORS = {
     "400a": {"name": "400A", "sub": "Miconic TX · print S44100160", "titles": TITLES_400A, "colors": None},
     "3300": {"name": "3300", "sub": "LDU · print S41326406", "titles": TITLES_3300, "colors": 16},
     "330a": {"name": "330A", "sub": "Miconic HX · print S44100156", "titles": TITLES_330A, "colors": None},
+    "mph2": {"name": "MPH II", "sub": "MPH II hydro · print 7265C30", "titles": TITLES_MPH2, "colors": None},
 }
 
 def render(eid, pdf):
@@ -127,7 +151,7 @@ def elevator_data(inline):
 
 # ---------------- installable app (PWA) ----------------
 # Sheets every exercise uses: cached when the app is installed, so the exercises work with no signal.
-CORE_SHEETS = {"400a": [5, 7, 8, 15], "3300": [8, 13, 15], "330a": [5, 7, 8]}
+CORE_SHEETS = {"400a": [5, 7, 8, 15], "3300": [8, 13, 15], "330a": [5, 7, 8], "mph2": [4, 6, 8]}
 APP_NAME, APP_SHORT, THEME, BG = "Safety Circuit Trainer", "SC Trainer", "#1d4ed8", "#ffffff"
 PWA_HEAD = ('<link rel="manifest" href="manifest.webmanifest">\n<meta name="theme-color" content="%s">\n'
             '<link rel="icon" type="image/png" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">' % THEME)
