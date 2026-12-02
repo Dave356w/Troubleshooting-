@@ -866,8 +866,8 @@ function searchItems(q) {
     for (const [sh, L] of Object.entries(g.labels)) for (const l of L) if (l[4][0] !== "§") (where[l[4]] = where[l[4]] || {})[sh] = (where[l[4]][sh] || 0) + 1;
     for (const [k, e] of Object.entries(g.terms)) {
       if (k[0] === "§") continue;
-      const nk = normQ(k);
-      const score = nk === nq ? 0 : nk.startsWith(nq) ? 1 : nk.includes(nq) ? 2 : lq.length >= 3 && (e.d || "").toLowerCase().includes(lq) ? 3 : -1;
+      const names = [k, ...(e.aliases || [])].map(normQ);
+      const score = names.includes(nq) ? 0 : names.some(n => n.startsWith(nq)) ? 1 : names.some(n => n.includes(nq)) ? 2 : lq.length >= 3 && (e.d || "").toLowerCase().includes(lq) ? 3 : -1;
       if (score >= 0) out.terms.push({ k, e, score, sheets: Object.keys(where[k] || {}).map(Number).sort((a, b) => a - b) });
     }
     out.terms.sort((a, b) => a.score - b.score || b.sheets.length - a.sheets.length || a.k.localeCompare(b.k));
