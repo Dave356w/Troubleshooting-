@@ -51,6 +51,30 @@
      "SKD2"
     ],
     "name": "Pit safety string"
+   },
+   {
+    "path": "main",
+    "nodes": [
+     "CT5_8",
+     "CT5_11"
+    ],
+    "name": "Car-top stops and inspection (JHC, pendant, JREC)"
+   },
+   {
+    "path": "main",
+    "nodes": [
+     "CT5_11",
+     "CRIP_X5_10"
+    ],
+    "name": "Car inspection and access switches"
+   },
+   {
+    "path": "cdoor",
+    "nodes": [
+     "DOOR_X5_11",
+     "DOOR_DIST"
+    ],
+    "name": "Door-feed stop switches"
    }
   ],
   "notes": [
@@ -1561,6 +1585,87 @@
     "With the AC return verified, compare the SDOOR coil feed and return on sheet 7. Both are live, locating the loss of continuity on the return side.",
     "Compare the live CRIP X17.5 feed with the voltage across the SDOOR coil. A live feed and nearly zero volts across the coil point to its return connection."
    ]
+  },
+  {
+   "id": "HX9",
+   "element": "door_power",
+   "level": "Standard",
+   "debrief": "The door-power switch's safety supply pole is open. CRIP X12.3 still has the AC supply, but the SI3 input and 110V-CRIP are dead. All six safety LEDs are dark, the same as an open SI3.",
+   "routes": [
+    "Verify X12.3 against X12.4 on sheet 5. Then read the SI3 input (switch side): 0 V. The open is before the fuse.",
+    "Measure across CRIP X12.3 and the SI3 input: the full supply across the switch pole."
+   ]
+  },
+  {
+   "id": "HX10",
+   "element": "pit_door",
+   "level": "Standard",
+   "debrief": "The pit-door contact is open. CRIP X17.1 is live and CRIP X17.2 is dead, so SKD1 stays lit and SKD2 onward go dark. The pit string has no test point between its contacts, so the section is what you can prove.",
+   "routes": [
+    "SKD1 lit, SKD2 dark brackets the pit string. Measure CRIP X17.1 (live) and X17.2 (dead) against 0VAC-CRIP and call the pit safety string.",
+    "Measure across CRIP X17.1 and X17.2: the full supply across the pit string."
+   ]
+  },
+  {
+   "id": "HX11",
+   "element": "kna",
+   "level": "Standard",
+   "debrief": "The KNA car emergency-exit switch is open. CT5.7 is live and CT5.10 is dead. SKD2 stays lit; SKD3 onward go dark.",
+   "routes": [
+    "SKD2 lit, SKD3 dark: work the car stops. CIO X15.9 and CT5.7 are live, CT5.10 is dead.",
+    "Measure across CT5.7 and CT5.10: the full supply across KNA."
+   ]
+  },
+  {
+   "id": "HX12",
+   "element": "jhc",
+   "level": "Standard",
+   "debrief": "The JHC fixed car-top stop is open. CT5.8 is live and CT5.11 is dead. JHC, the pendant stop and JREC all sit between those two terminals, so the section is what you can prove.",
+   "routes": [
+    "SKD2 lit, SKD3 dark. CT5.7, CT5.10 and CT5.8 are live, CT5.11 is dead.",
+    "Call the car-top stops and inspection section between CT5.8 and CT5.11. On the car you would then check each switch."
+   ]
+  },
+  {
+   "id": "HX13",
+   "element": "jrecc",
+   "level": "Standard",
+   "debrief": "The JRECC car inspection switch is not making in NORMAL. CT5.11 is live and CRIP X5.10 is dead. JRECC and the access enable switch are both between those terminals.",
+   "routes": [
+    "SKD2 lit, SKD3 dark. Work forward from CT5.8: CT5.11 live, CRIP X5.10 dead.",
+    "Call the car inspection and access section between CT5.11 and CRIP X5.10, then check the switch positions."
+   ]
+  },
+  {
+   "id": "HX14",
+   "element": "mr_norm",
+   "level": "Standard",
+   "debrief": "The machine-room inspection switch is not making in NORMAL. CRIP X5.10 is live and the SKD3 input B15 is dead. SKD3 onward go dark.",
+   "routes": [
+    "SKD2 lit, SKD3 dark. The car loop returns live at CRIP X5.10, but the SKD3 input is dead.",
+    "Measure across CRIP X5.10 and SKD3 input B15: the full supply across the machine-room switch."
+   ]
+  },
+  {
+   "id": "HX15",
+   "element": "sh_ol",
+   "level": "Standard",
+   "debrief": "The SH-OL pump motor overload contact is open. CRIP X13.5 is live and CRIP X13.6 / X13.7 is dead. Only SKD6 goes dark.",
+   "routes": [
+    "Only SKD6 is dark: the motor safety section. CRIP X13.5 is live, X13.6 / X13.7 is dead.",
+    "Measure across CRIP X13.5 and X13.6: the full supply across the overload contact. (The motor thermostat is after X13.7.)"
+   ]
+  },
+  {
+   "id": "HX16",
+   "element": "pendant_door",
+   "level": "Advanced",
+   "debrief": "The pendant stop in the door-coil feed has about 3.3 kΩ of resistance. CRIP X5.11 reads full supply, but CT5.4 and the door-relay feeds read only about 22 V under load. SDOOR and CDOOR drop, so SKD4, SKD5 and SKD6 go dark while SKD3 stays lit.",
+   "routes": [
+    "SKD3 lit with SKD4 dark points at the door relays. On sheet 7, CRIP X5.13 and CT5.4 read low (about 22 V), not 0. CRIP X5.11 is full.",
+    "Call the door-feed stop section between CRIP X5.11 and CT5.4: the drop across it shows a high resistance in one of its three stops."
+   ],
+   "faultOhms": 3300
   }
  ]
 }

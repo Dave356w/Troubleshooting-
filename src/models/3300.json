@@ -15,7 +15,7 @@
    15
   ],
   "startSheet": 13,
-  "ledTitle": "LDU \u00b7 ESM safety circuit status",
+  "ledTitle": "LDU · ESM safety circuit status",
   "ledFocus": [
    13,
    1200,
@@ -25,26 +25,26 @@
    "black": "GND#0",
    "red": "S1A#0",
    "html": "<p class=\"small muted\">Put the <b>black</b> probe on <b>0V</b>, SKC 10/18 on the LDU supply (sheet 8). Then put the <b>red</b> probe on <b>WDPNA SKC 1/18</b> (sheet 13). That reading proves USK, the bypass-enable contacts and your 0 V return together.</p>",
-   "blackLabel": "Black probe \u2192 0V",
-   "redLabel": "Red probe \u2192 WDPNA SKC 1/18"
+   "blackLabel": "Black probe → 0V",
+   "redLabel": "Red probe → WDPNA SKC 1/18"
   },
   "beyondNote": "This point is past ISK. While the car is idle, RBE/RBE1 on the SEMNA are open, so 0 V here is normal.",
   "callGroups": [
    [
-    "Sheet 13 \u00b7 USK to door contacts",
+    "Sheet 13 · USK to door contacts",
     13
    ],
    [
-    "Sheet 15 \u00b7 JHM to ISK (hoistway, pit, car)",
+    "Sheet 15 · JHM to ISK (hoistway, pit, car)",
     15
    ]
   ],
   "notes": [
-   "<b>Source:</b> USK from the step-up converter on the LDU (S41326407, sheet 8). Simulated at 36 V DC nominal (from your marked-up print: \"36 VDC on KSS\"). Return: LDU 0 V at SKC 10/18. 10 M\u03a9 meter, DC, so the reading is signed: red on the chain, black on 0V reads positive.",
+   "<b>Source:</b> USK from the step-up converter on the LDU (S41326407, sheet 8). Simulated at 36 V DC nominal (from your marked-up print: \"36 VDC on KSS\"). Return: LDU 0 V at SKC 10/18. 10 MΩ meter, DC, so the reading is signed: red on the chain, black on 0V reads positive.",
    "<b>Configuration chosen from the master set:</b> not NYC (S41326408 p1), KTMB and KSS (p3), single access side (2JHC and the NXSDI rear-door board not fitted, so their plugs are jumpered), no car blocking system (KCBS jumper), KLSG pit ladder contact fitted, three landings (KTS-n, KTS-2, KTS-1).",
-   "<b>Series path modelled (in order):</b> USK \u2192 JUEKTS_EN, JUEKTC_EN \u2192 SKC 1/18 (trail cable) \u2192 CANCNA RUM, RUM1 \u2192 REC1 5/12 \u2192 JREC_EN \u2192 KSR \u2192 JREC \u2192 REC1 7/12 \u2192 SKCOP 4/11 \u2192 JACCEN \u2192 SKCOP 5/11 \u2192 SKC 3/18 (trail cable) \u2192 ESE JRH, DRH \u2192 JUEKTS, JUEKTC (ISPT) \u2192 SKC 2/18 \u2192 KTC \u2192 SKC 6/18 \u2192 SKS 4/5 \u2192 KTS-n, KTS-2, KTS-1 \u2192 SKS 5/5 (IKTS) \u2192 JHM \u2192 KNE-U \u2192 JHSK \u2192 KSS1-4 \u2192 KBV \u2192 KNE-D \u2192 JHSG \u2192 KLSG \u2192 SKC 12/18 \u2192 KF \u2192 JHC \u2192 KNA \u2192 JHCFF \u2192 JHC1 \u2192 SKC 13/18 \u2192 JUMA-E \u2192 ISK.",
-   "<b>ESM display:</b> the four asterisks on the ESM top row are the safety circuit taps, left to right: IUSK (start of the safety circuit), ISPT (tap iuektc: inspection or access), RTS (tap ikts: car and shaft doors) and ISK (hoistway, end of chain). A lit asterisk means voltage is present at that tap; a dead tap shows \"_\". Sources: 3300 service training slides 78\u201381, CO NX 300-NA diagnostics manual (EJ 41323905) and commissioning manual (EJ 41323903). The print labels the third tap IKTS ***_.",
-   "<b>Sense inputs</b> on the WDPNA and CANCNA (iusk, irecd, iaccd, iuektc, iktc, ikts, ihm, ihw_1, ihc, ic_1, ihcff, isk) are modelled as 22 k\u03a9 loads to 0 V. They are what pulls a dead section down to 0 V.",
+   "<b>Series path modelled (in order):</b> USK → JUEKTS_EN, JUEKTC_EN → SKC 1/18 (trail cable) → CANCNA RUM, RUM1 → REC1 5/12 → JREC_EN → KSR → JREC → REC1 7/12 → SKCOP 4/11 → JACCEN → SKCOP 5/11 → SKC 3/18 (trail cable) → ESE JRH, DRH → JUEKTS, JUEKTC (ISPT) → SKC 2/18 → KTC → SKC 6/18 → SKS 4/5 → KTS-n, KTS-2, KTS-1 → SKS 5/5 (IKTS) → JHM → KNE-U → JHSK → KSS1-4 → KBV → KNE-D → JHSG → KLSG → SKC 12/18 → KF → JHC → KNA → JHCFF → JHC1 → SKC 13/18 → JUMA-E → ISK.",
+   "<b>ESM display:</b> the four asterisks on the ESM top row are the safety circuit taps, left to right: IUSK (start of the safety circuit), ISPT (tap iuektc: inspection or access), RTS (tap ikts: car and shaft doors) and ISK (hoistway, end of chain). A lit asterisk means voltage is present at that tap; a dead tap shows \"_\". Sources: 3300 service training slides 78–81, CO NX 300-NA diagnostics manual (EJ 41323905) and commissioning manual (EJ 41323903). The print labels the third tap IKTS ***_.",
+   "<b>Sense inputs</b> on the WDPNA and CANCNA (iusk, irecd, iaccd, iuektc, iktc, ikts, ihm, ihw_1, ihc, ic_1, ihcff, isk) are modelled as 22 kΩ loads to 0 V. They are what pulls a dead section down to 0 V.",
    "<b>Simplifications:</b> the on-board diodes are treated as wires, and the switches between pit devices have no test points (the print shows none)."
   ],
   "ledStyle": "esm"
@@ -1697,7 +1697,7 @@
    "element": "jhm",
    "faultOhms": 3300,
    "level": "High resistance",
-   "debrief": "The JHM stop switch on the maintenance tool had a burnt contact: closed, but about 3.3 k\u03a9. The 22 k\u03a9 sense inputs downstream draw current through it, so it dropped about 20 V. ESE 2/11 and everything after it sat at about 16 V, below the ESM tap threshold, so ISK dropped while RTS/IKTS stayed live. A reading of 16 V rather than 0 V points to a resistance, not an open.",
+   "debrief": "The JHM stop switch on the maintenance tool had a burnt contact: closed, but about 3.3 kΩ. The 22 kΩ sense inputs downstream draw current through it, so it dropped about 20 V. ESE 2/11 and everything after it sat at about 16 V, below the ESM tap threshold, so ISK dropped while RTS/IKTS stayed live. A reading of 16 V rather than 0 V points to a resistance, not an open.",
    "routes": [
     "The ESM shows ***_ (RTS/IKTS live, ISK dead). With black on 0V, WDPNA SKS 5/5 reads 36 V and ESE 2/11 reads about 16 V. Measure across ESE 1/11 to ESE 2/11: about 20 V across a closed stop switch.",
     "Work back from the far end: WDPNA SKC 13/18 reads about 16 V, not 0 V, so the chain is not open. Something upstream drops voltage under load. Move back until the reading jumps to the full 36 V: SKS 5/5 is full and ESE 2/11 is low."
@@ -1712,6 +1712,87 @@
     "The ESM shows **__ (ISPT live, RTS/IKTS dead). KTS-n in, KTS-2 in and KTS-1 out all read 36 V against 0V. WDPNA SKS 5/5 reads 0 V. Measure across KTS-1 out to SKS 5/5: the full 36 V.",
     "Start at the WDPNA: SKS 4/5 (out to the hoistway) is live and SKS 5/5 (back from it) is dead. Then go to the bottom landing: KTS-1 out is live, so the open is on the return conductor, not in a door contact."
    ]
+  },
+  {
+   "id": "G9",
+   "element": "ksr",
+   "level": "Standard",
+   "debrief": "The KSR safety space contact was open. The ESM showed *___: USK was present but ISPT, RTS and ISK were dead. KSR 1/6 read 36 V against 0V and KSR 2/6 read 0 V.",
+   "routes": [
+    "*___ puts the open before ISPT, in the car-top part of the loop. CANCNA SKC 1/18 and REC1 5/12 are live; KSR 1/6 is live and KSR 2/6 is dead.",
+    "Measure across KSR 1/6 and KSR 2/6: the full 36 V across the open safety space contact."
+   ]
+  },
+  {
+   "id": "G10",
+   "element": "jrh",
+   "level": "Standard",
+   "debrief": "The JRH inspection switch on the maintenance tool was not making in NORMAL. The ESM showed *___. WDPNA SKC 3/18 / ESE 3/11 read 36 V and ESE 9/11 read 0 V.",
+   "routes": [
+    "*___: the car loop comes back live at WDPNA SKC 3/18, so the open is after it, in the maintenance-tool contacts on the ESE plug.",
+    "ESE 3/11 is live and ESE 9/11 is dead: measure across them for the full 36 V across JRH."
+   ]
+  },
+  {
+   "id": "G11",
+   "element": "cab2",
+   "level": "Cross-device",
+   "debrief": "Trail cable conductor SKC 2/18 was open. The ESM showed **__: ISPT live, RTS and ISK dead. WDPNA SKC 2/18 at the LDU read 36 V, but SKC 2/18 / KTC 1/2 on the car read 0 V.",
+   "routes": [
+    "**__ brackets the car door and landing doors. WDPNA SKC 2/18 is live. At the car, KTC 1/2 is already dead, so the car door contact is not the open.",
+    "Measure across WDPNA SKC 2/18 and CANCNA SKC 2/18: the full 36 V along the trail cable conductor."
+   ]
+  },
+  {
+   "id": "G12",
+   "element": "kts1",
+   "level": "Standard",
+   "debrief": "The KTS-1 hoistway door contact at the bottom landing was open. The ESM showed **__. KTS-2 out / KTS-1 in read 36 V and KTS-1 out read 0 V.",
+   "routes": [
+    "**__: the car door is made (KTC 2/2 live), so work down the landing doors. KTS-n out and KTS-2 out are live, KTS-1 out is dead.",
+    "Measure across KTS-1 in and KTS-1 out: the full 36 V across the open bottom landing contact."
+   ]
+  },
+  {
+   "id": "G13",
+   "element": "kf",
+   "level": "Cross-device",
+   "debrief": "The KF safety gear contact was open. The ESM showed ***_: only ISK was dead. CANCNA SKC 12/18 / UCC 1/7 on the car read 36 V and UCC 2/7 read 0 V.",
+   "routes": [
+    "***_ brackets the KSS and car-top part of the chain on sheet 15. SKS 2/5 / SKC 12/18 at the LDU is live; follow it to the car: UCC 1/7 live, UCC 2/7 dead.",
+    "Measure across UCC 1/7 and UCC 2/7: the full 36 V across KF."
+   ]
+  },
+  {
+   "id": "G14",
+   "element": "jhc1",
+   "level": "Standard",
+   "debrief": "The JHC1 stop switch in the car was open. The ESM showed ***_. SKCOP 2/11 read 36 V and SKCOP 3/11 / SKC 13/18 read 0 V.",
+   "routes": [
+    "***_: work the sheet 15 chain. KNA 2/2 / SKCOP 1/11 and SKCOP 2/11 are live; SKCOP 3/11 is dead.",
+    "Measure across SKCOP 2/11 and SKCOP 3/11: the full 36 V across JHC1."
+   ]
+  },
+  {
+   "id": "G15",
+   "element": "cab12",
+   "level": "Cross-device",
+   "debrief": "Trail cable conductor SKC 12/18 was open. The ESM showed ***_. SKS 2/5 / SKC 12/18 at the LDU read 36 V, but CANCNA SKC 12/18 / UCC 1/7 on the car read 0 V.",
+   "routes": [
+    "***_: KBV 2/9 and SKS 2/5 are live at the LDU. On the car, CANCNA SKC 12/18 is dead before the first car contact.",
+    "Measure across WDPNA SKC 12/18 and CANCNA SKC 12/18: the full 36 V along the trail cable conductor."
+   ]
+  },
+  {
+   "id": "G16",
+   "element": "ktsn",
+   "level": "High resistance",
+   "debrief": "The KTS-n hoistway door contact at the top landing had about 3.3 kΩ of resistance. The ESM showed **__. SKS 4/5 read the full 36 V, but KTS-n out and every point after it read only about 15 V under load.",
+   "routes": [
+    "**__: SKC 6/18 / SKS 4/5 is full voltage, KTS-n out reads low (about 15 V), not 0. A low reading ends the bracket like a dead one.",
+    "Measure across SKS 4/5 and KTS-n out: about 20 V dropped across a door contact that should drop nothing."
+   ],
+   "faultOhms": 3300
   }
  ]
 }

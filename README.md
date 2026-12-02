@@ -20,18 +20,20 @@ Open the GitHub Pages site, or download the offline build (see Files).
 - Sheet 8: pit string (ISKD1/2) → RB1/RB2 detour to the ACUM trip contacts on sheet 15 → car-top string → X2-1-2:1 (ISKD3) → overtravel, machine stop, governor and JHM → door relay contacts (ISKD4/5).
 - Sheet 7: the SDOOR/CDOOR relay coil circuits (stop switches, gate contacts, hoistway locks), so a gate fault on sheet 7 shows up as an open contact on sheet 8.
 - The controller's ISKD1–5 input lamps are shown lit or dark from the start, as they would be on the equipment.
+- Sixteen exercises: the car-top contacts and ACUM trip contacts (called as sections), front and rear car gates, trail conductors X6:2 (high resistance), X6:3 and X6:5, the governor and its field wire, JHC1, STOP/JHM, fuse SI-10, wire RB1, the X7:2 lock-string return, and open SDOOR and CDOOR coil returns.
 
 ### 3300
 - The safety chain from the LDU step-up supply USK through sheets 13 (safety circuit p1) and 15 (p3, KTMB & KSS), returning to 0V at SKC 10/18 on sheet 8.
 - Pit, car-top, machine-space and governor contacts, the JHM tool stop, KNE limits, the car door (KTC) and landing door locks (KTS) for three landings, then KNA and the hoistway door contacts back to ISK on WDPNA.
 - The LDU's ESM display is shown as on the equipment: the four asterisks on its top row are the taps IUSK (start), ISPT (inspection/access), RTS (tap ikts, car and shaft doors) and ISK (hoistway, end of chain), with `_` for a dead tap (3300 service training slides 78–81).
 - The meter is DC and signed: with the red probe on the lower-voltage side the reading is negative, and the app warns you.
+- Sixteen exercises: the car-top loop (JREC, KSR, JRH), trail cable conductors SKC 2/18, 3/18 and 12/18, the car door KTC, landing doors KTS-1, KTS-2 and KTS-n (high resistance), KBV, KF, KNA, JHC1, the JHM tool stop (high resistance) and the hoistway return wire.
 - Configuration assumed (shown in "Model notes"): not NYC, KTMB & KSS, single access side (2JHC and NXSDI jumpered), KCBS jumpered, KLSG fitted, three landings. 36 VDC is taken from the field markup "36 VDC on KSS".
 
 ### 330A
 - The HX-NI normal-service safety circuit and door-relay circuits use sheets 5 (TDC power supply), 7 (door locks), and 8 (safety circuit). The complete S44100156 print set is available in the sheet picker.
 - Six CRIPHNA LEDs (SKD1–SKD6) show the phase monitor, pit string, car stops, hoistway locks, car gates, and motor overload/thermostat sections. The simulator uses a 120 VAC supply and the print labels the fused rail 110V-CRIP.
-- Eight exercises cover the SI3 fuse, phase monitor, pit stop, in-car stop, front hoistway lock string, motor thermostat, high-resistance front gate contact, and an open SDOOR coil return. The guided pit exercise lets you call the section you can isolate at CRIP X17.1 and X17.2.
+- Sixteen exercises cover the door-power switch and SI3 fuse, phase monitor, pit stop and pit door, in-car stop, KNA, the car-top stop and car inspection sections, the machine-room inspection switch, front hoistway lock string, SH-OL overload, motor thermostat, a high-resistance front gate contact, a high-resistance stop in the door-coil feed, and an open SDOOR coil return. The guided pit exercise lets you call the section you can isolate at CRIP X17.1 and X17.2.
 - The exercise assumes TDC power, a three-phase wye-delta starter, front doors only, and the optional JHC2 and rear fixed stop contacts shown fitted. The Miconic HX manual and 330A Hydro I/O Simulation were used to cross-check the indication sequence.
 
 ### MPH II
@@ -64,11 +66,11 @@ Hover over a device name or acronym on the print, or tap it on a touch screen, t
 - **MPH II:** 54 terms at about 100 places on sheets 4, 6 and 8: the supply (T1, 5VPS, ACSC, ACH, ACC, TP1), every stop switch and terminal in the stop string, the front locks and gate, LKF1/LKF2 and GTF1/GTF2 (coil and 5-9 contact), the 29, 40 and 40A relays, the RMH LEDs and the MHC input LEDs. Descriptions are written from the print and the two MPH manuals.
 - **Search** also finds individual marked places by name: 3300 connector pins (`SKC 14`), monitoring taps (`ikts`), signal arrows (`+24V-SI`), board LEDs, wires, and titled bubbles such as `TC-X1.3` or `SI4`. Symbol types (`diode`, `junction`) list the sheets where they appear. A term that a tap points to (IKTS → the `ikts` tap) jumps to that tap.
 
-All four elevators use a resistive network solver with a 10 MΩ meter. The 400A, 3300 and 330A have
-eight exercises each and the MPH II has sixteen. Each fault can be found by more than one route:
-- Clean opens: six on each of the first three, twelve on the MPH II (one of them the ACSC fuse).
-- A high-resistance contact (400A: rear car gate KTC-20; 3300: the JHM stop switch; 330A: front car gate KTC; MPH II: the car station STOP switch and the intermediate front locks). The contact is closed with about 3.3 kΩ resistance. Under load the points after it read part of the supply, which is too little to hold the relay in or light the tap. A reading against a verified return that is neither full nor near 0 V is logged as **low voltage** and ends the bracket like a dead point. A reading across the bad contact shows the drop.
-- A return-side open (400A: SDOOR coil to ASIB_110_GND; 3300: hoistway return wire from KTS-1 to SKS 5/5; 330A: SDOOR coil to 0VAC-CRIP; MPH II: the 29 coil and the 40 coil to ACC). Every point on the hot side still reads full supply, so it takes a reading on the return side or across the load to find it. Across an unenergized coil with a live feed you read about 0 V.
+All four elevators use a resistive network solver with a 10 MΩ meter. Each has
+sixteen exercises, and each fault can be found by more than one route:
+- Clean opens: twelve on the 400A and MPH II, thirteen on the 3300 and 330A (including the fuses SI-10, SI3 and ACSC).
+- A high-resistance contact (400A: rear car gate KTC-20 and trail conductor X6:2; 3300: the JHM stop switch and the top landing door KTS-n; 330A: front car gate KTC and the door-feed pendant stop; MPH II: the car station STOP switch and the intermediate front locks). The contact is closed with about 3.3 kΩ resistance. Under load the points after it read part of the supply, which is too little to hold the relay in or light the tap. A reading against a verified return that is neither full nor near 0 V is logged as **low voltage** and ends the bracket like a dead point. A reading across the bad contact shows the drop.
+- A return-side open (400A: SDOOR and CDOOR coils to ASIB_110_GND; 3300: hoistway return wire from KTS-1 to SKS 5/5; 330A: SDOOR coil to 0VAC-CRIP; MPH II: the 29 coil and the 40 coil to ACC). Every point on the hot side still reads full supply, so it takes a reading on the return side or across the load to find it. Across an unenergized coil with a live feed you read about 0 V.
 
 Lamps and ESM taps light, and relay coils hold in, above 60 % of nominal. A model can change these with `meta.ledOn` and `meta.relayHold` (fractions of nominal).
 
