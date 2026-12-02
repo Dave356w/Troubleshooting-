@@ -1,0 +1,1551 @@
+{
+ "meta": {
+  "drawing": "7265C30",
+  "coordDpi": 300,
+  "nominal": 115,
+  "unit": "VAC",
+  "dc": false,
+  "source": "TP12",
+  "ret": "GND",
+  "condition": "Car at a landing in AUTO, front doors closed and locked, no call (UP/DN valves off).",
+  "symptom": "The car will not run: the MHC does not see the safety circuit and door locks made.",
+  "exSheets": [
+   4,
+   6,
+   8
+  ],
+  "startSheet": 6,
+  "ledTitle": "MHC inputs · RMH relay LEDs",
+  "ledFocus": [
+   8,
+   1770,
+   1050
+  ],
+  "firstStep": {
+   "black": "GND#0",
+   "red": "ACH#0",
+   "blackLabel": "Black probe → TP1-10 (ACC)",
+   "redLabel": "Red probe → TP1-9 (ACH)",
+   "html": "<p class=\"small muted\">On column 4 (sheet 4), put the <b>black</b> probe on <b>TP1-10</b> (ACC) and the <b>red</b> probe on <b>TP1-9</b> (ACH). This proves the return and the fused 115 VAC supply before you go into the strings on column 6.</p>"
+  },
+  "beyondNote": "AC29 continues to the valve and starter circuits on column 7. With no call the UP and DN contacts are open, so nothing past AC29 is energized.",
+  "callGroups": [
+   [
+    "Sheet 4 · AC power supply (col. 4)",
+    4
+   ],
+   [
+    "Sheet 6 · Safety circuit and door locks (col. 6)",
+    6
+   ],
+   [
+    "Sheet 8 · MHC inputs (col. 8)",
+    8
+   ]
+  ],
+  "callSections": [
+   {
+    "path": "stop",
+    "nodes": [
+     "TMS9",
+     "TMS10"
+    ],
+    "name": "Car-top stop switches"
+   }
+  ],
+  "notes": [
+   "<b>Configuration:</b> MPH II hydro, print 7265C30 columns 4, 6 and 8. Front doors only: the rear lock and gate relay contacts (LKR, GTR) are not used and the rear strings are not wired. Door bypass switches in NORMAL, access switches OFF, car in AUTO. Jumper J2 fitted. The access, inspection and stop-override (STOVD, STOVD2) paths are outside this exercise.",
+   "<b>Supply:</b> T1 X4 feeds TP1-2, then the 5VPS switch (RMH-S6) and fuse ACSC (RMH-F1, 3 A) to ACH at TP1-9. The return ACC is TP1-10, through the other 5VPS pole to T1 X3, which is grounded at TB-GND. The print marks the winding 115 VAC.",
+   "<b>Relays:</b> The stop string feeds relay 29. The front locks feed LKF1 and LKF2, and the front gate feeds GTF1 and GTF2. Their 5-9 contacts in series feed relays 40 and 40A at TC1-3.",
+   "<b>Controller indications:</b> K29 (MHC DS19) is the safety circuit input and K40 (DS25) is hall door interlocks and car gate closed; with Version 2 RMH boards DS17 is K40A. These inputs are switched by 29, 40 and 40A contacts on +24A (column 8), so a K lamp follows its relay, not just the voltage. RMH-DS1 and RMH-DS2 sit across the 29 and 40A coil feeds on column 6 and show that the coil has supply. Sources: the MPH-2 service manual LED tables and the MPH I & II HHT manual (Figure 3-1).",
+   "<b>Meter model:</b> The virtual AC meter is 10 MΩ. Relay coils use 3 kΩ equivalent loads, the RMH LED branches 15 kΩ and the MHC inputs 22 kΩ. These are simulator values. The high-resistance exercise uses a 3.3 kΩ fault."
+  ]
+ },
+ "nodes": {
+  "GND": {
+   "label": "ACC (TP1-10)",
+   "desc": "Return of the 115 VAC safety supply. T1 X3 through the second 5VPS pole; X3 is grounded at TB-GND.",
+   "access": "terminal",
+   "hs": [
+    [
+     4,
+     1524,
+     1560,
+     "TP1-10 (ACC)"
+    ],
+    [
+     6,
+     2198,
+     3158,
+     "ACC to col. 7"
+    ],
+    [
+     6,
+     2205,
+     262,
+     "ACC from col. 4"
+    ]
+   ],
+   "return": true
+  },
+  "TP12": {
+   "label": "TP1-2",
+   "desc": "T1 X4: the 115 VAC hot side of the transformer, before the 5VPS switch and the ACSC fuse.",
+   "access": "terminal",
+   "hs": [
+    [
+     4,
+     1263,
+     972,
+     "TP1-2 (T1 X4)"
+    ],
+    [
+     4,
+     1260,
+     765,
+     "T1 X4"
+    ]
+   ]
+  },
+  "SW_OUT": {
+   "label": "5VPS output",
+   "desc": "Internal connection on the RMH from the 5VPS switch (RMH-S6) to the ACSC fuse (RMH-F1).",
+   "access": "terminal",
+   "internal": true
+  },
+  "ACH": {
+   "label": "ACH (TP1-9)",
+   "desc": "Fused 115 VAC safety supply after ACSC. It feeds the stop string, the front locks, the front gate and the door-relay string on column 6, and the +5 V supply PS1.",
+   "access": "terminal",
+   "hs": [
+    [
+     4,
+     1458,
+     1560,
+     "TP1-9 (ACH)"
+    ],
+    [
+     6,
+     468,
+     285,
+     "ACH from col. 4"
+    ],
+    [
+     6,
+     537,
+     522,
+     "TB-9 (machine room)"
+    ]
+   ]
+  },
+  "TB1_1": {
+   "label": "TB1-1",
+   "desc": "Machine-room terminal: start of the stop string, fed from ACH.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     518,
+     2862,
+     "TB1-1"
+    ]
+   ]
+  },
+  "TB1_2": {
+   "label": "TB1-2",
+   "desc": "After jumper J2.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     592,
+     2862,
+     "TB1-2"
+    ]
+   ]
+  },
+  "TB7": {
+   "label": "TB-7",
+   "desc": "Hoistway terminal before the pit stop switch.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     675,
+     2862,
+     "TB-7"
+    ]
+   ]
+  },
+  "TB8": {
+   "label": "TB-8",
+   "desc": "Hoistway terminal after the pit stop switch.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     788,
+     2872,
+     "TB-8"
+    ]
+   ]
+  },
+  "TC14": {
+   "label": "TC1-4",
+   "desc": "Traveling-cable terminal in the machine room: the stop string leaves for the car.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     840,
+     2862,
+     "TC1-4"
+    ]
+   ]
+  },
+  "TMS9": {
+   "label": "TMS-9",
+   "desc": "Car-top station terminal before the car-top station stop (TOC-11 on the car).",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     908,
+     2862,
+     "TMS-9"
+    ]
+   ]
+  },
+  "STOP_MID": {
+   "label": "Between car-top stops",
+   "desc": "Series connection from the car-top station stop to the pendant stop.",
+   "access": "terminal",
+   "internal": true
+  },
+  "TMS10": {
+   "label": "TMS-10",
+   "desc": "Car-top terminal after the pendant stop.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1162,
+     2862,
+     "TMS-10"
+    ]
+   ]
+  },
+  "TOC12": {
+   "label": "TOC-12",
+   "desc": "Car-top terminal before the exit switch.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1215,
+     2872,
+     "TOC-12"
+    ]
+   ]
+  },
+  "TOC13": {
+   "label": "TOC-13",
+   "desc": "Car-top terminal after the exit switch; the stop string goes on to the car station.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1372,
+     2862,
+     "TOC-13"
+    ]
+   ]
+  },
+  "TA3": {
+   "label": "TA-3",
+   "desc": "Car-station terminal before the auxiliary stop switch.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1425,
+     2865,
+     "TA-3"
+    ]
+   ]
+  },
+  "TA4": {
+   "label": "TA-4",
+   "desc": "Car-station terminal between the auxiliary stop and the car stop switch.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1642,
+     2872,
+     "TA-4"
+    ]
+   ]
+  },
+  "TC16": {
+   "label": "TC1-6 (AC29)",
+   "desc": "End of the stop string back in the machine room. Feeds the 29 coil, the RMH-DS1 LED and AC29 to the valve circuits on column 7.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1822,
+     2872,
+     "TC1-6"
+    ],
+    [
+     6,
+     1864,
+     3158,
+     "AC29 to col. 7"
+    ]
+   ],
+   "led": "RMH-DS1"
+  },
+  "C29R": {
+   "label": "29 coil (ACC side)",
+   "desc": "Return terminal of the 29 relay coil, wired to the ACC bus.",
+   "access": "board",
+   "hs": [
+    [
+     6,
+     2092,
+     2872,
+     "29 coil, ACC side"
+    ]
+   ]
+  },
+  "TC15": {
+   "label": "TC1-5",
+   "desc": "Junction of the two stop-override contacts (STOVD2, STOVD). Open in normal service.",
+   "access": "terminal",
+   "internal": true
+  },
+  "TB9H": {
+   "label": "TB-9 (hoistway)",
+   "desc": "Hoistway side of TB-9: start of the front lock string.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     650,
+     522,
+     "TB-9 (hoistway)"
+    ]
+   ]
+  },
+  "TB10H": {
+   "label": "TB-10 (hoistway)",
+   "desc": "After the front bottom lock.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     819,
+     522,
+     "TB-10 (hoistway)"
+    ]
+   ]
+  },
+  "TT10H": {
+   "label": "TT-10 (hoistway)",
+   "desc": "After the second and intermediate front locks, before the top lock.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1293,
+     522,
+     "TT-10 (hoistway)"
+    ]
+   ]
+  },
+  "TT9H": {
+   "label": "TT-9 (hoistway)",
+   "desc": "After the front top lock.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1474,
+     522,
+     "TT-9 (hoistway)"
+    ]
+   ]
+  },
+  "TT9M": {
+   "label": "TT-9 (machine room)",
+   "desc": "Front lock string back in the machine room.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1590,
+     522,
+     "TT-9 (machine room)"
+    ]
+   ]
+  },
+  "TB11": {
+   "label": "TB-11 (LKF coils)",
+   "desc": "Feed to the LKF1 and LKF2 lock relay coils (terminal 13).",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1713,
+     534,
+     "TB-11 (machine room)"
+    ],
+    [
+     6,
+     1893,
+     534,
+     "LKF1 coil 13"
+    ]
+   ]
+  },
+  "TC11M": {
+   "label": "TC1-1 (machine room)",
+   "desc": "Gate feed from ACH into the traveling cable.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1080,
+     1215,
+     "TC1-1 (machine room)"
+    ]
+   ]
+  },
+  "TC11C": {
+   "label": "TC1-1 (car)",
+   "desc": "Gate feed arriving at the car.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1178,
+     1215,
+     "TC1-1 (car)"
+    ]
+   ]
+  },
+  "TOC5": {
+   "label": "TOC-5",
+   "desc": "Car-top terminal on the feed side of the front gate switch.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1260,
+     1215,
+     "TOC-5"
+    ]
+   ]
+  },
+  "TOC6": {
+   "label": "TOC-6",
+   "desc": "Car-top terminal on the return side of the front gate switch.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1420,
+     1215,
+     "TOC-6"
+    ]
+   ]
+  },
+  "TC12C": {
+   "label": "TC1-2 (car)",
+   "desc": "Front gate signal leaving the car.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1500,
+     1215,
+     "TC1-2 (car)"
+    ]
+   ]
+  },
+  "TC12M": {
+   "label": "TC1-2 (GTF coils)",
+   "desc": "Front gate signal in the machine room; feeds the GTF1 and GTF2 coils (terminal 13).",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1628,
+     1222,
+     "TC1-2 (machine room)"
+    ],
+    [
+     6,
+     1958,
+     926,
+     "GTF1 coil 13"
+    ]
+   ]
+  },
+  "LKF_MID": {
+   "label": "Between LKF1 and LKF2",
+   "desc": "Board connection between the two front lock relay contacts.",
+   "access": "terminal",
+   "internal": true
+  },
+  "L_OUT": {
+   "label": "After lock relay contacts",
+   "desc": "After the LKF contacts (rear LKR contacts not used with front doors only). The landing door bypass switch ends here.",
+   "access": "board",
+   "hs": [
+    [
+     6,
+     1118,
+     2498,
+     "After LKF1/LKF2 contacts"
+    ]
+   ]
+  },
+  "G_MID": {
+   "label": "Between GTF1 and GTF2",
+   "desc": "Board connection between the two front gate relay contacts.",
+   "access": "terminal",
+   "internal": true
+  },
+  "TC13": {
+   "label": "TC1-3 (40 coils)",
+   "desc": "After the GTF contacts. Feeds the 40 and 40A door relay coils and the RMH-DS2 LED.",
+   "access": "terminal",
+   "hs": [
+    [
+     6,
+     1605,
+     2502,
+     "TC1-3 (machine room)"
+    ],
+    [
+     6,
+     1898,
+     2170,
+     "40 coil feed"
+    ]
+   ],
+   "led": "RMH-DS2"
+  },
+  "K29_IN": {
+   "label": "K29 input",
+   "desc": "MHC input K29 (DS19), switched by a 29 relay contact on +24A.",
+   "access": "terminal",
+   "internal": true,
+   "led": "K29"
+  },
+  "K40_IN": {
+   "label": "K40 input",
+   "desc": "MHC input K40 (DS25), switched by a 40 relay contact on +24A.",
+   "access": "terminal",
+   "internal": true,
+   "led": "K40"
+  },
+  "K40A_IN": {
+   "label": "K40A input",
+   "desc": "MHC input K40A (DS17), switched by a 40A relay contact on +24A.",
+   "access": "terminal",
+   "internal": true,
+   "led": "K40A"
+  }
+ },
+ "elements": [
+  {
+   "id": "vps",
+   "a": "TP12",
+   "b": "SW_OUT",
+   "kind": "contact",
+   "name": "5VPS switch (RMH-S6), hot pole",
+   "sheet": 4,
+   "pos": [
+    4,
+    1462,
+    1185
+   ]
+  },
+  {
+   "id": "acsc",
+   "a": "SW_OUT",
+   "b": "ACH",
+   "kind": "fuse",
+   "name": "Fuse ACSC (RMH-F1, 3 A)",
+   "sheet": 4,
+   "pos": [
+    4,
+    1467,
+    1305
+   ]
+  },
+  {
+   "id": "stop_feed",
+   "a": "ACH",
+   "b": "TB1_1",
+   "kind": "wire",
+   "name": "ACH to TB1-1",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "j2",
+   "a": "TB1_1",
+   "b": "TB1_2",
+   "kind": "wire",
+   "name": "Jumper J2",
+   "sheet": 6,
+   "pos": [
+    6,
+    555,
+    2842
+   ],
+   "nofault": true
+  },
+  {
+   "id": "pit_wire",
+   "a": "TB1_2",
+   "b": "TB7",
+   "kind": "wire",
+   "name": "TB1-2 to pit terminal TB-7",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "pit",
+   "a": "TB7",
+   "b": "TB8",
+   "kind": "contact",
+   "name": "PIT stop switch",
+   "sheet": 6,
+   "pos": [
+    6,
+    750,
+    2858
+   ]
+  },
+  {
+   "id": "pit_ret",
+   "a": "TB8",
+   "b": "TC14",
+   "kind": "wire",
+   "name": "TB-8 to TC1-4",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "tc_stop_cable",
+   "a": "TC14",
+   "b": "TMS9",
+   "kind": "wire",
+   "name": "Traveling cable TC1-4 to the car (TOC-11, TMS-9)",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "tc_sta_stop",
+   "a": "TMS9",
+   "b": "STOP_MID",
+   "kind": "contact",
+   "name": "TC STA STOP (car-top station stop)",
+   "sheet": 6,
+   "pos": [
+    6,
+    998,
+    2858
+   ]
+  },
+  {
+   "id": "tc_pend_stop",
+   "a": "STOP_MID",
+   "b": "TMS10",
+   "kind": "contact",
+   "name": "TC PEND STOP (car-top pendant stop)",
+   "sheet": 6,
+   "pos": [
+    6,
+    1095,
+    2858
+   ]
+  },
+  {
+   "id": "tms10_toc12",
+   "a": "TMS10",
+   "b": "TOC12",
+   "kind": "wire",
+   "name": "TMS-10 to TOC-12",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "exit",
+   "a": "TOC12",
+   "b": "TOC13",
+   "kind": "contact",
+   "name": "EXIT switch (car-top emergency exit)",
+   "sheet": 6,
+   "pos": [
+    6,
+    1275,
+    2862
+   ]
+  },
+  {
+   "id": "toc13_ta3",
+   "a": "TOC13",
+   "b": "TA3",
+   "kind": "wire",
+   "name": "TOC-13 to car station TA-3",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "aux_stop",
+   "a": "TA3",
+   "b": "TA4",
+   "kind": "contact",
+   "name": "AUX STOP (auxiliary car station stop)",
+   "sheet": 6,
+   "pos": [
+    6,
+    1552,
+    2858
+   ]
+  },
+  {
+   "id": "car_stop",
+   "a": "TA4",
+   "b": "TC16",
+   "kind": "contact",
+   "name": "STOP (car station stop switch)",
+   "sheet": 6,
+   "pos": [
+    6,
+    1725,
+    2858
+   ]
+  },
+  {
+   "id": "stovd2",
+   "a": "TOC13",
+   "b": "TC15",
+   "kind": "open",
+   "name": "STOVD2 10-6 stop override (open in normal service)",
+   "sheet": 6,
+   "pos": [
+    6,
+    1377,
+    2940
+   ],
+   "nofault": true
+  },
+  {
+   "id": "stovd",
+   "a": "TC15",
+   "b": "TC16",
+   "kind": "open",
+   "name": "STOVD 9-5 stop override (open in normal service)",
+   "sheet": 6,
+   "pos": [
+    6,
+    1620,
+    3022
+   ],
+   "nofault": true
+  },
+  {
+   "id": "coil_29",
+   "a": "TC16",
+   "b": "C29R",
+   "kind": "coil",
+   "name": "29 relay coil (safety string)",
+   "sheet": 6,
+   "pos": [
+    6,
+    2002,
+    2872
+   ],
+   "relay": "29",
+   "ohms": 3000,
+   "nofault": true
+  },
+  {
+   "id": "ret29",
+   "a": "C29R",
+   "b": "GND",
+   "kind": "wire",
+   "name": "29 coil return to ACC",
+   "sheet": 6,
+   "pos": [
+    6,
+    2160,
+    2872
+   ]
+  },
+  {
+   "id": "ds1",
+   "a": "TC16",
+   "b": "GND",
+   "kind": "load",
+   "name": "RMH-DS1 LED and RMH-R1 (29 coil supply indicator)",
+   "sheet": 6,
+   "pos": [
+    6,
+    2103,
+    2644
+   ],
+   "ohms": 15000,
+   "nofault": true
+  },
+  {
+   "id": "lock_feed",
+   "a": "ACH",
+   "b": "TB9H",
+   "kind": "wire",
+   "name": "TB-9 machine room to hoistway",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "lock_bottom",
+   "a": "TB9H",
+   "b": "TB10H",
+   "kind": "contact",
+   "name": "Front bottom lock",
+   "sheet": 6,
+   "pos": [
+    6,
+    735,
+    522
+   ]
+  },
+  {
+   "id": "lock_mid",
+   "a": "TB10H",
+   "b": "TT10H",
+   "kind": "contact",
+   "name": "Front second and intermediate locks",
+   "sheet": 6,
+   "pos": [
+    6,
+    1050,
+    522
+   ]
+  },
+  {
+   "id": "lock_top",
+   "a": "TT10H",
+   "b": "TT9H",
+   "kind": "contact",
+   "name": "Front top lock",
+   "sheet": 6,
+   "pos": [
+    6,
+    1388,
+    522
+   ]
+  },
+  {
+   "id": "lock_ret",
+   "a": "TT9H",
+   "b": "TT9M",
+   "kind": "wire",
+   "name": "TT-9 hoistway to machine room",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "lock_tb11",
+   "a": "TT9M",
+   "b": "TB11",
+   "kind": "wire",
+   "name": "TT-9 to TB-11",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "coil_lkf1",
+   "a": "TB11",
+   "b": "GND",
+   "kind": "coil",
+   "name": "LKF1 relay coil (front locks)",
+   "sheet": 6,
+   "pos": [
+    6,
+    1980,
+    534
+   ],
+   "relay": "LKF1",
+   "ohms": 3000,
+   "nofault": true
+  },
+  {
+   "id": "coil_lkf2",
+   "a": "TB11",
+   "b": "GND",
+   "kind": "coil",
+   "name": "LKF2 relay coil (front locks)",
+   "sheet": 6,
+   "pos": [
+    6,
+    1980,
+    708
+   ],
+   "relay": "LKF2",
+   "ohms": 3000,
+   "nofault": true
+  },
+  {
+   "id": "gate_feed",
+   "a": "ACH",
+   "b": "TC11M",
+   "kind": "wire",
+   "name": "ACH to TC1-1",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "gate_cable",
+   "a": "TC11M",
+   "b": "TC11C",
+   "kind": "wire",
+   "name": "Traveling cable TC1-1",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "gate_toc5",
+   "a": "TC11C",
+   "b": "TOC5",
+   "kind": "wire",
+   "name": "TC1-1 to TOC-5 on the car top",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "front_gate",
+   "a": "TOC5",
+   "b": "TOC6",
+   "kind": "contact",
+   "name": "Front gate switch",
+   "sheet": 6,
+   "pos": [
+    6,
+    1335,
+    1215
+   ]
+  },
+  {
+   "id": "gate_toc6",
+   "a": "TOC6",
+   "b": "TC12C",
+   "kind": "wire",
+   "name": "TOC-6 to TC1-2",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "gate_ret_cable",
+   "a": "TC12C",
+   "b": "TC12M",
+   "kind": "wire",
+   "name": "Traveling cable TC1-2",
+   "sheet": 6,
+   "nofault": true
+  },
+  {
+   "id": "coil_gtf1",
+   "a": "TC12M",
+   "b": "GND",
+   "kind": "coil",
+   "name": "GTF1 relay coil (front gate)",
+   "sheet": 6,
+   "pos": [
+    6,
+    2043,
+    926
+   ],
+   "relay": "GTF1",
+   "ohms": 3000,
+   "nofault": true
+  },
+  {
+   "id": "coil_gtf2",
+   "a": "TC12M",
+   "b": "GND",
+   "kind": "coil",
+   "name": "GTF2 relay coil (front gate)",
+   "sheet": 6,
+   "pos": [
+    6,
+    2043,
+    1106
+   ],
+   "relay": "GTF2",
+   "ohms": 3000,
+   "nofault": true
+  },
+  {
+   "id": "lkf1",
+   "a": "ACH",
+   "b": "LKF_MID",
+   "kind": "relay",
+   "name": "LKF1 contact 5-9",
+   "sheet": 6,
+   "pos": [
+    6,
+    642,
+    2498
+   ],
+   "relay": "LKF1"
+  },
+  {
+   "id": "lkf2",
+   "a": "LKF_MID",
+   "b": "L_OUT",
+   "kind": "relay",
+   "name": "LKF2 contact 5-9",
+   "sheet": 6,
+   "pos": [
+    6,
+    740,
+    2498
+   ],
+   "relay": "LKF2"
+  },
+  {
+   "id": "gtf1",
+   "a": "L_OUT",
+   "b": "G_MID",
+   "kind": "relay",
+   "name": "GTF1 contact 5-9",
+   "sheet": 6,
+   "pos": [
+    6,
+    1155,
+    2498
+   ],
+   "relay": "GTF1"
+  },
+  {
+   "id": "gtf2",
+   "a": "G_MID",
+   "b": "TC13",
+   "kind": "relay",
+   "name": "GTF2 contact 5-9",
+   "sheet": 6,
+   "pos": [
+    6,
+    1245,
+    2498
+   ],
+   "relay": "GTF2"
+  },
+  {
+   "id": "ldbyp",
+   "a": "ACH",
+   "b": "L_OUT",
+   "kind": "open",
+   "name": "Landing door bypass switch (NORMAL)",
+   "sheet": 6,
+   "pos": [
+    6,
+    975,
+    2392
+   ],
+   "nofault": true
+  },
+  {
+   "id": "cdbyp",
+   "a": "L_OUT",
+   "b": "TC13",
+   "kind": "open",
+   "name": "Car door bypass switch (NORMAL)",
+   "sheet": 6,
+   "pos": [
+    6,
+    1275,
+    2392
+   ],
+   "nofault": true
+  },
+  {
+   "id": "coil_40",
+   "a": "TC13",
+   "b": "GND",
+   "kind": "coil",
+   "name": "40 relay coil (door lock string)",
+   "sheet": 6,
+   "pos": [
+    6,
+    1968,
+    2170
+   ],
+   "relay": "40",
+   "ohms": 3000,
+   "nofault": true
+  },
+  {
+   "id": "coil_40a",
+   "a": "TC13",
+   "b": "GND",
+   "kind": "coil",
+   "name": "40A relay coil (door lock string)",
+   "sheet": 6,
+   "pos": [
+    6,
+    2022,
+    2505
+   ],
+   "relay": "40A",
+   "ohms": 3000,
+   "nofault": true
+  },
+  {
+   "id": "ds2",
+   "a": "TC13",
+   "b": "GND",
+   "kind": "load",
+   "name": "RMH-DS2 LED and RMH-R2 (40A coil supply indicator)",
+   "sheet": 6,
+   "pos": [
+    6,
+    2103,
+    2280
+   ],
+   "ohms": 15000,
+   "nofault": true
+  },
+  {
+   "id": "in_k29",
+   "a": "ACH",
+   "b": "K29_IN",
+   "kind": "relay",
+   "name": "29 contact 5-9 to MHC input K29",
+   "sheet": 8,
+   "pos": [
+    8,
+    832,
+    1452
+   ],
+   "relay": "29",
+   "nofault": true
+  },
+  {
+   "id": "mhc_k29",
+   "a": "K29_IN",
+   "b": "GND",
+   "kind": "load",
+   "name": "MHC input K29 (DS19)",
+   "sheet": 8,
+   "pos": [
+    8,
+    1770,
+    1470
+   ],
+   "ohms": 22000,
+   "nofault": true
+  },
+  {
+   "id": "in_k40",
+   "a": "ACH",
+   "b": "K40_IN",
+   "kind": "relay",
+   "name": "40 contact 5-9 to MHC input K40",
+   "sheet": 8,
+   "pos": [
+    8,
+    768,
+    507
+   ],
+   "relay": "40",
+   "nofault": true
+  },
+  {
+   "id": "mhc_k40",
+   "a": "K40_IN",
+   "b": "GND",
+   "kind": "load",
+   "name": "MHC input K40 (DS25)",
+   "sheet": 8,
+   "pos": [
+    8,
+    1770,
+    525
+   ],
+   "ohms": 22000,
+   "nofault": true
+  },
+  {
+   "id": "in_k40a",
+   "a": "ACH",
+   "b": "K40A_IN",
+   "kind": "relay",
+   "name": "40A contact 5-9 to MHC input K40A",
+   "sheet": 8,
+   "pos": [
+    8,
+    978,
+    837
+   ],
+   "relay": "40A",
+   "nofault": true
+  },
+  {
+   "id": "mhc_k40a",
+   "a": "K40A_IN",
+   "b": "GND",
+   "kind": "load",
+   "name": "MHC input K40A (DS17)",
+   "sheet": 8,
+   "pos": [
+    8,
+    1770,
+    855
+   ],
+   "ohms": 22000,
+   "nofault": true
+  }
+ ],
+ "paths": [
+  {
+   "id": "stop",
+   "name": "Stop string to relay 29 (columns 4 and 6)",
+   "relay": "29",
+   "nodes": [
+    "TP12",
+    "SW_OUT",
+    "ACH",
+    "TB1_1",
+    "TB1_2",
+    "TB7",
+    "TB8",
+    "TC14",
+    "TMS9",
+    "STOP_MID",
+    "TMS10",
+    "TOC12",
+    "TOC13",
+    "TA3",
+    "TA4",
+    "TC16",
+    "C29R",
+    "GND"
+   ]
+  },
+  {
+   "id": "lkf",
+   "name": "Front hoistway locks to LKF1/LKF2 (column 6)",
+   "relay": "LKF1",
+   "nodes": [
+    "ACH",
+    "TB9H",
+    "TB10H",
+    "TT10H",
+    "TT9H",
+    "TT9M",
+    "TB11",
+    "GND"
+   ]
+  },
+  {
+   "id": "gtf",
+   "name": "Front gate to GTF1/GTF2 (column 6)",
+   "relay": "GTF1",
+   "nodes": [
+    "ACH",
+    "TC11M",
+    "TC11C",
+    "TOC5",
+    "TOC6",
+    "TC12C",
+    "TC12M",
+    "GND"
+   ]
+  },
+  {
+   "id": "doors",
+   "name": "Door-relay string to 40/40A (column 6)",
+   "relay": "40",
+   "nodes": [
+    "ACH",
+    "LKF_MID",
+    "L_OUT",
+    "G_MID",
+    "TC13",
+    "GND"
+   ]
+  }
+ ],
+ "relayCoilRefs": {
+  "29": {
+   "path": "stop",
+   "ref": "col. 6",
+   "goto": [
+    6,
+    2002,
+    2872
+   ]
+  },
+  "LKF1": {
+   "path": "lkf",
+   "ref": "col. 6",
+   "goto": [
+    6,
+    1980,
+    534
+   ]
+  },
+  "LKF2": {
+   "path": "lkf",
+   "ref": "col. 6",
+   "goto": [
+    6,
+    1980,
+    708
+   ]
+  },
+  "GTF1": {
+   "path": "gtf",
+   "ref": "col. 6",
+   "goto": [
+    6,
+    2043,
+    926
+   ]
+  },
+  "GTF2": {
+   "path": "gtf",
+   "ref": "col. 6",
+   "goto": [
+    6,
+    2043,
+    1106
+   ]
+  },
+  "40": {
+   "path": "doors",
+   "ref": "col. 6",
+   "goto": [
+    6,
+    1968,
+    2170
+   ]
+  },
+  "40A": {
+   "path": "doors",
+   "ref": "col. 6",
+   "goto": [
+    6,
+    2022,
+    2505
+   ]
+  }
+ },
+ "leds": {
+  "K29": {
+   "node": "K29_IN",
+   "name": "Safety circuit",
+   "hs": [
+    8,
+    1770,
+    1470
+   ]
+  },
+  "K40": {
+   "node": "K40_IN",
+   "name": "Locks and gates",
+   "hs": [
+    8,
+    1770,
+    525
+   ]
+  },
+  "K40A": {
+   "node": "K40A_IN",
+   "name": "40A relay",
+   "hs": [
+    8,
+    1770,
+    855
+   ]
+  },
+  "RMH-DS1": {
+   "node": "TC16",
+   "name": "29 coil supply",
+   "hs": [
+    6,
+    2103,
+    2644
+   ]
+  },
+  "RMH-DS2": {
+   "node": "TC13",
+   "name": "40A coil supply",
+   "hs": [
+    6,
+    2103,
+    2280
+   ]
+  }
+ },
+ "refs": [
+  {
+   "label": "ACH to the safety circuit",
+   "from": [
+    4,
+    1458,
+    1612
+   ],
+   "to": [
+    6,
+    468,
+    285
+   ]
+  },
+  {
+   "label": "ACH from the AC power supply",
+   "from": [
+    6,
+    468,
+    225
+   ],
+   "to": [
+    4,
+    1458,
+    1560
+   ]
+  },
+  {
+   "label": "ACC from the AC power supply",
+   "from": [
+    6,
+    2205,
+    210
+   ],
+   "to": [
+    4,
+    1524,
+    1560
+   ]
+  },
+  {
+   "label": "29, 40, 40A contacts to the MHC inputs",
+   "from": [
+    6,
+    1968,
+    2250
+   ],
+   "to": [
+    8,
+    1770,
+    900
+   ]
+  },
+  {
+   "label": "Relay coils on the safety circuit",
+   "from": [
+    8,
+    495,
+    1470
+   ],
+   "to": [
+    6,
+    2002,
+    2872
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "id": "MPH1",
+   "element": "acsc",
+   "level": "Standard",
+   "debrief": "ACSC (RMH-F1) is open. TP1-2 still has 115 VAC from T1, but ACH is dead, so the stop string, both lock strings and the 40 string have no supply. K29, K40 and both RMH LEDs are dark. On the real controller the +5 V supply PS1 is fed from ACH too, so the MHC also loses power.",
+   "routes": [
+    "Verify ACC at TP1-10 and read TP1-2 against it on column 4: supply is present. Then read TP1-9 (ACH): 0 V. The fuse between them is open.",
+    "On column 6, ACH and TB1-1 are dead against ACC. Follow ACH back to column 4 and bracket the switch and fuse between TP1-2 and TP1-9."
+   ]
+  },
+  {
+   "id": "MPH2",
+   "element": "pit",
+   "level": "Standard",
+   "debrief": "The pit stop switch is open. TB-7 reads 115 VAC and TB-8 reads 0 V. Relay 29 drops, so K29 and RMH-DS1 are dark while K40 stays lit.",
+   "routes": [
+    "K29 dark with K40 lit points at the stop string. Read TB1-2 and TB-7 against ACC (live), then TB-8 (dead).",
+    "Halve the string: TOC-13 is dead, TC1-4 is dead, TB-7 is live. The open is the pit switch between TB-7 and TB-8."
+   ]
+  },
+  {
+   "id": "MPH3",
+   "element": "tc_sta_stop",
+   "level": "Standard",
+   "debrief": "The car-top station stop is open. TMS-9 has supply and TMS-10 is dead. K29 and RMH-DS1 are dark; the door circuit is unaffected.",
+   "routes": [
+    "K29 dark, K40 lit: work the stop string. TC1-4 and TMS-9 are live, TMS-10 is dead.",
+    "Call the car-top stop section between TMS-9 and TMS-10, then read across each stop switch to find which one drops the voltage."
+   ]
+  },
+  {
+   "id": "MPH4",
+   "element": "exit",
+   "level": "Standard",
+   "debrief": "The car-top exit switch is open. TOC-12 has supply and TOC-13 is dead. K29 is dark.",
+   "routes": [
+    "Start at TC1-6 (dead) and TB1-1 (live). Bracket toward the car top: TMS-10 and TOC-12 live, TOC-13 dead.",
+    "Read across the exit switch from TOC-12 to TOC-13: about 115 VAC across an open contact."
+   ]
+  },
+  {
+   "id": "MPH5",
+   "element": "lock_top",
+   "level": "Standard",
+   "debrief": "The front top hoistway lock is open. TT-10 is live and TT-9 is dead, so LKF1 and LKF2 drop. Their contacts open the 40 string: K40, K40A and RMH-DS2 are dark while K29 stays lit.",
+   "routes": [
+    "K40 dark with K29 lit points at the door circuits. TC1-3 is dead. Check which relay string lost supply: TC1-2 (gate) is live, TB-11 (locks) is dead.",
+    "Walk the lock string from TB-9: TB-10 and TT-10 are live, TT-9 is dead. The top lock is open."
+   ]
+  },
+  {
+   "id": "MPH6",
+   "element": "front_gate",
+   "level": "Standard",
+   "debrief": "The front gate switch is open. TOC-5 is live and TOC-6 is dead, so GTF1 and GTF2 drop and open the 40 string. K40 and K40A are dark; K29 stays lit.",
+   "routes": [
+    "K40 dark, K29 lit. TB-11 reads 115 VAC (locks made) but TC1-2 is dead. Follow the gate string to the car top.",
+    "TC1-1 (car) and TOC-5 are live, TOC-6 is dead. Read across TOC-5 to TOC-6: full voltage across the open gate."
+   ]
+  },
+  {
+   "id": "MPH7",
+   "element": "car_stop",
+   "level": "Advanced",
+   "debrief": "The car station STOP switch has high resistance (about 3.3 kΩ). Every point up to TA-4 reads full supply, but TC1-6 reads only part of it, too little to hold relay 29. K29 and RMH-DS1 are dark.",
+   "routes": [
+    "TC1-6 reads well below 115 VAC but not 0: a low-voltage reading. Everything up to TA-4 is full voltage.",
+    "Read across the STOP switch from TA-4 to TC1-6 with the circuit loaded: the drop across a closed contact shows the bad contact."
+   ],
+   "faultOhms": 3300
+  },
+  {
+   "id": "MPH8",
+   "element": "ret29",
+   "level": "Advanced",
+   "debrief": "The 29 coil return to ACC is open. The whole stop string reads full voltage, TC1-6 included, and RMH-DS1 is lit because it returns to ACC on its own. But the coil has no return, so 29 does not pick and K29 is dark.",
+   "routes": [
+    "RMH-DS1 lit with K29 dark: supply reaches the coil but the relay is not picking. Read TC1-6 against ACC: full voltage.",
+    "Read from the 29 coil's ACC-side terminal to ACC: about 115 VAC, because the coil return is open. Across the coil itself reads about 0 V."
+   ]
+  }
+ ]
+}
