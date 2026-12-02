@@ -1118,6 +1118,14 @@ function renderGuide() {
       const r = relayEls[0]; const ref = MODEL.relayCoilRefs[r.relay];
       html = `<p>The bracket <b>${A} → ${Bn}</b> holds relay contact${relayEls.length > 1 ? "s" : ""} <b>${relayEls.map(e => e.name.replace(" relay contact", "")).join(", ")}</b>. No field terminals sit between them.</p><p>A relay contact opens when its coil drops. The safety lamps on the controller show which contact has dropped. Follow the cross-reference to its coil circuit and test it.</p>`;
       for (const e of relayEls) { const rf = MODEL.relayCoilRefs[e.relay]; acts.push([`Go to ${e.relay.replace("20", "-20")} coil ${rf.ref}`, () => goSheet(rf.goto[0], [rf.goto[1] * K, rf.goto[2] * K], true, true)]); }
+      // first reading on a coil circuit: point at the coil terminal of the first relay whose coil end is still untested
+      const coilEnd = e => { const rf = MODEL.relayCoilRefs[e.relay], cp = rf && paths.find(p => p.id === rf.path); if (!cp) return null; for (let i = cp.nodes.length - 1; i >= 0; i--) { const n = cp.nodes[i]; if (testable(n) && hsList.some(h => h.node === n)) return n; } return null; };
+      const next = relayEls.map(e => [e, coilEnd(e)]).find(([, n]) => n && !state.marks[n]);
+      if (next) {
+        const [e, n] = next, rl = e.relay.replace("20", "-20");
+        html += `<p class="small">Start at the coil: if <b>${nodes[n].label}</b> has no voltage, the open is in the ${rl} coil circuit and the guide will bracket it from there.</p>`;
+        acts.push(["Hint", () => { state.hintKeys = [n]; drawOverlay(); const h = hsList.find(h => h.node === n); focusHs(h.key); toast(`Test ${nodes[n].label}, the ${rl} coil terminal`); }]);
+      }
     } else {
       const acr = (state.across || []).some(a => { const p = paths.find(p => p.id === a.path); return p === b.path && a.i <= b.i && a.j >= b.j; });
       html = `<p>No test points remain between <b>${A}</b> and <b>${Bn}</b>.</p><p>${acr ? "You've measured across the section. Call the fault." : `Measure <b>across</b> ${A} to ${Bn} to confirm the open, then call the fault.`}</p>`;
