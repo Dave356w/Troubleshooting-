@@ -108,10 +108,17 @@
    ]
   },
   "SW_OUT": {
-   "label": "5VPS output",
-   "desc": "Internal connection on the RMH from the 5VPS switch (RMH-S6) to the ACSC fuse (RMH-F1).",
-   "access": "terminal",
-   "internal": true
+   "label": "ACSC input",
+   "desc": "Switch side of fuse ACSC (RMH-F1): the 5VPS (RMH-S6) output. Full supply here with ACH dead means ACSC is open; 0 V here with TP1-2 live means the 5VPS pole is open or switched off.",
+   "access": "device",
+   "hs": [
+    [
+     4,
+     1461,
+     1228,
+     "ACSC input (5VPS side)"
+    ]
+   ]
   },
   "ACH": {
    "label": "ACH (TP1-9)",
@@ -1506,8 +1513,8 @@
    "level": "Standard",
    "debrief": "ACSC (RMH-F1) is open. TP1-2 still has 115 VAC from T1, but ACH is dead, so the stop string, both lock strings and the 40 string have no supply. K29, K40 and both RMH LEDs are dark. On the real controller the +5 V supply PS1 is fed from ACH too, so the MHC also loses power.",
    "routes": [
-    "Verify ACC at TP1-10 and read TP1-2 against it on column 4: supply is present. Then read TP1-9 (ACH): 0 V. The fuse between them is open.",
-    "On column 6, ACH and TB1-1 are dead against ACC. Follow ACH back to column 4 and bracket the switch and fuse between TP1-2 and TP1-9."
+    "Verify ACC at TP1-10 and read TP1-2 against it on column 4: supply is present. TP1-9 (ACH) reads 0 V. The ACSC input (5VPS side) is live, so the open is the fuse.",
+    "On column 6, ACH and TB1-1 are dead against ACC. Follow ACH back to column 4 and read across ACSC, from its 5VPS side to TP1-9: full supply across an open fuse."
    ]
   },
   {
