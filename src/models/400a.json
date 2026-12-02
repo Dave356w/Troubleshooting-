@@ -17,7 +17,7 @@
   ],
   "startSheet": 8,
   "symptom": "The controller does not see the safety circuit made.",
-  "ledTitle": "Controller \u00b7 ISKD inputs",
+  "ledTitle": "Controller · ISKD inputs",
   "ledFocus": [
    8,
    1700,
@@ -26,8 +26,8 @@
   "firstStep": {
    "black": "GND#0",
    "red": "ASIB110#1",
-   "blackLabel": "Black probe \u2192 TC-X1.1",
-   "redLabel": "Red probe \u2192 X2-2-1:1",
+   "blackLabel": "Black probe → TC-X1.1",
+   "redLabel": "Red probe → X2-2-1:1",
    "html": "<p class=\"small muted\">Put the <b>black</b> probe on <b>TC-X1.1</b> (sheet 5), the return bonded to ground at the transformer. Then put the <b>red</b> probe on the safety supply, <b>X2-2-1:1</b> (sheet 8). That reading proves the transformer, fuse SI-10 and your return together.</p>"
   },
   "upstream": {
@@ -40,19 +40,19 @@
   "beyondNote": "This point is past the end of the exercise path. While the car is idle, RTSC (/9.2) or RTRT is open, so 0 V here is normal.",
   "callGroups": [
    [
-    "Sheet 5 \u00b7 Supply",
+    "Sheet 5 · Supply",
     5
    ],
    [
-    "Sheet 15 \u00b7 ACUM",
+    "Sheet 15 · ACUM",
     15
    ],
    [
-    "Sheet 8 \u00b7 Safety circuit",
+    "Sheet 8 · Safety circuit",
     8
    ],
    [
-    "Sheet 7 \u00b7 Door locks and gates",
+    "Sheet 7 · Door locks and gates",
     7
    ]
   ],
@@ -60,18 +60,24 @@
    {
     "name": "Car-top safety contacts",
     "path": "main",
-    "nodes": ["CT57", "CT510"]
+    "nodes": [
+     "CT57",
+     "CT510"
+    ]
    },
    {
     "name": "ACUM trip contacts",
     "path": "main",
-    "nodes": ["ACUM11", "ACUM12"]
+    "nodes": [
+     "ACUM11",
+     "ACUM12"
+    ]
    }
   ],
   "notes": [
-   "<b>Source:</b> TC transformer 31\u201332 (120 VAC, sheet 5) \u2192 SI-10 1 A \u2192 ASIB_110. Return: ASIB_110_GND, bonded at TC-X1.1. Readings are simulated at 120 VAC with a 10 M\u03a9 meter.",
+   "<b>Source:</b> TC transformer 31–32 (120 VAC, sheet 5) → SI-10 1 A → ASIB_110. Return: ASIB_110_GND, bonded at TC-X1.1. Readings are simulated at 120 VAC with a 10 MΩ meter.",
    "<b>State:</b> Car idle at a landing in AUTO, front and rear doors closed, no run command (RTSC open). Front and rear doors are both fitted, as drawn.",
-   "<b>Series path modelled (in order):</b> SI-10 \u2192 X2-2-1:1/2 (ISKD1) \u2192 pit string \u2192 X2-2-1:4 (ISKD2) \u2192 RB1 \u2192 ACUM TRIP2/TRIP1 (sheet 15) \u2192 RB2 \u2192 X5-1-1:5 \u2192 trail X6:5 \u2192 JHC1 \u2192 PLANK, COMP_HANGER \u2192 TOP_SIDE_EXIT, L/R LOCK &amp; BLOCK \u2192 ETS RELAY_1/2 \u2192 rear fixed stop \u2192 STOP FRONT, pendant STOP \u2192 JREC (AUTO) \u2192 X12:22 \u2192 JRECC (AUTO) \u2192 ACCESS ENABLE (NORM) \u2192 CIO X5:5 \u2192 X5-1-2.5 \u2192 ACCESS_ENABLE 4-3 \u2192 JRH (AUTO) \u2192 door bypass switches (NORM) \u2192 X2-1-2:1 (ISKD3) \u2192 TOP_OVERTRAVEL, MACH. STOP \u2192 governor \u2192 X2-1-2:4 \u2192 STOP/JHM \u2192 X5-1-1:8 \u2192 SDOOR, SDOOR-20 (ISKD4) \u2192 CDOOR, CDOOR-20 (ISKD5, SAFETY_END).",
+   "<b>Series path modelled (in order):</b> SI-10 → X2-2-1:1/2 (ISKD1) → pit string → X2-2-1:4 (ISKD2) → RB1 → ACUM TRIP2/TRIP1 (sheet 15) → RB2 → X5-1-1:5 → trail X6:5 → JHC1 → PLANK, COMP_HANGER → TOP_SIDE_EXIT, L/R LOCK &amp; BLOCK → ETS RELAY_1/2 → rear fixed stop → STOP FRONT, pendant STOP → JREC (AUTO) → X12:22 → JRECC (AUTO) → ACCESS ENABLE (NORM) → CIO X5:5 → X5-1-2.5 → ACCESS_ENABLE 4-3 → JRH (AUTO) → door bypass switches (NORM) → X2-1-2:1 (ISKD3) → TOP_OVERTRAVEL, MACH. STOP → governor → X2-1-2:4 → STOP/JHM → X5-1-1:8 → SDOOR, SDOOR-20 (ISKD4) → CDOOR, CDOOR-20 (ISKD5, SAFETY_END).",
    "<b>Relay contacts</b> SDOOR, SDOOR-20, CDOOR and CDOOR-20 follow their coils on sheet 7. Those coils are fed through the car-top stop switches, the gate contacts and the hoistway locks.",
    "<b>Branches that carry no chain current in AUTO</b> are marked as such: X5-1-1.7 and CIO X6:7 (fed backward through ACCESS 7-8 NC), X5-1-1:6 (car node after JHC1), and the PHUET/RTRT branch.",
    "<b>Past SAFETY_END:</b> RTSC (/9.2) is open while idle, so the RSK coils and the ETS return read 0 V even when the chain is healthy.",
@@ -2894,7 +2900,7 @@
    "element": "ktc20",
    "faultOhms": 3300,
    "level": "High resistance",
-   "debrief": "The rear car gate contact KTC-20 was pitted: closed, but about 3.3 k\u03a9. The CDOOR-20 coil draws its current through it, so the contact dropped about 63 V and left only about 57 V on the coil, too little to hold CDOOR-20 in. Its contact on sheet 8 opened, so ISKD5 dropped while ISKD4 stayed on. CT5.2 reads the full 120 V and CT5.1 only about 57 V. A reading that is low but not zero points to a resistance, not an open.",
+   "debrief": "The rear car gate contact KTC-20 was pitted: closed, but about 3.3 kΩ. The CDOOR-20 coil draws its current through it, so the contact dropped about 63 V and left only about 57 V on the coil, too little to hold CDOOR-20 in. Its contact on sheet 8 opened, so ISKD5 dropped while ISKD4 stayed on. CT5.2 reads the full 120 V and CT5.1 only about 57 V. A reading that is low but not zero points to a resistance, not an open.",
    "routes": [
     "ISKD4 on and ISKD5 off bracket the CDOOR and CDOOR-20 contacts. Follow /7.2 to the CDOOR-20 coil: X6:4 reads about 57 V against TC-X1.1, not 120 V. Work back up the coil circuit: CIO X1:5 and CT5.1 read low, and CT5.2 reads full. Measure across CT5.2 to CT5.1: about 63 V across a closed gate contact.",
     "Check both coil feeds first. X6:3 (CDOOR) reads 120 V, but X6:4 (CDOOR-20) reads only about 57 V, so the CDOOR-20 circuit is losing voltage under load. On the car top, CT5.6 is live and CT5.1 is low, which leaves KTC-20 between CT5.2 and CT5.1."
@@ -2908,6 +2914,87 @@
    "routes": [
     "ISKD3 on and ISKD4 off bracket the SDOOR and SDOOR-20 contacts. Follow /7.4 to the SDOOR coil: X2-1-3:3 is live, and so is SDOOR 14 against TC-X1.1. The return from pin 14 to the ASIB_110_GND bus is open.",
     "Measure across the SDOOR coil, X2-1-3:3 to SDOOR 14: about 0 V, though the feed reads 120 V. No voltage across an unenergized coil with a live feed means no current, so test its return side next."
+   ]
+  },
+  {
+   "id": "F9",
+   "element": "si10",
+   "level": "Standard",
+   "debrief": "In this simulation, fuse SI-10 on the ASIBNA was open. TC-X1.3 and X1-1-4:3 on sheet 5 still had 120 V, but ASIB_110 was dead, so every ISKD lamp was off and neither door-relay branch on sheet 7 had supply.",
+   "routes": [
+    "All five ISKD lamps off: start at the supply. Verify TC-X1.1 as the return, then read TC-X1.3 (live), X1-1-4:3 (live) and ASIB_110 (dead).",
+    "Measure across X1-1-4:3 and ASIB_110: the full 120 V across the fuse."
+   ]
+  },
+  {
+   "id": "F10",
+   "element": "jhc1",
+   "level": "Standard",
+   "debrief": "In this simulation, the JHC1 in-car stop switch was open. ISKD2 stayed on and ISKD3 dropped. CIO X6:5 / X27:10 read 120 V and CIO X6:6 / X27:11 read 0 V.",
+   "routes": [
+    "ISKD2 on and ISKD3 off bracket the car string. X2-1-1:2 is live; follow the trail conductor X6:5 to the CIO: X6:5 live, X6:6 dead.",
+    "Measure across CIO X27:10 and X27:11: the full 120 V across the open JHC1."
+   ]
+  },
+  {
+   "id": "F11",
+   "element": "jhm",
+   "level": "Standard",
+   "debrief": "In this simulation, the STOP/JHM machine-room stop was open. ISKD3 stayed on and ISKD4 and ISKD5 dropped. X2-1-2:4 read 120 V and X5-1-1:8 read 0 V.",
+   "routes": [
+    "ISKD3 on and ISKD4 off bracket the overtravel, machine-stop, governor and JHM section. Governor terminal 4 and X2-1-2:4 are live, X5-1-1:8 is dead.",
+    "Measure across X2-1-2:4 and X5-1-1:8: the full 120 V across the open stop switch."
+   ]
+  },
+  {
+   "id": "F12",
+   "element": "rb1",
+   "level": "Cross-sheet",
+   "debrief": "In this simulation, wire RB1 from X2-1-1:1 to the ACUM was open. X2-1-1:1 in the machine room read 120 V, but X4-1-1:11 on the ACUM (sheet 15) read 0 V. ISKD2 stayed on and ISKD3 dropped, the same lamps as an open trip contact.",
+   "routes": [
+    "Measure X2-1-1:1 (live) and X2-1-1:2 (dead), then follow RB1 to sheet 15. ACUM X4-1-1:11 is already dead, so the trip contacts are not the open: RB1 is.",
+    "Measure across X2-1-1:1 and ACUM X4-1-1:11: the full 120 V along a wire that should drop nothing."
+   ]
+  },
+  {
+   "id": "F13",
+   "element": "tr5",
+   "level": "Cross-sheet",
+   "debrief": "In this simulation, trail conductor X6:5 was open. X2-1-1:2 / X5-1-1:5 on the ASIBNA read 120 V, but CIO X6:5 on the car read 0 V. ISKD3 dropped and every point on the car read dead.",
+   "routes": [
+    "ISKD2 on and ISKD3 off. X2-1-1:2 is live. Go to the car: CIO X6:5 is dead, so the open is in the trailing cable before the first car contact.",
+    "Measure across X5-1-1:5 and CIO X6:5: the full 120 V along the trail conductor."
+   ]
+  },
+  {
+   "id": "F14",
+   "element": "w72",
+   "level": "Cross-sheet",
+   "debrief": "In this simulation, the wire from X7:2 back to X2-1-3:3 was open. Every hoistway lock was made, so X7:1 and X7:2 read 120 V, but the SDOOR coil feed X2-1-3:3 read 0 V. SDOOR dropped and ISKD4 and ISKD5 went off.",
+   "routes": [
+    "ISKD3 on, ISKD4 off: follow /7.4 to the SDOOR coil on sheet 7. X2-1-3:3 is dead. Work back: X7:2 and X7:1 are live, so the locks pass supply.",
+    "Measure across X7:2 and X2-1-3:3: the full 120 V on a wire between the hoistway connector and the ASIBNA."
+   ]
+  },
+  {
+   "id": "F15",
+   "element": "tr2",
+   "level": "High resistance",
+   "debrief": "In this simulation, trail conductor X6:2 had about 3.3 kΩ of resistance. CIO X6.2 on the car read the full 120 V, but X5-1-1:2 on the ASIBNA and every point after it on the SDOOR string read only about 36 V while the coils drew current. That was too little to hold SDOOR, so ISKD4 and ISKD5 went off.",
+   "routes": [
+    "X2-1-3:3 reads a low voltage, neither 120 V nor 0. Work back along the SDOOR feed: X7:1 and X5-1-1:2 are low too, CIO X6.2 is full.",
+    "Measure across CIO X6.2 and X5-1-1:2 with the coils connected: most of the supply is dropped along the trail conductor."
+   ],
+   "faultOhms": 3300
+  },
+  {
+   "id": "F16",
+   "element": "cdoorr",
+   "level": "Return side",
+   "debrief": "The CDOOR coil had lost its return: the connection from coil pin 14 to the ASIB_110_GND bus was open. The gate string was made, so the coil feed X6:3 / X5-1-1:3 read 120 V, and pin 14 read 120 V too. No current flowed, CDOOR dropped, and ISKD5 went off while ISKD4 stayed on.",
+   "routes": [
+    "ISKD4 on and ISKD5 off point at the CDOOR contacts. Follow them to the CDOOR coil on sheet 7: X5-1-1:3 is live, and so is CDOOR 14 against TC-X1.1.",
+    "Measure across the CDOOR coil, X5-1-1:3 to CDOOR 14: about 0 V with a live feed, so test its return side."
    ]
   }
  ]
