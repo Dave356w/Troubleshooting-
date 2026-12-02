@@ -56,6 +56,18 @@
     7
    ]
   ],
+  "callSections": [
+   {
+    "name": "Car-top safety contacts",
+    "path": "main",
+    "nodes": ["CT57", "CT510"]
+   },
+   {
+    "name": "ACUM trip contacts",
+    "path": "main",
+    "nodes": ["ACUM11", "ACUM12"]
+   }
+  ],
   "notes": [
    "<b>Source:</b> TC transformer 31\u201332 (120 VAC, sheet 5) \u2192 SI-10 1 A \u2192 ASIB_110. Return: ASIB_110_GND, bonded at TC-X1.1. Readings are simulated at 120 VAC with a 10 M\u03a9 meter.",
    "<b>State:</b> Car idle at a landing in AUTO, front and rear doors closed, no run command (RTSC open). Front and rear doors are both fitted, as drawn.",
@@ -2821,20 +2833,20 @@
    "id": "F1",
    "element": "llb",
    "level": "Standard",
-   "debrief": "L_LOCK & BLOCK on the car top was open. ISKD2 stays on and ISKD3 drops, so the open lies between X2-1-1:1 and X2-1-2:1. That section crosses the ACUM on sheet 15 and the full car-top string.",
+   "debrief": "In this simulation, L_LOCK & BLOCK was open. ISKD2 stays on and ISKD3 drops. The readings at CT5.7 and CT5.10 isolate the car-top safety contacts as a group.",
    "routes": [
-    "Check the ISKD LEDs, then measure X2-1-1:2 (RB2 return) to confirm the ACUM trip contacts. X5-1-1:6 (machine room) shows the car node after JHC1. On the car top, CT5.7 is live and CT5.10 is dead.",
-    "Go straight to the car top: CIO X2:2 is live, CIO X1:10 is dead, CT5.7 is live and CT5.10 is dead. Measure across CT5.7 to CT5.10."
+    "Check the ISKD LEDs, then measure X2-1-1:2 (RB2 return). X5-1-1:6 in the machine room shows the car node after JHC1. On the car top, CT5.7 is live and CT5.10 is dead. Call the section between them.",
+    "Measure across CT5.7 and CT5.10 on the car top. Full voltage across those terminals isolates the section."
    ]
   },
   {
    "id": "F2",
    "element": "trip1",
    "level": "Standard",
-   "debrief": "ACUM TRIP1 (sheet 15) was open. The symptom matches F1 (ISKD2 on, ISKD3 off), but the open sits in the RB1/RB2 loop through the ACUM board.",
+   "debrief": "In this simulation, ACUM TRIP1 was open. ISKD2 stays on and ISKD3 drops. The readings at X4-1-1:11 and X4-1-1:12 isolate the two trip contacts on sheet 15 as a group.",
    "routes": [
-    "Measure X2-1-1:1 (live) and X2-1-1:2 (dead) in the machine room, then follow RB1/RB2 to sheet 15. X4-1-1:11 is live and X4-1-1:12 is dead.",
-    "Measure across X2-1-1:1 to X2-1-1:2. A full-voltage reading puts the open in the RB loop."
+    "Measure X2-1-1:1 (live) and X2-1-1:2 (dead) in the machine room, then follow RB1/RB2 to sheet 15. X4-1-1:11 is live and X4-1-1:12 is dead. Call the ACUM trip contacts as a group.",
+    "Measure across X2-1-1:1 and X2-1-1:2 to localize the open to the RB loop. Then measure directly across X4-1-1:11 and X4-1-1:12 to isolate the trip contacts."
    ]
   },
   {

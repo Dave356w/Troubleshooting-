@@ -193,12 +193,36 @@ def validate():
         if len(el_by) != len(els): err(eid, "duplicate element ids")
         for src in ("source", "ret"):
             if meta.get(src, "GND") not in nodes: err(eid, "meta.%s = %r is not a node" % (src, meta.get(src)))
-        pairs = {(e.get("a"), e.get("b")) for e in els} | {(e.get("b"), e.get("a")) for e in els}
+        pairs = {(e.get("a"), e.get("b")): e for e in els}
+        pairs.update({(e.get("b"), e.get("a")): e for e in els})
+        path_nodes = {p["id"]: p["nodes"] for p in m.get("paths", [])}
         for p in m.get("paths", []):
             for n in p["nodes"]:
                 if n not in nodes: err(eid, "path %s: node %r does not exist" % (p["id"], n))
             for a, b in zip(p["nodes"], p["nodes"][1:]):
                 if (a, b) not in pairs: err(eid, "path %s: no element joins %s and %s" % (p["id"], a, b))
+        grouped_elements = set()
+        for s in meta.get("callSections", []):
+            label = "call section %r" % s.get("name")
+            order = path_nodes.get(s.get("path"), [])
+            ends = s.get("nodes", [])
+            points = [nodes.get(n, {}) for n in ends]
+            if (len(ends) != 2 or any(n not in order for n in ends)
+                    or any(not n.get("hs") or n.get("return") for n in points)):
+                err(eid, "%s needs two non-return test points on its path" % label)
+                continue
+            i, j = map(order.index, ends)
+            if i >= j or any(nodes.get(n, {}).get("hs") for n in order[i + 1:j]):
+                err(eid, "%s needs ordered endpoints with no test point between them" % label)
+                continue
+            members = [pairs.get((a, b)) for a, b in zip(order[i:j], order[i + 1:j + 1])]
+            callable_members = [e for e in members if e and not e.get("nofault")]
+            if len(callable_members) < 2 or any(e and e.get("kind") not in ("contact", "wire", "fuse") for e in members):
+                err(eid, "%s needs at least two callable elements in a section of contacts, wires, or fuses" % label)
+            member_ids = {e.get("id") for e in callable_members}
+            if grouped_elements & member_ids:
+                err(eid, "%s overlaps another call section" % label)
+            grouped_elements.update(member_ids)
         for key, l in m.get("leds", {}).items():
             if l.get("node") not in nodes: err(eid, "lamp %s: node %r does not exist" % (key, l.get("node")))
             if l.get("hs"): on_sheet("lamp %s" % key, *l["hs"][:3])
