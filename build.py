@@ -2,10 +2,11 @@
 """Build the single-file trainer: renders every sheet of the print and inlines
 model + images into dist/safety-circuit-trainer.html.
 
-Usage: python3 build.py path/to/S44100160.pdf
+Usage: python3 build.py path/to/S44100160.pdf   render the sheets from the print, then build
+       python3 build.py                         rebuild from the sheets/ folder already rendered
+       python3 build.py --from-index            pull the sheets out of the current index.html first
 """
 import base64, json, os, subprocess, sys, tempfile, glob
-from PIL import Image
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TITLES = {1: "Control cabinet overview", 2: "Car wiring overview", 3: "Power distribution", 4: "Extras overview",
@@ -18,14 +19,34 @@ TITLES = {1: "Control cabinet overview", 2: "Car wiring overview", 3: "Power dis
           32: "Wiring hints", 33: "HIOMRL board addresses", 34: "Wiring hints LON bus", 35: "Local code I/O",
           36: "EMP panel", 37: "Legend", 38: "Legend", 39: "Legend", 40: "Legend"}
 
+def extract_from_index(sheets_dir):
+    """Recover the rendered sheets from a built index.html (no PDF needed)."""
+    h = open(os.path.join(ROOT, "index.html")).read()
+    i = h.index("const SHEETS = ") + len("const SHEETS = ")
+    sheets, _ = json.JSONDecoder().raw_decode(h[i:])
+    for n, uri in sheets.items():
+        open(os.path.join(sheets_dir, "sheet%02d.png" % int(n)), "wb").write(base64.b64decode(uri.split(",", 1)[1]))
+
 def main(pdf):
     sheets_dir = os.path.join(ROOT, "sheets")
     os.makedirs(sheets_dir, exist_ok=True)
+    if pdf == "--from-index":
+        extract_from_index(sheets_dir)
+    elif pdf:
+        render(pdf, sheets_dir)
+    if not glob.glob(os.path.join(sheets_dir, "sheet*.png")):
+        sys.exit("No rendered sheets. Pass the print PDF, or --from-index to reuse the sheets in index.html.")
+    build(sheets_dir)
+
+def render(pdf, sheets_dir):
+    from PIL import Image
     with tempfile.TemporaryDirectory() as td:
         subprocess.run(["pdftoppm", "-r", "200", "-gray", "-png", pdf, os.path.join(td, "s")], check=True)
         for f in sorted(glob.glob(os.path.join(td, "s-*.png"))):
             n = int(f.rsplit("-", 1)[1].split(".")[0])
             Image.open(f).convert("L").quantize(colors=8).save(os.path.join(sheets_dir, "sheet%02d.png" % n), optimize=True)
+
+def build(sheets_dir):
     sheets = {}
     for f in sorted(glob.glob(os.path.join(sheets_dir, "sheet*.png"))):
         n = int(os.path.basename(f)[5:7])
@@ -47,4 +68,4 @@ def main(pdf):
     open(os.path.join(ROOT, "dist", "safety-trainer-artifact.html"), "w").write(art)
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1] if len(sys.argv) > 1 else None)
