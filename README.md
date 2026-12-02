@@ -47,6 +47,14 @@ Hover over a device name or acronym on the print, or tap it on a touch screen, t
 Both elevators use a resistive network solver with a 10 MΩ meter, so readings are computed, not scripted. Each has
 six hidden-open exercises, and each fault can be found by more than one route.
 
+## Reference mode and search
+- **Reference** (beside Guided and Challenge, or "Reference only" in the start dialog) is a field reference with no exercise.
+  - The exercise in progress is kept, and you get it back by switching to Guided or Challenge.
+  - Tap the lamps (400A) or ESM taps (3300) to set them as the equipment shows them. The section between the last lit and the first dark indication is ringed on the print. The panel lists its devices, its test points (terminals first), the coil circuits of any relay contacts in it, and the controller error code if the model has one (400A SMLCD 72–76).
+  - Tap any test point for its description and its healthy-circuit voltage to the meter return.
+- **Search** (magnifier in the sheet bar, or `/`) looks through the glossary terms (with the sheets where each is marked), the modelled devices, the test points and the sheet titles. Picking a result jumps to it and opens its bubble.
+- Lamps can carry an optional `code` in `src/models/<id>.json` (`leds.<k>.code`), shown when that lamp is the first dark one.
+
 ## Devices
 - Desktop: print on the left, panel on the right.
 - Phones and small tablets in portrait: the print sits on top. The indication lamps and meter stay pinned below it, with Guide / Readings / Exercise tabs. Drag the grip bar above the meter up or down to split the screen between print and panel (double-tap it to reset); the split is remembered. Tap the active tab or ▾ to hide the panel and give the print more room. On the Exercise and Readings tabs, Call the fault stays pinned at the bottom, and the guide's next-step buttons stay pinned on the Guide tab.

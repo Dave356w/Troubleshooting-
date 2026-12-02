@@ -339,7 +339,34 @@ ol.seq li{margin:2px 0;font-size:13px}
   .sb-btn{height:40px;min-width:40px;padding:0 8px}
 }
 @media (max-width:360px){ .sb-btn{min-width:36px;padding:0 6px} }
+/* reference mode and search */
+.seg .l-short{display:none}
+body.ref .secAct,body.ref #meterHint{display:none}
+body.ref #btnClearProbes{visibility:hidden}
+.refcard{background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.refcard h4{margin:0 0 4px;font-size:14px}
+.refcard .v{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.reflist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.reflist button{border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:6px 9px;min-height:34px;cursor:pointer;font-size:12.5px;text-align:left}
+.reflist button small{display:block;color:var(--ink3);font-size:11px}
+.sb-search{font-size:17px}
+.search{position:absolute;z-index:30;left:8px;right:8px;top:8px;max-width:560px;margin:0 auto;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:calc(100% - 16px)}
+.search[hidden]{display:none}
+.sr-hd{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
+.sr-hd input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sr-x{border:0;background:transparent;font-size:16px;width:40px;cursor:pointer;color:var(--ink2)}
+.sr-list{overflow-y:auto;overscroll-behavior:contain;padding:4px 0}
+.sr-g{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);padding:8px 12px 2px;font-weight:650}
+.sr-it{padding:6px 12px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.sr-it b{font-size:13.5px}
+.sr-it .d{font-size:12.5px;color:var(--ink2);flex:1 1 180px;min-width:0}
+.sr-chips{display:flex;gap:4px;flex-wrap:wrap}
+.sr-chips button,.sr-it.sheet{border:1px solid var(--line2);background:var(--chip);border-radius:7px;min-width:34px;min-height:30px;padding:2px 7px;cursor:pointer;font-size:12.5px;font-weight:600}
+.sr-it.sheet{display:flex;width:calc(100% - 16px);margin:2px 8px;text-align:left;background:transparent;border-color:var(--line)}
+.sr-empty{padding:12px;color:var(--ink3);font-size:13px}
+@media (pointer:coarse){ .sr-chips button{min-width:40px;min-height:38px} }
 @media (min-width:561px){ header h1 .h-short{display:none} }
+@media (max-width:420px){ .seg .l-long{display:none} .seg .l-short{display:inline} .seg button{padding:5px 8px} }
 @media (max-width:560px){ header h1 .h-long{display:none} }
 @media (max-height:420px){ .zoomctl button{width:34px;height:34px} }
 </style>
@@ -353,6 +380,7 @@ ol.seq li{margin:2px 0;font-size:13px}
     <div class="seg" role="group" aria-label="Mode">
       <button id="mGuided" aria-pressed="true">Guided</button>
       <button id="mChallenge" aria-pressed="false">Challenge</button>
+      <button id="mRef" aria-pressed="false" title="Reference: read the print and match the indications, no exercise"><span class="l-long">Reference</span><span class="l-short">Ref</span></button>
     </div>
     <button class="btn ghost small" id="btnNotes" title="Model notes">Model notes</button>
     <button class="iconbtn" id="btnNotesIcon" aria-label="Model notes" title="Model notes">i</button>
@@ -366,6 +394,10 @@ ol.seq li{margin:2px 0;font-size:13px}
         <button class="btn small backchip" id="backChip">← Back</button>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
         <div class="gbox" id="gbox" hidden></div><div class="gtip" id="gtip" role="tooltip" hidden></div>
+        <div class="search" id="searchBox" hidden role="dialog" aria-label="Search the print">
+          <div class="sr-hd"><input id="searchIn" type="search" placeholder="Search devices, terminals, sheets" autocomplete="off" spellcheck="false" aria-controls="searchList"><button class="sr-x" id="searchX" aria-label="Close search">✕</button></div>
+          <div class="sr-list" id="searchList" role="listbox"></div>
+        </div>
         <div class="zoomctl">
           <button id="zIn" aria-label="Zoom in">+</button>
           <button id="zOut" aria-label="Zoom out">−</button>
@@ -446,7 +478,7 @@ ol.seq li{margin:2px 0;font-size:13px}
     <b>Exercise</b>
     <div class="opts" id="optFault"></div>
   </div>
-  <div class="ft"><button class="btn" id="btnStartCancel" data-close hidden>Cancel</button><button class="btn primary" id="btnStart">Start</button></div>
+  <div class="ft"><button class="btn" id="btnStartCancel" data-close hidden>Cancel</button><button class="btn" id="btnStartRef" title="Read the print and match the indications, no exercise">Reference only</button><button class="btn primary" id="btnStart">Start</button></div>
 </div></div>
 
 <div class="modal" id="callModal"><div class="card">
@@ -578,7 +610,8 @@ const state = {
   mode: "guided", fault: null, faultChoice: "random",
   probes: { red: null, black: null }, active: "red",
   readings: [], marks: {}, verified: {}, leds: {}, calls: 0, solved: false,
-  sheet: 8, history: [], hintKeys: [], revealEl: null
+  sheet: 8, history: [], hintKeys: [], revealEl: null,
+  refLeds: {}, refKey: null, exMode: "guided"      // reference mode: indications as set by the user, picked test point
 };
 let ledTruth = {};
 
@@ -626,6 +659,7 @@ $("#zIn").onclick = () => { measureVp(); zoomAt(1.4, vpW / 2, vpH / 2); };
 $("#zOut").onclick = () => { measureVp(); zoomAt(1 / 1.4, vpW / 2, vpH / 2); };
 $("#zFit").onclick = fit;
 vp.addEventListener("wheel", e => {
+  if (e.target.closest(".search")) return;
   e.preventDefault(); const r = measureVp();
   const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;   // Firefox reports lines
   zoomAt(Math.exp(-Math.max(-300, Math.min(300, dy)) * (e.ctrlKey ? 0.01 : 0.0022)), e.clientX - r.left, e.clientY - r.top);
@@ -636,7 +670,7 @@ const ptrs = new Map(); let gesture = null;
 let lastTap = null, lastTouchUp = 0;
 const TAP_SLOP = () => (matchMedia("(pointer:coarse)").matches ? 12 : 6);
 vp.addEventListener("pointerdown", e => {
-  if (e.target.closest(".zoomctl,.backchip")) return;
+  if (e.target.closest(".zoomctl,.backchip,.search")) return;
   hideTip();
   if (e.pointerType === "mouse" && e.button !== 0) return;
   try { vp.setPointerCapture(e.pointerId); } catch (_) {}
@@ -735,7 +769,7 @@ function showTip(l, cx, cy) {
 }
 function hideTip() { clearTimeout(hoverTimer); if (!tipLabel && tipEl.hidden) return; tipLabel = null; tipEl.hidden = true; gboxEl.hidden = true; vp.classList.remove("over-label"); }
 function hoverLabel(e) {
-  if (e.target.closest("[data-k],.zoomctl,.backchip,.legend")) { hideTip(); return; }
+  if (e.target.closest("[data-k],.zoomctl,.backchip,.legend,.search")) { hideTip(); return; }
   const l = labelAt(e.clientX, e.clientY);
   vp.classList.toggle("over-label", !!l);
   if (l === tipLabel) return;
@@ -767,6 +801,7 @@ function buildSheetbar() {
   btn("sb-next", "›", "Next sheet", () => stepSheet(1));
   const sep = document.createElement("span"); sep.className = "sb-sep"; bar.appendChild(sep);
   for (const n of EX_SHEETS) { const b = btn("sb-ex", String(n), `Sheet ${n}, ${TITLES[n]}`, () => goSheet(n, null, true)); b.dataset.sheet = n; b.title = TITLES[n]; }
+  btn("sb-search", `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>`, "Search the print", () => $("#searchBox").hidden ? openSearch() : closeSearch()).title = "Search devices, terminals and sheets ( / )";
   // the bar must never scroll or drag; swallow stray scroll on iOS
   bar.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
 }
@@ -776,6 +811,73 @@ function openSheetPicker() {
   fill($("#sheetGridEx"), EX_SHEETS); fill($("#sheetGridAll"), sheetNums);
   openModal("#sheetModal");
 }
+/* ---------------- search: glossary terms, test points and sheet titles of this elevator ---------------- */
+const normQ = t => String(t).toLowerCase().replace(/[\s._:\-\/]+/g, "");
+function searchItems(q) {
+  const out = { terms: [], nodes: [], els: [], sheets: [] }, nq = normQ(q), lq = String(q).trim().toLowerCase();
+  if (!nq) return out;
+  const g = ELEV.gloss;
+  if (g) {
+    const where = {};
+    for (const [sh, L] of Object.entries(g.labels)) for (const l of L) if (l[4][0] !== "§") (where[l[4]] = where[l[4]] || {})[sh] = (where[l[4]][sh] || 0) + 1;
+    for (const [k, e] of Object.entries(g.terms)) {
+      if (k[0] === "§") continue;
+      const nk = normQ(k);
+      const score = nk === nq ? 0 : nk.startsWith(nq) ? 1 : nk.includes(nq) ? 2 : lq.length >= 3 && (e.d || "").toLowerCase().includes(lq) ? 3 : -1;
+      if (score >= 0) out.terms.push({ k, e, score, sheets: Object.keys(where[k] || {}).map(Number).sort((a, b) => a - b) });
+    }
+    out.terms.sort((a, b) => a.score - b.score || b.sheets.length - a.sheets.length || a.k.localeCompare(b.k));
+  }
+  for (const [id, n] of Object.entries(nodes)) {
+    if (!(n.hs || []).length) continue;
+    const labels = [n.label, ...n.hs.map(h => h[3])].filter(Boolean);
+    const hit = labels.some(t => normQ(t).includes(nq)) || (lq.length >= 3 && (n.desc || "").toLowerCase().includes(lq));
+    if (hit) out.nodes.push({ id, n, exact: labels.some(t => normQ(t).startsWith(nq)) });
+  }
+  out.nodes.sort((a, b) => b.exact - a.exact);
+  // devices in the modelled circuit (their id and name), with where they sit on the print
+  for (const e of els) {
+    if (e.kind === "wire" || !(e.pos || e.sheet)) continue;
+    if (normQ(e.id).startsWith(nq) || normQ(e.name).includes(nq) || (lq.length >= 3 && e.name.toLowerCase().includes(lq))) out.els.push(e);
+  }
+  for (const sh of sheetNums) { const t = TITLES[sh] || ""; if (String(sh) === lq || (lq.length >= 2 && t.toLowerCase().includes(lq))) out.sheets.push(sh); }
+  return out;
+}
+function runSearch() {
+  const q = $("#searchIn").value, list = $("#searchList"), r = searchItems(q);
+  if (!q.trim()) { list.innerHTML = `<div class="sr-empty">Type a device (KTS, ACUM), a terminal (SKC 10, X5-1-1) or a sheet name.</div>`; return; }
+  let h = "";
+  const chip = (attrs, t) => `<button ${attrs}>${t}</button>`;
+  if (r.terms.length) h += `<div class="sr-g">Devices and acronyms</div>` + r.terms.slice(0, 25).map(t => `<div class="sr-it"><b>${escH(t.k)}</b><span class="d">${escH(t.e.d || "")}</span><span class="sr-chips">${t.sheets.length ? t.sheets.slice(0, 12).map(sh => chip(`data-term="${escH(t.k)}" data-sh="${sh}" aria-label="${escH(t.k)} on sheet ${sh}"`, sh)).join("") + (t.sheets.length > 12 ? `<span class="small muted">+${t.sheets.length - 12}</span>` : "") : `<span class="small muted">not marked on a sheet</span>`}</span></div>`).join("");
+  if (r.els.length) h += `<div class="sr-g">Devices in the modelled circuit</div>` + r.els.slice(0, 15).map(e => `<div class="sr-it"><b>${escH(e.name)}</b><span class="d">${escH(e.kind)}</span><span class="sr-chips">${chip(`data-el="${escH(e.id)}" aria-label="${escH(e.name)} on sheet ${(e.pos || [e.sheet])[0]}"`, (e.pos || [e.sheet])[0])}</span></div>`).join("");
+  if (r.nodes.length) h += `<div class="sr-g">Test points</div>` + r.nodes.slice(0, 20).map(x => `<div class="sr-it"><b>${escH(x.n.label)}</b><span class="d">${escH(x.n.desc || "")}</span><span class="sr-chips">${x.n.hs.map((hh, i) => chip(`data-hs="${escH(x.id)}#${i}" aria-label="${escH(hh[3] || x.n.label)} on sheet ${hh[0]}"`, hh[0])).join("")}</span></div>`).join("");
+  if (r.sheets.length) h += `<div class="sr-g">Sheets</div>` + r.sheets.slice(0, 20).map(sh => `<button class="sr-it sheet" data-sheet="${sh}"><b>${sh}</b><span class="d">${escH(TITLES[sh] || "")}</span></button>`).join("");
+  list.innerHTML = h || `<div class="sr-empty">Nothing matches “${escH(q)}” on the ${escH(ELEV.name)} print.</div>`;
+}
+function openSearch() { const b = $("#searchBox"); b.hidden = false; hideTip(); runSearch(); setTimeout(() => { $("#searchIn").focus(); $("#searchIn").select(); }, 0); }
+function closeSearch() { $("#searchBox").hidden = true; }
+// show a glossary box: jump, centre and open its bubble so it stands out
+function showTermBox(term, sh) {
+  const L = (ELEV.gloss.labels[sh] || []).filter(l => l[4] === term); if (!L.length) return;
+  const l = L[0], x = (l[0] + l[2] / 2) * K, y = (l[1] + l[3] / 2) * K;
+  goSheet.then = () => { setTimeout(() => showTip(l), 60); };
+  goSheet(sh, [x, y], sh !== state.sheet, true);
+}
+$("#searchX").onclick = closeSearch;
+$("#searchIn").addEventListener("input", runSearch);
+$("#searchIn").addEventListener("keydown", e => {
+  if (e.key === "Escape") { e.stopPropagation(); closeSearch(); return; }
+  if (e.key === "Enter") { const f = $("#searchList").querySelector("button"); if (f) f.click(); }
+});
+$("#searchList").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  closeSearch();
+  if (b.dataset.term) showTermBox(b.dataset.term, +b.dataset.sh);
+  else if (b.dataset.hs) { focusHs(b.dataset.hs); if (REF()) { state.refKey = b.dataset.hs; renderAll(); } }
+  else if (b.dataset.el) { const e = elById[b.dataset.el]; if (e.pos) goSheet(e.pos[0], [e.pos[1] * K, e.pos[2] * K], e.pos[0] !== state.sheet, true); else goSheet(e.sheet, null, true); }
+  else if (b.dataset.sheet) goSheet(+b.dataset.sheet, null, true);
+});
+document.addEventListener("pointerdown", e => { if (!$("#searchBox").hidden && !e.target.closest("#searchBox,.sb-search")) closeSearch(); }, true);
 function goSheet(n, focus, pushHist, pulse) {
   if (pushHist && n !== state.sheet) state.history.push({ sheet: state.sheet, view: { ...view } });
   const changed = n !== state.sheet || img.dataset.sheet !== ELEV_ID + ":" + n;
@@ -850,7 +952,7 @@ function drawOverlay() {
     const x = l.hs[1] * K, y = l.hs[2] * K;
     const r = mk("rect", { class: "led-hit", rx: 3, "data-k": "led:" + k, "data-t": "led" }, gRefs); r._c = [x, y];
     scalable(r, "sq", 15); scalable(r, "sw", 1.5);
-    const on = state.leds[k];
+    const on = shownLeds()[k];
     if (on === undefined) continue;
     // drawn as the lamp on the board: lit with a glow, or a dark lens
     if (on) { gLeds.appendChild(circ(x, y, 17, "led-halo")); gLeds.appendChild(circ(x, y, 7.5, "led-on", 1.5)); }
@@ -864,9 +966,9 @@ function drawOverlay() {
     const ring = circ(h.x, h.y, 9, "hs-ring", 2); grp.appendChild(ring);
     const hit = circ(h.x, h.y, COARSE ? 26 : 20, "hs-hit"); hit.setAttribute("data-k", h.key); hit.setAttribute("data-t", "hs"); grp.appendChild(hit);
   }
-  // marks
+  // marks (the exercise's; hidden while in reference mode)
   for (const h of hsList) {
-    if (h.sheet !== n) continue;
+    if (h.sheet !== n || REF()) continue;
     const m = state.marks[h.node];
     if (m && m.how === "meter") {
       if (m.key === h.key) { const c = circ(h.x, h.y, 8, m.status === "live" ? "mk-live" : "mk-dead", m.status === "live" ? 2 : 3.5); gMarks.appendChild(c); if (m.status === "dead") { const l = mk("line", { x1: h.x - 5 / view.s, y1: h.y + 5 / view.s, x2: h.x + 5 / view.s, y2: h.y - 5 / view.s, stroke: "var(--dead)", "stroke-linecap": "round" }, gMarks); scalable(l, "sw", 2.5); l._slash = [h.x, h.y]; } }
@@ -882,11 +984,17 @@ function drawOverlay() {
       const c = circ(h.x, h.y, 16, "mk-cand" + (state.hintKeys.includes(h.node) ? " mk-pulse" : ""), 2.5); scalable(c, "dash", 0); gMarks.appendChild(c);
     }
   }
+  if (REF()) {
+    const b = refBracket(), cands = new Set(b && !b.made ? b.cands : []);
+    for (const h of hsList) if (h.sheet === n && cands.has(h.node)) { const c = circ(h.x, h.y, 16, "mk-cand", 2.5); scalable(c, "dash", 0); gMarks.appendChild(c); }
+    const h = state.refKey && hsByKey[state.refKey];
+    if (h && h.sheet === n) { const p = mk("path", { class: "probe-red" }, gProbes); p._c = [h.x, h.y]; scalable(p, "pin", 11); scalable(p, "sw", 1.5); }
+  }
   // fault reveal
-  if (state.revealEl) { const e = elById[state.revealEl]; if (e.pos && e.pos[0] === n) { const c = circ(e.pos[1] * K, e.pos[2] * K, 26, "mk-fault mk-pulse", 5); gMarks.appendChild(c); } }
+  if (state.revealEl && !REF()) { const e = elById[state.revealEl]; if (e.pos && e.pos[0] === n) { const c = circ(e.pos[1] * K, e.pos[2] * K, 26, "mk-fault mk-pulse", 5); gMarks.appendChild(c); } }
   // probes
   for (const col of ["black", "red"]) {
-    const k = state.probes[col]; if (!k) continue; const h = hsByKey[k]; if (h.sheet !== n) continue;
+    const k = state.probes[col]; if (!k || REF()) continue; const h = hsByKey[k]; if (h.sheet !== n) continue;
     const p = mk("path", { class: "probe-" + col }, gProbes); p._c = [h.x, h.y]; scalable(p, "pin", 11); scalable(p, "sw", 1.5);
   }
   scaleMarks();
@@ -901,7 +1009,8 @@ function flashAt(x, y) {
 /* ---------------- interaction ---------------- */
 function onTap(k, type) {
   if (type === "ref") { const r = MODEL.refs[+k.slice(4)]; toast(`Following ${r.label} → sheet ${r.to[0]}`); goSheet(r.to[0], [r.to[1] * K, r.to[2] * K], true, true); return; }
-  if (type === "led") { observeLed(k.slice(4)); return; }
+  if (type === "led") { if (REF()) toggleRefLed(k.slice(4)); else observeLed(k.slice(4)); return; }
+  if (REF()) { refPick(k); return; }
   placeProbe(k);
 }
 function placeProbe(k) {
@@ -1062,6 +1171,14 @@ function bestSplit(b) {
 /* ---------------- rendering ---------------- */
 function probeText(k) { if (!k) return ["tap a point", " "]; const h = hsByKey[k]; return [h.label, `sheet ${h.sheet} · ${nodes[h.node].access === "board" ? "on-board pin" : nodes[h.node].access === "device" ? "at device" : "terminal"}`]; }
 function renderMeter() {
+  if (REF()) {
+    const h = state.refKey && hsByKey[state.refKey], V = healthyV();
+    $("#pRedV").textContent = h ? h.label : "tap a point"; $("#pRedS").textContent = h ? `sheet ${h.sheet} · healthy reading` : "healthy reading";
+    $("#pBlackV").textContent = retLabel(); $("#pBlackS").textContent = "return";
+    $("#pRed").classList.add("active"); $("#pBlack").classList.remove("active");
+    if (h) { const v = V[h.node] - V[META.ret || "GND"]; $("#lcdVal").textContent = fmtV(META.dc ? v : Math.abs(v)); } else $("#lcdVal").textContent = "– – –";
+    return;
+  }
   const [rv, rs] = probeText(state.probes.red), [bv, bs] = probeText(state.probes.black);
   $("#pRedV").textContent = rv; $("#pRedS").textContent = rs; $("#pBlackV").textContent = bv; $("#pBlackS").textContent = bs;
   $("#pRed").classList.toggle("active", state.active === "red"); $("#pBlack").classList.toggle("active", state.active === "black");
@@ -1093,6 +1210,7 @@ function renderLog() {
 }
 function nodeName(n) { return nodes[n].label; }
 function renderGuide() {
+  if (REF()) { renderRefGuide(); return; }
   const box = $("#guide"), bb = $("#bracketBox");
   const guided = state.mode === "guided";
   $("#guideTitle").textContent = guided ? "Guide" : "Challenge";
@@ -1163,10 +1281,79 @@ function lastLiveOnMain() { const p = paths[0]; let ll = null; p.nodes.forEach(n
 function focusHs(key) { const h = hsByKey[key]; goSheet(h.sheet, [h.x, h.y], h.sheet !== state.sheet, true); }
 const BYIND = () => META.ledStyle === "esm" ? " (by ESM)" : " (by LED)";
 const IND = () => META.ledStyle === "esm" ? "ESM safety status" : "safety lamps";
+/* ---------------- reference mode (no exercise: read the print, match the indications) ---------------- */
+const REF = () => state.mode === "reference";
+const shownLeds = () => REF() ? Object.fromEntries(Object.keys(MODEL.leds).map(k => [k, state.refLeds[k] !== false])) : state.leds;
+const ledName = k => META.ledStyle === "esm" ? (MODEL.leds[k].esm || k) : k;
+let refV = null, refVElev = null;
+function healthyV() { if (refVElev !== ELEV_ID) { refV = solve(null, null).V; refVElev = ELEV_ID; } return refV; }
+function retLabel() { const fs = META.firstStep, h = fs && hsByKey[fs.black]; return h ? h.label : nodeName(META.ret || "GND"); }
+function toggleRefLed(k) { state.refLeds[k] = state.refLeds[k] === false; state.refKey = null; if (side.dataset.tab !== "guide") setTab("guide"); renderAll(); }
+function refPick(key) { state.refKey = key; if (side.dataset.tab !== "guide") setTab("guide"); renderAll(); revealGuideTop(); }
+// bring the top of the guide (the test-point readout) into view in whichever box scrolls
+function revealGuideTop() {
+  const g = $("#guide").getBoundingClientRect(), pn = $("#panes");
+  if (getComputedStyle(pn).display === "block" && pn.scrollHeight > pn.clientHeight) { pn.scrollTop += g.top - pn.getBoundingClientRect().top - 6; return; }
+  const dk = $("#dock").getBoundingClientRect(); side.scrollTop += g.top - Math.max(dk.bottom, side.getBoundingClientRect().top) - 8;
+}
+// the section the indications point at: between the last lit one and the first dark one along the main chain
+function refBracket() {
+  const p = paths[0];
+  const L = Object.entries(MODEL.leds).filter(([, l]) => p.idx[l.node] !== undefined).sort((a, b) => p.idx[a[1].node] - p.idx[b[1].node]);
+  if (!L.length) return null;
+  const on = k => state.refLeds[k] !== false;
+  const di = L.findIndex(([k]) => !on(k));
+  if (di < 0) return { made: true };
+  const dark = L[di][0], lit = di > 0 ? L[di - 1][0] : null;
+  const i = lit ? p.idx[MODEL.leds[lit].node] : 0, j = p.idx[MODEL.leds[dark].node];
+  const cands = []; for (let x = i + 1; x < j; x++) if (testable(p.nodes[x])) cands.push(p.nodes[x]);
+  const ord = { terminal: 0, device: 1, board: 2 };
+  cands.sort((x, y) => (ord[nodes[x].access || "terminal"] ?? 1) - (ord[nodes[y].access || "terminal"] ?? 1) || p.idx[x] - p.idx[y]);
+  return { path: p, i, j, a: p.nodes[i], b: p.nodes[j], els: pathElements(p, i, j), cands, dark, lit, odd: L.slice(di + 1).filter(([k]) => on(k)).map(([k]) => k) };
+}
+const hsFor = n => hsList.find(h => h.node === n && h.sheet === state.sheet) || hsList.find(h => h.node === n);
+function renderRefGuide() {
+  const box = $("#guide"), bb = $("#bracketBox"); bb.innerHTML = "";
+  $("#guideTitle").textContent = "Reference";
+  document.querySelectorAll(".gonly").forEach(e => e.style.display = "none");
+  const esm = META.ledStyle === "esm", unit = META.unit || "V";
+  let h = "";
+  const k = state.refKey && hsByKey[state.refKey];
+  if (k) {
+    const n = nodes[k.node], V = healthyV(), v = V[k.node] - V[META.ret || "GND"];
+    const acc = { terminal: "Terminal", device: "At the device", board: "On-board pin" }[n.access || "terminal"] || "Terminal";
+    const other = [...new Set((n.hs || []).map(x => x[0]).filter(x => x !== k.sheet))];
+    const up = META.upstream && (META.upstream.nodes || []).includes(k.node) ? META.upstream.text : "";
+    h += `<div class="refcard"><h4>${escH(k.label)}</h4>${n.desc ? `<div class="small">${escH(n.desc)}</div>` : ""}` +
+      `<div class="small muted">${acc} · sheet ${k.sheet}${other.length ? ` · also on sheet ${other.join(", ")}` : ""}</div>` +
+      `<div style="margin-top:5px">Healthy circuit: <span class="v">${fmtV(META.dc ? v : Math.abs(v))} ${unit}</span> <span class="small muted">to ${escH(retLabel())}</span></div>` +
+      (n.mirror ? `<div class="small muted">Carries no chain current here: it shows the potential of ${escH(nodeName(n.mirror))}.</div>` : "") +
+      (n.beyond ? `<div class="small muted">${escH(META.beyondNote || "Past the end of the modelled path.")}</div>` : "") +
+      (up ? `<div class="small muted">${escH(up)}</div>` : "") + `</div>`;
+  }
+  const b = refBracket();
+  h += `<p class="small"><b>Match the ${IND()}.</b> Tap each ${esm ? "tap on the ESM" : "lamp"} to show it ${esm ? "<b>*</b> or <b>_</b>" : "lit or dark"} as the equipment does. The section to test is ringed on the print. Tap any test point for its healthy reading.</p>`;
+  if (!b) h += `<p class="small muted">This model has no indications on its main chain.</p>`;
+  else if (b.made) h += `<p class="small">All ${esm ? "taps live" : "lamps lit"}: the ${esm ? "LDU" : "controller"} sees the chain made as far as its indications reach.</p>`;
+  else {
+    const dev = b.els.filter(e => !e.nofault);
+    const code = MODEL.leds[b.dark].code;
+    h += `<div class="bracket"><b>Suspect section</b> <span class="tag cand">from the ${esm ? "ESM" : "lamps"}</span>` +
+      `<div class="small muted">${escH(b.path.name)}: <b>${escH(nodeName(b.a))}</b>${b.lit ? ` (${escH(ledName(b.lit))} ${esm ? "live" : "lit"})` : " (supply)"} → <b>${escH(nodeName(b.b))}</b> (${escH(ledName(b.dark))} ${esm ? "dead" : "dark"})</div>` +
+      (code ? `<div class="small" style="margin-top:4px"><b>Fault code:</b> ${escH(code)}</div>` : "") +
+      (dev.length ? `<ul>${dev.map(e => `<li>${escH(e.name)} <span class="muted small">· sh ${e.sheet}</span></li>`).join("")}</ul>` : "") +
+      (b.cands.length ? `<div class="small muted" style="margin-top:6px">Test points, terminals first:</div><ul class="reflist">${b.cands.map(c => { const hh = hsFor(c); return hh ? `<li><button data-go="${hh.key}">${escH(nodes[c].label)}<small>${{ terminal: "terminal", device: "at device", board: "on-board" }[nodes[c].access || "terminal"] || ""} · sheet ${hh.sheet}</small></button></li>` : ""; }).join("")}</ul>` : `<div class="small muted" style="margin-top:6px">No test points between them: measure across ${escH(nodeName(b.a))} to ${escH(nodeName(b.b))}.</div>`) +
+      (MODEL.relayCoilRefs ? `<ul class="reflist">${dev.filter(e => e.kind === "relay" && MODEL.relayCoilRefs[e.relay]).map(e => `<li><button data-coil="${e.relay}">Go to ${escH(e.relay)} coil<small>${escH(MODEL.relayCoilRefs[e.relay].ref)}</small></button></li>`).join("")}</ul>` : "") +
+      (b.odd.length ? `<div class="small muted" style="margin-top:6px">${b.odd.map(ledName).join(", ")} ${b.odd.length > 1 ? "are" : "is"} set ${esm ? "live" : "lit"} after a ${esm ? "dead tap" : "dark lamp"}. Check the setting: the chain is fed in series.</div>` : "") + `</div>`;
+  }
+  box.innerHTML = h; box.dataset.h = "";
+  box.querySelectorAll("[data-go]").forEach(x => x.onclick = () => { state.refKey = x.dataset.go; focusHs(x.dataset.go); renderAll(); revealGuideTop(); });
+  box.querySelectorAll("[data-coil]").forEach(x => x.onclick = () => { const rf = MODEL.relayCoilRefs[x.dataset.coil]; goSheet(rf.goto[0], [rf.goto[1] * K, rf.goto[2] * K], true, true); });
+}
 function renderEx() {
   $("#symptom").textContent = META.symptom || "The controller does not see the safety circuit made.";
   $("#condition").textContent = META.condition + (META.ledStyle === "esm" ? " The ESM safety circuit status is shown as it reads." : " The safety lamps are shown as they are lit.");
-  const row = $("#ledrow"), esm = META.ledStyle === "esm", keys = Object.keys(MODEL.leds);
+  const row = $("#ledrow"), esm = META.ledStyle === "esm", keys = Object.keys(MODEL.leds), L = shownLeds(), has = REF() || !!state.fault;
   row.classList.toggle("esm", esm);
   if (esm) {
     if (!row.children.length) {
@@ -1174,42 +1361,42 @@ function renderEx() {
       for (const k of keys) {
         const b = document.createElement("button"); b.className = "esm-star"; b.dataset.led = k;
         b.innerHTML = `<b></b><span>${MODEL.leds[k].esm || k}</span>`;
-        b.onclick = () => { const l = MODEL.leds[k]; goSheet(l.hs[0], [l.hs[1] * K, l.hs[2] * K], state.sheet !== l.hs[0], true); observeLed(k); };
+        b.onclick = () => { if (REF()) { toggleRefLed(k); return; } const l = MODEL.leds[k]; goSheet(l.hs[0], [l.hs[1] * K, l.hs[2] * K], state.sheet !== l.hs[0], true); observeLed(k); };
         row.firstChild.appendChild(b);
       }
     }
     let lit = 0;
     row.querySelectorAll(".esm-star").forEach(b => {
-      const k = b.dataset.led, on = state.leds[k] === true; if (on) lit++;
-      b.classList.toggle("on", on); b.firstChild.textContent = !state.fault ? "*" : on ? "*" : "_";
+      const k = b.dataset.led, on = L[k] === true; if (on) lit++;
+      b.classList.toggle("on", on); b.firstChild.textContent = !has ? "*" : on ? "*" : "_";
       const nm = MODEL.leds[k].esm || k;
-      b.setAttribute("aria-label", `${nm}, ${MODEL.leds[k].name}: ${state.fault ? (on ? "voltage present" : "no voltage") : "no exercise"}`);
-      b.title = `${nm}: ${MODEL.leds[k].name}. ${on ? "Voltage present" : "No voltage"}. Tap to find it on sheet ${MODEL.leds[k].hs[0]}.`;
+      b.setAttribute("aria-label", `${nm}, ${MODEL.leds[k].name}: ${has ? (on ? "voltage present" : "no voltage") : "no exercise"}`);
+      b.title = `${nm}: ${MODEL.leds[k].name}. ${on ? "Voltage present" : "No voltage"}. ${REF() ? "Tap to set it as the equipment shows it." : `Tap to find it on sheet ${MODEL.leds[k].hs[0]}.`}`;
     });
     const st = $("#boardSt"), n = keys.length;
-    st.className = "st " + (!state.fault ? "" : lit === n ? "ok" : "bad");
-    st.textContent = !state.fault ? "" : lit === n ? "Chain made" : `${lit} of ${n} taps live`;
+    st.className = "st " + (!has ? "" : lit === n ? "ok" : "bad");
+    st.textContent = !has ? "" : lit === n ? "Chain made" : `${lit} of ${n} taps live`;
     return;
   }
   if (!row.children.length) {
     for (const k of Object.keys(MODEL.leds)) {
       const b = document.createElement("button"); b.className = "bled"; b.dataset.led = k;
       b.innerHTML = `<i></i><b>${k}</b><span>${MODEL.leds[k].name}</span>`;
-      b.onclick = () => { const l = MODEL.leds[k]; goSheet(l.hs[0], [l.hs[1] * K, l.hs[2] * K], state.sheet !== l.hs[0], true); observeLed(k); };
+      b.onclick = () => { if (REF()) { toggleRefLed(k); return; } const l = MODEL.leds[k]; goSheet(l.hs[0], [l.hs[1] * K, l.hs[2] * K], state.sheet !== l.hs[0], true); observeLed(k); };
       row.appendChild(b);
     }
   }
   row.style.gridTemplateColumns = `repeat(${row.children.length},minmax(0,1fr))`;
   let lit = 0;
   for (const b of row.children) {
-    const k = b.dataset.led, on = state.leds[k] === true; if (on) lit++;
+    const k = b.dataset.led, on = L[k] === true; if (on) lit++;
     b.classList.toggle("on", on);
-    b.setAttribute("aria-label", `${k} ${MODEL.leds[k].name}: ${state.fault ? (on ? "lit" : "off") : "no exercise"}`);
-    b.title = `${MODEL.leds[k].name}: ${on ? "lit" : "off"}. Tap to find it on sheet ${MODEL.leds[k].hs[0]}.`;
+    b.setAttribute("aria-label", `${k} ${MODEL.leds[k].name}: ${has ? (on ? "lit" : "off") : "no exercise"}`);
+    b.title = `${MODEL.leds[k].name}: ${on ? "lit" : "off"}. ${REF() ? "Tap to set it as the equipment shows it." : `Tap to find it on sheet ${MODEL.leds[k].hs[0]}.`}`;
   }
   const st = $("#boardSt"), n = row.children.length;
-  st.className = "st " + (!state.fault ? "" : lit === n ? "ok" : "bad");
-  st.textContent = !state.fault ? "" : lit === n ? "Chain made" : `${lit} of ${n} lit`;
+  st.className = "st " + (!has ? "" : lit === n ? "ok" : "bad");
+  st.textContent = !has ? "" : lit === n ? "Chain made" : `${lit} of ${n} lit`;
 }
 function renderAll() { renderEx(); renderMeter(); renderGuide(); renderLog(); drawOverlay(); saveSoon(); }
 
@@ -1262,16 +1449,17 @@ function savedSplit() { try { return parseFloat(localStorage.getItem(SPLIT_KEY))
 
 /* ---------------- modals ---------------- */
 function openModal(id) { $(id).classList.add("open"); }
-function closeModal(m) { if (m.id === "startModal" && !state.fault) return; m.classList.remove("open"); }
+function closeModal(m) { if (m.id === "startModal" && !state.fault && !REF()) return; m.classList.remove("open"); }
 document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m) closeModal(m); }));
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { const open = [...document.querySelectorAll(".modal.open")].pop(); if (open) closeModal(open); return; }
+  if (e.key === "Escape") { if (!$("#searchBox").hidden) { closeSearch(); return; } const open = [...document.querySelectorAll(".modal.open")].pop(); if (open) closeModal(open); return; }
   if (document.querySelector(".modal.open") || e.target.closest("input,textarea,select")) return;
   if (e.key === "+" || e.key === "=") $("#zIn").click();
   else if (e.key === "-" || e.key === "_") $("#zOut").click();
   else if (e.key === "0") fit();
   else if (e.key === "[" || e.key === "PageUp") stepSheet(-1);
   else if (e.key === "]" || e.key === "PageDown") stepSheet(1);
+  else if (e.key === "/") { e.preventDefault(); openSearch(); }
 });
 
 /* ---------------- save / resume (mobile browsers drop background tabs) ---------------- */
@@ -1280,25 +1468,32 @@ let saveT = 0;
 function saveSoon() { clearTimeout(saveT); saveT = setTimeout(save, 250); }
 function save() {
   try {
-    if (!state.fault) return;
+    if (!state.fault && !REF()) return;
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      elev: ELEV_ID, fault: state.fault.id, mode: state.mode, faultChoice: state.faultChoice, probes: state.probes, active: state.active,
+      elev: ELEV_ID, fault: state.fault ? state.fault.id : null, mode: state.mode, exMode: state.exMode, refLeds: state.refLeds, refKey: state.refKey, faultChoice: state.faultChoice, probes: state.probes, active: state.active,
       readings: state.readings, marks: state.marks, verified: state.verified, calls: state.calls, solved: state.solved,
-      across: state.across || [], revealEl: state.revealEl, sheet: state.sheet, lcd: $("#lcdVal").textContent, t: Date.now()
+      across: state.across || [], revealEl: state.revealEl, sheet: state.sheet, lcd: REF() ? state.exLcd : $("#lcdVal").textContent, t: Date.now()
     }));
   } catch (_) {}
 }
 function restore() {
   let d;
   try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (_) { return false; }
-  if (!d || !d.fault || !ELEVATORS[d.elev]) return false;
-  const f = ELEVATORS[d.elev].model.faults.find(x => x.id === d.fault); if (!f) return false;
+  if (!d || !ELEVATORS[d.elev]) return false;
+  const f = d.fault && ELEVATORS[d.elev].model.faults.find(x => x.id === d.fault);
+  const refOnly = !f && d.mode === "reference";
+  if (!f && !refOnly) return false;
   switchElevator(d.elev);
+  const refState = () => {
+    state.refLeds = Object.fromEntries(Object.entries(d.refLeds || {}).filter(([k]) => MODEL.leds[k]));
+    state.refKey = d.refKey && hsByKey[d.refKey] ? d.refKey : null;
+  };
+  if (refOnly) { refState(); state.exMode = d.exMode === "challenge" ? "challenge" : "guided"; state.mode = state.exMode; setMode("reference"); goSheet(sheetNums.includes(d.sheet) ? d.sheet : META.startSheet, null, false); return true; }
   // drop anything that no longer matches the model (e.g. after the print model was edited)
   const okKey = k => !k || !!hsByKey[k];
   const readings = (d.readings || []).filter(r => r && r.type === "meter" && hsByKey[r.red] && hsByKey[r.black] && r.interp);
   if (!okKey(d.probes && d.probes.red) || !okKey(d.probes && d.probes.black)) d.probes = null;
-  state.fault = f; state.mode = d.mode === "challenge" ? "challenge" : "guided"; state.faultChoice = d.faultChoice || "random";
+  state.fault = f; state.mode = (d.mode === "reference" ? d.exMode : d.mode) === "challenge" ? "challenge" : "guided"; state.faultChoice = d.faultChoice || "random";
   resetReadings();
   Object.assign(state, {
     readings, probes: d.probes || { red: null, black: null }, active: d.active === "black" ? "black" : "red",
@@ -1309,6 +1504,7 @@ function restore() {
   computeLedTruth(); applyLeds();
   if (d.lcd && state.probes.red && state.probes.black) $("#lcdVal").textContent = d.lcd;
   setMode(state.mode);
+  if (d.mode === "reference") { refState(); setMode("reference"); }
   goSheet(sheetNums.includes(d.sheet) ? d.sheet : META.startSheet, null, false);
   return true;
 }
@@ -1370,7 +1566,7 @@ $("#dbNew").onclick = () => { $("#debriefModal").classList.remove("open"); openS
 document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeModal(b.closest(".modal")));
 
 /* ---------------- start / modes ---------------- */
-let startElev = null;
+let startElev = null, startMode = null;
 function openStart(keep) {
   if (!keep || !startElev) startElev = ELEV_ID;
   const of = $("#optFault"); of.innerHTML = "";
@@ -1385,8 +1581,9 @@ function openStart(keep) {
   if (state.faultChoice !== "random" && !faults.some(f => f.id === state.faultChoice)) state.faultChoice = "random";
   const opts = [["random", "Random", `Any of the ${faults.length}`]].concat(faults.map((f, i) => [f.id, `Exercise ${i + 1}`, f.level]));
   for (const [v, t, s] of opts) { const b = document.createElement("button"); b.className = "opt"; b.dataset.v = v; b.setAttribute("aria-pressed", v === state.faultChoice ? "true" : "false"); b.innerHTML = `<b>${t}</b><span>${s}</span>`; b.onclick = () => { state.faultChoice = v; of.querySelectorAll(".opt").forEach(o => o.setAttribute("aria-pressed", o.dataset.v === v ? "true" : "false")); }; of.appendChild(b); }
-  $("#optMode").querySelectorAll(".opt").forEach(o => { o.setAttribute("aria-pressed", o.dataset.v === state.mode ? "true" : "false"); o.onclick = () => { state.mode = o.dataset.v; $("#optMode").querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", x === o ? "true" : "false")); }; });
-  $("#btnStartCancel").hidden = !state.fault;
+  startMode = REF() ? state.exMode || "guided" : state.mode;
+  $("#optMode").querySelectorAll(".opt").forEach(o => { o.setAttribute("aria-pressed", o.dataset.v === startMode ? "true" : "false"); o.onclick = () => { startMode = o.dataset.v; $("#optMode").querySelectorAll(".opt").forEach(x => x.setAttribute("aria-pressed", x === o ? "true" : "false")); }; });
+  $("#btnStartCancel").hidden = !state.fault && !REF();
   openModal("#startModal");
 }
 $("#btnStart").onclick = () => {
@@ -1396,7 +1593,7 @@ $("#btnStart").onclick = () => {
   resetReadings();
   computeLedTruth(); applyLeds();
   $("#startModal").classList.remove("open");
-  setMode(state.mode); setTab("guide");
+  setMode(startMode && startMode !== "reference" ? startMode : REF() ? state.exMode || "guided" : state.mode); setTab("guide");
   state.history = []; goSheet(META.startSheet, null, false);
   fit(); save(); glossHint();
 };
@@ -1411,16 +1608,32 @@ $("#btnReset").onclick = () => { $("#resetConfirm").hidden = false; $("#btnReset
 $("#btnResetNo").onclick = () => { $("#resetConfirm").hidden = true; $("#btnReset").hidden = false; };
 $("#btnResetYes").onclick = () => { resetReadings(); applyLeds(); $("#resetConfirm").hidden = true; $("#btnReset").hidden = false; renderAll(); };
 $("#btnNew").onclick = () => openStart();
+$("#btnStartRef").onclick = () => {
+  if (startElev && startElev !== ELEV_ID) { switchElevator(startElev); state.history = []; goSheet(META.startSheet, null, false); }
+  $("#startModal").classList.remove("open");
+  if (!REF()) setMode("reference"); else renderAll();
+  setTab("guide"); save();
+};
 $("#elevChip").onclick = () => openStart();
 function switchElevator(id) {
   useElevator(id);
   state.fault = null; state.history = []; ledTruth = {};
-  resetReadings(); state.leds = {};
+  resetReadings(); state.leds = {}; state.refLeds = {}; state.refKey = null; refVElev = null;
   buildSheetbar();
 }
-function setMode(m) { state.mode = m; $("#mGuided").setAttribute("aria-pressed", m === "guided"); $("#mChallenge").setAttribute("aria-pressed", m === "challenge"); renderAll(); }
+function setMode(m) {
+  const was = state.mode;
+  // reference mode sits beside the exercise: entering it keeps the exercise, leaving it restores the meter
+  if (m === "reference" && was !== "reference") { state.exMode = was === "challenge" ? "challenge" : "guided"; state.exLcd = $("#lcdVal").textContent; }
+  if (m !== "reference" && was === "reference") $("#lcdVal").textContent = state.exLcd || "– – –";
+  state.mode = m; document.body.classList.toggle("ref", m === "reference");
+  $("#mGuided").setAttribute("aria-pressed", m === "guided"); $("#mChallenge").setAttribute("aria-pressed", m === "challenge"); $("#mRef").setAttribute("aria-pressed", m === "reference");
+  renderAll();
+  if (m !== "reference" && !state.fault) openStart();
+}
 $("#mGuided").onclick = () => setMode("guided");
 $("#mChallenge").onclick = () => setMode("challenge");
+$("#mRef").onclick = () => { if (!REF()) { setMode("reference"); toast(`Reference: set the ${IND()} to match the equipment, or tap a test point`); } };
 
 /* ---------------- notes ---------------- */
 $("#btnNotes").onclick = () => {
@@ -1430,7 +1643,7 @@ $("#btnNotes").onclick = () => {
 };
 $("#btnNotesIcon").onclick = () => $("#btnNotes").click();
 
-if (location.hash === "#debug") window.__t = { solve, state, onTap, hsList, currentBrackets, MODEL, goSheet, clearSave, view: () => view, startWith: (id, mode, elev) => { startElev = elev || ELEV_ID; state.faultChoice = id; state.mode = mode || "guided"; $("#btnStart").click(); }, elev: () => ELEV_ID, K: () => K, model: () => MODEL, gloss: () => ELEV.gloss, hs: () => hsList, centerOn: (x, y, s) => centerOn(x, y, s) };
+if (location.hash === "#debug") window.__t = { solve, state, onTap, hsList, currentBrackets, MODEL, goSheet, clearSave, view: () => view, startWith: (id, mode, elev) => { startElev = elev || ELEV_ID; state.faultChoice = id; startMode = mode || "guided"; $("#btnStart").click(); }, setMode, refBracket, search: q => searchItems(q), elev: () => ELEV_ID, K: () => K, model: () => MODEL, gloss: () => ELEV.gloss, hs: () => hsList, centerOn: (x, y, s) => centerOn(x, y, s) };
 /* ---------------- boot ---------------- */
 useElevator(Object.keys(ELEVATORS)[0]);
 buildSheetbar();
