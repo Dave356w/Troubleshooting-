@@ -58,7 +58,7 @@
    "<b>Supply:</b> T1 X4 feeds TP1-2, then the 5VPS switch (RMH-S6) and fuse ACSC (RMH-F1, 3 A) to ACH at TP1-9. The return ACC is TP1-10, through the other 5VPS pole to T1 X3, which is grounded at TB-GND. The print marks the winding 115 VAC.",
    "<b>Relays:</b> The stop string feeds relay 29. The front locks feed LKF1 and LKF2, and the front gate feeds GTF1 and GTF2. Their 5-9 contacts in series feed relays 40 and 40A at TC1-3.",
    "<b>Controller indications:</b> K29 (MHC DS19) is the safety circuit input and K40 (DS25) is hall door interlocks and car gate closed; with Version 2 RMH boards DS17 is K40A. These inputs are switched by 29, 40 and 40A contacts on +24A (column 8), so a K lamp follows its relay, not just the voltage. RMH-DS1 and RMH-DS2 sit across the 29 and 40A coil feeds on column 6 and show that the coil has supply. Sources: the MPH-2 service manual LED tables and the MPH I & II HHT manual (Figure 3-1).",
-   "<b>Meter model:</b> The virtual AC meter is 10 MΩ. Relay coils use 3 kΩ equivalent loads, the RMH LED branches 15 kΩ and the MHC inputs 22 kΩ. These are simulator values. The high-resistance exercise uses a 3.3 kΩ fault."
+   "<b>Meter model:</b> The virtual AC meter is 10 MΩ. Relay coils use 3 kΩ equivalent loads, the RMH LED branches 15 kΩ and the MHC inputs 22 kΩ. These are simulator values. The high-resistance exercises use a 3.3 kΩ fault."
   ]
  },
  "nodes": {
@@ -539,6 +539,19 @@
    ],
    "led": "RMH-DS2"
   },
+  "C40R": {
+   "label": "40 coil (ACC side)",
+   "desc": "Return terminal of the 40 relay coil, wired to the ACC bus.",
+   "access": "board",
+   "hs": [
+    [
+     6,
+     2058,
+     2170,
+     "40 coil, ACC side"
+    ]
+   ]
+  },
   "K29_IN": {
    "label": "K29 input",
    "desc": "MHC input K29 (DS19), switched by a 29 relay contact on +24A.",
@@ -608,8 +621,7 @@
     6,
     555,
     2842
-   ],
-   "nofault": true
+   ]
   },
   {
    "id": "pit_wire",
@@ -861,7 +873,11 @@
    "kind": "wire",
    "name": "TT-9 hoistway to machine room",
    "sheet": 6,
-   "nofault": true
+   "pos": [
+    6,
+    1530,
+    522
+   ]
   },
   {
    "id": "lock_tb11",
@@ -960,7 +976,11 @@
    "kind": "wire",
    "name": "Traveling cable TC1-2",
    "sheet": 6,
-   "nofault": true
+   "pos": [
+    6,
+    1563,
+    1215
+   ]
   },
   {
    "id": "coil_gtf1",
@@ -1081,7 +1101,7 @@
   {
    "id": "coil_40",
    "a": "TC13",
-   "b": "GND",
+   "b": "C40R",
    "kind": "coil",
    "name": "40 relay coil (door lock string)",
    "sheet": 6,
@@ -1093,6 +1113,19 @@
    "relay": "40",
    "ohms": 3000,
    "nofault": true
+  },
+  {
+   "id": "ret40",
+   "a": "C40R",
+   "b": "GND",
+   "kind": "wire",
+   "name": "40 coil return to ACC",
+   "sheet": 6,
+   "pos": [
+    6,
+    2130,
+    2170
+   ]
   },
   {
    "id": "coil_40a",
@@ -1282,6 +1315,7 @@
     "L_OUT",
     "G_MID",
     "TC13",
+    "C40R",
     "GND"
    ]
   }
@@ -1545,6 +1579,87 @@
    "routes": [
     "RMH-DS1 lit with K29 dark: supply reaches the coil but the relay is not picking. Read TC1-6 against ACC: full voltage.",
     "Read from the 29 coil's ACC-side terminal to ACC: about 115 VAC, because the coil return is open. Across the coil itself reads about 0 V."
+   ]
+  },
+  {
+   "id": "MPH9",
+   "element": "aux_stop",
+   "level": "Standard",
+   "debrief": "The AUX STOP switch on the auxiliary car station is open. TA-3 has supply and TA-4 is dead. Relay 29 drops: K29 and RMH-DS1 are dark, K40 stays lit.",
+   "routes": [
+    "K29 dark, K40 lit: work the stop string. TC1-6 is dead and TB1-1 is live. Halve it at the car top: TOC-13 is live, so the open is in the car stations.",
+    "TA-3 live, TA-4 dead. Read across TA-3 to TA-4: full voltage across the open AUX STOP."
+   ]
+  },
+  {
+   "id": "MPH10",
+   "element": "tc_pend_stop",
+   "level": "Standard",
+   "debrief": "The car-top pendant stop is open. TMS-9 has supply and TMS-10 is dead, the same readings as an open car-top station stop. Both switches sit between those two terminals, so the section is what you can prove from the print.",
+   "routes": [
+    "K29 dark, K40 lit. TC1-4 and TMS-9 are live, TMS-10 and TOC-12 are dead.",
+    "Call the car-top stop section between TMS-9 and TMS-10. On the car you would then check each stop switch's position before reading across it."
+   ]
+  },
+  {
+   "id": "MPH11",
+   "element": "lock_bottom",
+   "level": "Standard",
+   "debrief": "The front bottom hoistway lock is open. TB-9 (hoistway) is live and TB-10 is dead. LKF1 and LKF2 drop and open the 40 string: K40, K40A and RMH-DS2 are dark, K29 stays lit.",
+   "routes": [
+    "K40 dark, K29 lit. TC1-2 (gate) is live but TB-11 (locks) is dead, so the lock string has the open.",
+    "Start at the hoistway end: TB-9 live, TB-10 dead. Read across TB-9 to TB-10: full voltage across the open bottom lock."
+   ]
+  },
+  {
+   "id": "MPH12",
+   "element": "gate_ret_cable",
+   "level": "Standard",
+   "debrief": "The traveling-cable conductor for TC1-2 is open. The gate switch is made, so TOC-6 and TC1-2 on the car read full supply, but TC1-2 in the machine room is dead. GTF1 and GTF2 drop: K40, K40A and RMH-DS2 are dark.",
+   "routes": [
+    "K40 dark, K29 lit, TB-11 live and TC1-2 (machine room) dead: the gate string. Read the car end: TOC-5, TOC-6 and TC1-2 (car) are all live.",
+    "The gate switch passed supply. Live at TC1-2 on the car and dead at TC1-2 in the machine room puts the open in the traveling cable between them."
+   ]
+  },
+  {
+   "id": "MPH13",
+   "element": "j2",
+   "level": "Standard",
+   "debrief": "Jumper J2 on the RMH board is missing. TB1-1 is live and TB1-2 is dead, so the whole stop string beyond it is dead. K29 and RMH-DS1 are dark; K40 stays lit.",
+   "routes": [
+    "K29 dark, K40 lit. TB-7 is dead: the open is before the pit switch. Go back toward ACH.",
+    "TB1-1 is live and TB1-2 is dead. Only J2 is between them: check that the jumper is fitted."
+   ]
+  },
+  {
+   "id": "MPH14",
+   "element": "lock_ret",
+   "level": "Standard",
+   "debrief": "The wire from TT-9 in the hoistway back to TT-9 in the machine room is open. Every lock is made, so TT-9 (hoistway) reads full supply, but TT-9 in the machine room and TB-11 are dead. LKF1/LKF2 drop and K40 is dark.",
+   "routes": [
+    "K40 dark, TB-11 dead, TC1-2 live: the lock string. Walk it from TB-9: TB-10, TT-10 and TT-9 (hoistway) are all live.",
+    "All locks pass supply. TT-9 (hoistway) live and TT-9 (machine room) dead puts the open in the hoistway wiring between them, not in a lock."
+   ]
+  },
+  {
+   "id": "MPH15",
+   "element": "lock_mid",
+   "level": "Advanced",
+   "debrief": "The front second and intermediate locks have high resistance (about 3.3 kΩ). TB-10 reads full supply but TT-10, TT-9 and TB-11 read only about a third of it under the LKF coil load, too little to pick LKF1 and LKF2. K40 and K40A are dark.",
+   "routes": [
+    "TB-11 reads a low voltage, neither 115 VAC nor 0. Work back: TT-9 and TT-10 are low too, TB-10 is full.",
+    "Read across TB-10 to TT-10 with the coils connected: most of the supply is dropped across contacts that should be closed."
+   ],
+   "faultOhms": 3300
+  },
+  {
+   "id": "MPH16",
+   "element": "ret40",
+   "level": "Advanced",
+   "debrief": "The 40 coil return to ACC is open. TC1-3 has full supply, so RMH-DS2 is lit and 40A picks (K40A lit), but 40 has no return and stays dropped: K40 is dark.",
+   "routes": [
+    "K40 dark with K40A and RMH-DS2 lit: the 40 string is made and 40A is picked, so only 40 is not picking. TC1-3 reads full voltage.",
+    "Read from the 40 coil's ACC-side terminal to ACC: about 115 VAC, because its return is open. Across the coil itself reads about 0 V."
    ]
   }
  ]

@@ -37,7 +37,10 @@ Open the GitHub Pages site, or download the offline build (see Files).
 ### MPH II
 - The front-door safety circuit from print 7265C30: column 4 (T1, the 5VPS switch and the ACSC fuse to ACH and ACC on TP1), column 6 (stop string, front hoistway locks, front gate, LKF/GTF relays and the 29/40/40A coils) and column 8 (the MHC inputs). The other 47 sheets are in the sheet picker.
 - Five lamps: the MHC inputs K29 (DS19), K40 (DS25) and K40A (DS17), and RMH-DS1 and RMH-DS2, which show that the 29 and 40A coils have supply. Because the K lamps are switched by relay contacts, a dead coil return leaves RMH-DS1 lit and K29 dark.
-- Eight exercises: the ACSC fuse, pit stop, car-top station stop, emergency exit, front top lock, front gate, a high-resistance car station stop, and an open 29 coil return. The guided stop exercises let you call the car-top stop section between TMS-9 and TMS-10.
+- Sixteen exercises:
+  - Stop string: the ACSC fuse, jumper J2 missing, pit stop, car-top station stop, car-top pendant stop, emergency exit, AUX STOP, a high-resistance car station STOP, and an open 29 coil return.
+  - Door circuits: the front bottom and top locks, the TT-9 lock return wire, high-resistance intermediate locks, the front gate, the TC1-2 traveling-cable conductor, and an open 40 coil return (K40 dark while K40A and RMH-DS2 stay lit).
+  - The two car-top stops share TMS-9 and TMS-10, so for those you call the car-top stop section.
 - The exercise assumes front doors only, bypass switches in NORMAL, access switches off, the car in AUTO and jumper J2 fitted. The MPH-2 service manual and the MPH I & II hand-held tool manual were used for the LED meanings and RMH board devices.
 
 ### Device descriptions
@@ -61,11 +64,11 @@ Hover over a device name or acronym on the print, or tap it on a touch screen, t
 - **MPH II:** 54 terms at about 100 places on sheets 4, 6 and 8: the supply (T1, 5VPS, ACSC, ACH, ACC, TP1), every stop switch and terminal in the stop string, the front locks and gate, LKF1/LKF2 and GTF1/GTF2 (coil and 5-9 contact), the 29, 40 and 40A relays, the RMH LEDs and the MHC input LEDs. Descriptions are written from the print and the two MPH manuals.
 - **Search** also finds individual marked places by name: 3300 connector pins (`SKC 14`), monitoring taps (`ikts`), signal arrows (`+24V-SI`), board LEDs, wires, and titled bubbles such as `TC-X1.3` or `SI4`. Symbol types (`diode`, `junction`) list the sheets where they appear. A term that a tap points to (IKTS → the `ikts` tap) jumps to that tap.
 
-All four elevators use a resistive network solver with a 10 MΩ meter. Each has
-eight exercises, and each fault can be found by more than one route:
-- Six clean opens (on the MPH II one of them is the ACSC fuse).
-- A high-resistance contact (400A: rear car gate KTC-20; 3300: the JHM stop switch; 330A: front car gate KTC; MPH II: the car station STOP switch). The contact is closed with about 3.3 kΩ resistance. Under load the points after it read part of the supply, which is too little to hold the relay in or light the tap. A reading against a verified return that is neither full nor near 0 V is logged as **low voltage** and ends the bracket like a dead point. A reading across the bad contact shows the drop.
-- A return-side open (400A: SDOOR coil to ASIB_110_GND; 3300: hoistway return wire from KTS-1 to SKS 5/5; 330A: SDOOR coil to 0VAC-CRIP; MPH II: 29 coil to ACC). Every point on the hot side still reads full supply, so it takes a reading on the return side or across the load to find it. Across an unenergized coil with a live feed you read about 0 V.
+All four elevators use a resistive network solver with a 10 MΩ meter. The 400A, 3300 and 330A have
+eight exercises each and the MPH II has sixteen. Each fault can be found by more than one route:
+- Clean opens: six on each of the first three, twelve on the MPH II (one of them the ACSC fuse).
+- A high-resistance contact (400A: rear car gate KTC-20; 3300: the JHM stop switch; 330A: front car gate KTC; MPH II: the car station STOP switch and the intermediate front locks). The contact is closed with about 3.3 kΩ resistance. Under load the points after it read part of the supply, which is too little to hold the relay in or light the tap. A reading against a verified return that is neither full nor near 0 V is logged as **low voltage** and ends the bracket like a dead point. A reading across the bad contact shows the drop.
+- A return-side open (400A: SDOOR coil to ASIB_110_GND; 3300: hoistway return wire from KTS-1 to SKS 5/5; 330A: SDOOR coil to 0VAC-CRIP; MPH II: the 29 coil and the 40 coil to ACC). Every point on the hot side still reads full supply, so it takes a reading on the return side or across the load to find it. Across an unenergized coil with a live feed you read about 0 V.
 
 Lamps and ESM taps light, and relay coils hold in, above 60 % of nominal. A model can change these with `meta.ledOn` and `meta.relayHold` (fractions of nominal).
 
