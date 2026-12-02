@@ -2381,6 +2381,7 @@
   "ISKD1": {
    "node": "ISKD1",
    "name": "SAFETY_110",
+   "code": "SMLCD error 72 Safety110V (Quick Book 52-QB4)",
    "hs": [
     8,
     640,
@@ -2390,6 +2391,7 @@
   "ISKD2": {
    "node": "ISKD2",
    "name": "SAFETY_SPT",
+   "code": "SMLCD error 73 SafetySPT (Quick Book 52-QB4)",
    "hs": [
     8,
     640,
@@ -2399,6 +2401,7 @@
   "ISKD3": {
    "node": "ISKD3",
    "name": "SAFETY_KNE",
+   "code": "SMLCD error 74 SafetyKNE (Quick Book 52-QB4)",
    "hs": [
     8,
     2520,
@@ -2408,6 +2411,7 @@
   "ISKD4": {
    "node": "ISKD4",
    "name": "SAFETY_RTS",
+   "code": "SMLCD error 75 SafetyRTS (Quick Book 52-QB4)",
    "hs": [
     8,
     3054,
@@ -2417,6 +2421,7 @@
   "ISKD5": {
    "node": "ISKD5",
    "name": "SAFETY_END",
+   "code": "SMLCD error 76 SafetyEnd (Quick Book 52-QB4)",
    "hs": [
     8,
     3054,
