@@ -858,19 +858,35 @@ function openSheetPicker() {
 /* ---------------- search: glossary terms, test points and sheet titles of this elevator ---------------- */
 const normQ = t => String(t).toLowerCase().replace(/[\s._:\-\/]+/g, "");
 function searchItems(q) {
-  const out = { terms: [], nodes: [], els: [], sheets: [] }, nq = normQ(q), lq = String(q).trim().toLowerCase();
+  const out = { terms: [], marks: [], nodes: [], els: [], sheets: [] }, nq = normQ(q), lq = String(q).trim().toLowerCase();
   if (!nq) return out;
   const g = ELEV.gloss;
   if (g) {
-    const where = {};
-    for (const [sh, L] of Object.entries(g.labels)) for (const l of L) if (l[4][0] !== "§") (where[l[4]] = where[l[4]] || {})[sh] = (where[l[4]][sh] || 0) + 1;
+    // where each term is marked: its own boxes, plus boxes that point at it ("=TERM", e.g. the ikts tap marks IKTS)
+    const where = {}, at = (k, sh) => (where[k] = where[k] || {})[sh] = (where[k][sh] || 0) + 1;
+    for (const [sh, L] of Object.entries(g.labels)) for (const l of L) {
+      at(l[4], sh);
+      const ref = typeof l[6] === "string" && l[6][0] === "=" ? l[6].slice(1) : null;
+      if (ref && ref !== l[4] && g.terms[ref]) at(ref, sh);
+    }
     for (const [k, e] of Object.entries(g.terms)) {
-      if (k[0] === "§") continue;
-      const names = [k, ...(e.aliases || [])].map(normQ);
+      // symbol helpers (diode, junction, pin…) are found by their plain name
+      const names = (k[0] === "§" ? [e.t || k.slice(1)] : [k, ...(e.aliases || [])]).map(normQ);
       const score = names.includes(nq) ? 0 : names.some(n => n.startsWith(nq)) ? 1 : names.some(n => n.includes(nq)) ? 2 : lq.length >= 3 && (e.d || "").toLowerCase().includes(lq) ? 3 : -1;
       if (score >= 0) out.terms.push({ k, e, score, sheets: Object.keys(where[k] || {}).map(Number).sort((a, b) => a - b) });
     }
     out.terms.sort((a, b) => a.score - b.score || b.sheets.length - a.sheets.length || a.k.localeCompare(b.k));
+    // individual marked places with their own name: pins, monitoring taps, signal arrows, LEDs, wires, titled bubbles
+    const groups = {};
+    for (const [sh, L] of Object.entries(g.labels)) L.forEach((l, i) => {
+      const name = markName(l); if (!name) return;
+      const note = typeof l[6] === "string" && l[6][0] !== "=" ? l[6] : "", nn = normQ(name);
+      const score = nn === nq ? 0 : nn.startsWith(nq) ? 1 : nn.includes(nq) ? 2 : lq.length >= 3 && note.toLowerCase().includes(lq) ? 3 : -1;
+      if (score < 0) return;
+      const key = l[4] + "|" + name, gr = groups[key] || (groups[key] = { name, term: l[4], note, score, at: {} });
+      gr.score = Math.min(gr.score, score); if (!(sh in gr.at)) gr.at[sh] = i;
+    });
+    out.marks = Object.values(groups).sort((a, b) => a.score - b.score || a.name.localeCompare(b.name, undefined, { numeric: true }));
   }
   for (const [id, n] of Object.entries(nodes)) {
     if (!(n.hs || []).length) continue;
@@ -887,12 +903,20 @@ function searchItems(q) {
   for (const sh of sheetNums) { const t = TITLES[sh] || ""; if (String(sh) === lq || (lq.length >= 2 && t.toLowerCase().includes(lq))) out.sheets.push(sh); }
   return out;
 }
+// the name a single marked place is searched by, or "" when it has none of its own
+function markName(l) {
+  if (l[4] === "§pin") return (l[6] ? l[6] + " " : "pin ") + l[5];   // "SKC 10/18", so "SKC 10" finds it
+  if (typeof l[5] === "string" && l[5]) return l[5];
+  if ((l[4] === "§arrow" || l[4] === "§led") && typeof l[6] === "string") return l[6].replace(/^(Signal|Shows): /, "").split(" · ")[0];
+  return "";
+}
 function runSearch() {
   const q = $("#searchIn").value, list = $("#searchList"), r = searchItems(q);
-  if (!q.trim()) { list.innerHTML = `<div class="sr-empty">Type a device (KTS, ACUM), a terminal (SKC 10, X5-1-1) or a sheet name.</div>`; return; }
+  if (!q.trim()) { list.innerHTML = `<div class="sr-empty">Type a device (KTS, ACUM), a terminal (SKC 10, X5-1-1), a symbol (diode, pin) or a sheet name.</div>`; return; }
   let h = "";
   const chip = (attrs, t) => `<button ${attrs}>${t}</button>`;
-  if (r.terms.length) h += `<div class="sr-g">Devices and acronyms</div>` + r.terms.slice(0, 25).map(t => `<div class="sr-it"><b>${escH(t.k)}</b><span class="d">${escH(t.e.d || "")}</span><span class="sr-chips">${t.sheets.length ? t.sheets.slice(0, 12).map(sh => chip(`data-term="${escH(t.k)}" data-sh="${sh}" aria-label="${escH(t.k)} on sheet ${sh}"`, sh)).join("") + (t.sheets.length > 12 ? `<span class="small muted">+${t.sheets.length - 12}</span>` : "") : `<span class="small muted">not marked on a sheet</span>`}</span></div>`).join("");
+  if (r.terms.length) h += `<div class="sr-g">Devices and acronyms</div>` + r.terms.slice(0, 25).map(t => `<div class="sr-it"><b>${escH(t.k[0] === "§" ? t.e.t || t.k.slice(1) : t.k)}</b><span class="d">${escH(t.e.d || "")}</span><span class="sr-chips">${t.sheets.length ? t.sheets.slice(0, 12).map(sh => chip(`data-term="${escH(t.k)}" data-sh="${sh}" aria-label="${escH(t.k)} on sheet ${sh}"`, sh)).join("") + (t.sheets.length > 12 ? `<span class="small muted">+${t.sheets.length - 12}</span>` : "") : `<span class="small muted">not marked on a sheet</span>`}</span></div>`).join("");
+  if (r.marks.length) h += `<div class="sr-g">Marked on the print</div>` + r.marks.slice(0, 20).map(m => { const sh = Object.keys(m.at).map(Number).sort((a, b) => a - b), e = ELEV.gloss.terms[m.term] || {}; return `<div class="sr-it"><b>${escH(m.name)}</b><span class="d">${escH(e.t || m.term)}${m.note ? " · " + escH(m.note) : ""}</span><span class="sr-chips">${sh.slice(0, 12).map(n => chip(`data-mark="${n}:${m.at[n]}" aria-label="${escH(m.name)} on sheet ${n}"`, n)).join("") + (sh.length > 12 ? `<span class="small muted">+${sh.length - 12}</span>` : "")}</span></div>`; }).join("");
   if (r.els.length) h += `<div class="sr-g">Devices in the modelled circuit</div>` + r.els.slice(0, 15).map(e => `<div class="sr-it"><b>${escH(e.name)}</b><span class="d">${escH(e.kind)}</span><span class="sr-chips">${chip(`data-el="${escH(e.id)}" aria-label="${escH(e.name)} on sheet ${(e.pos || [e.sheet])[0]}"`, (e.pos || [e.sheet])[0])}</span></div>`).join("");
   if (r.nodes.length) h += `<div class="sr-g">Test points</div>` + r.nodes.slice(0, 20).map(x => `<div class="sr-it"><b>${escH(x.n.label)}</b><span class="d">${escH(x.n.desc || "")}</span><span class="sr-chips">${x.n.hs.map((hh, i) => chip(`data-hs="${escH(x.id)}#${i}" aria-label="${escH(hh[3] || x.n.label)} on sheet ${hh[0]}"`, hh[0])).join("")}</span></div>`).join("");
   if (r.sheets.length) h += `<div class="sr-g">Sheets</div>` + r.sheets.slice(0, 20).map(sh => `<button class="sr-it sheet" data-sheet="${sh}"><b>${sh}</b><span class="d">${escH(TITLES[sh] || "")}</span></button>`).join("");
@@ -902,8 +926,11 @@ function openSearch() { const b = $("#searchBox"); b.hidden = false; hideTip(); 
 function closeSearch() { $("#searchBox").hidden = true; }
 // show a glossary box: jump, centre and open its bubble so it stands out
 function showTermBox(term, sh) {
-  const L = (ELEV.gloss.labels[sh] || []).filter(l => l[4] === term); if (!L.length) return;
-  const l = L[0], x = (l[0] + l[2] / 2) * K, y = (l[1] + l[3] / 2) * K;
+  const L = (ELEV.gloss.labels[sh] || []).filter(l => l[4] === term || l[6] === "=" + term); if (!L.length) return;
+  showLabel(L[0], sh);
+}
+function showLabel(l, sh) {
+  const x = (l[0] + l[2] / 2) * K, y = (l[1] + l[3] / 2) * K;
   goSheet.then = () => { setTimeout(() => showTip(l), 60); };
   goSheet(sh, [x, y], sh !== state.sheet, true);
 }
@@ -917,6 +944,7 @@ $("#searchList").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   closeSearch();
   if (b.dataset.term) showTermBox(b.dataset.term, +b.dataset.sh);
+  else if (b.dataset.mark) { const [sh, i] = b.dataset.mark.split(":").map(Number), l = (ELEV.gloss.labels[sh] || [])[i]; if (l) showLabel(l, sh); }
   else if (b.dataset.hs) { focusHs(b.dataset.hs); if (REF()) { state.refKey = b.dataset.hs; renderAll(); } }
   else if (b.dataset.el) { const e = elById[b.dataset.el]; if (e.pos) goSheet(e.pos[0], [e.pos[1] * K, e.pos[2] * K], e.pos[0] !== state.sheet, true); else goSheet(e.sheet, null, true); }
   else if (b.dataset.sheet) goSheet(+b.dataset.sheet, null, true);
