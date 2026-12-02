@@ -11,7 +11,9 @@ Usage:
                                             one large file with every sheet inlined
   python3 build.py --from-index             recover print/400a/ from an old single-file index.html
 
-Elevators are listed in ELEVATORS below; each needs src/models/<id>.json.
+Elevators are listed in ELEVATORS below; each needs src/models/<id>.json. An optional
+src/glossary/<id>.json ({"terms": {TERM: {d, loc?, m?}}, "labels": {sheet: [[x, y, w, h, TERM], ...]}},
+coordinates at 300 dpi) gives the hover descriptions for acronyms on the sheets.
 """
 import base64, glob, json, os, subprocess, sys, tempfile
 
@@ -87,6 +89,9 @@ def elevator_data(inline):
         nums = [int(os.path.basename(f)[5:7]) for f in files]
         d = {"name": cfg["name"], "sub": cfg["sub"], "model": json.load(open(os.path.join(ROOT, "src", "models", eid + ".json"))),
              "titles": {n: cfg["titles"].get(n, "Sheet %d" % n) for n in nums}, "sheets": nums, "dir": "print/%s/" % eid}
+        gp = os.path.join(ROOT, "src", "glossary", eid + ".json")
+        if os.path.exists(gp):
+            d["gloss"] = json.load(open(gp))
         if inline:
             d["inline"] = {n: "data:image/png;base64," + base64.b64encode(open(f, "rb").read()).decode() for n, f in zip(nums, files)}
         data[eid] = d

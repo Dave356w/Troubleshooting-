@@ -26,6 +26,11 @@ Open the GitHub Pages site, or download the offline build (see Files).
 - The meter is DC and signed: with the red probe on the lower-voltage side the reading is negative, and the app warns you.
 - Configuration assumed (shown in "Model notes"): not NYC, KTMB & KSS, single access side (2JHC and NXSDI jumpered), KCBS jumpered, KLSG fitted, three landings. 36 VDC is taken from the field markup "36 VDC on KSS".
 
+### Device descriptions
+Hover over a device name or acronym on the print, or tap it on a touch screen, to see what it is.
+- **3300:** 288 terms, matched at about 2,000 places on the sheets. Descriptions come from the print legend in the marked-up set (S44100404–417, legend pages 20–22). The CO NX 300-NA diagnostics manual (EJ 41323905) adds board connectors, switches and safety-circuit taps.
+- **400A:** 166 terms. These come from the legend on sheets 37–40, read by OCR and checked by hand. The ISKD/SKD lamp meanings come from the 400A Quick Book (52-QB5). The 400A print is a scan, so labels were found by OCR and some device names on the sheets are missed. Safety devices that the 400A legend doesn't list (KNE, KBV, KSS…) use the Schindler 3300 legend description and say so.
+
 Both elevators use a resistive network solver with a 10 MΩ meter, so readings are computed, not scripted. Each has
 six hidden-open exercises, and each fault can be found by more than one route.
 
@@ -38,6 +43,7 @@ six hidden-open exercises, and each fault can be found by more than one route.
 
 ## Files
 - `src/models/<id>.json`: one model per elevator. Each holds nodes (with hotspot coordinates at 300 dpi), elements, paths, sheet links, lamps, faults, and `meta` (supply, return, units, start sheet, notes). Edit these to correct a model or add exercises.
+- `src/glossary/<id>.json`: the device descriptions (`terms`) and where each one appears on each sheet (`labels`, boxes at 300 dpi).
 - `src/app.html`: the app.
 - `print/<id>/sheetNN.png`: the rendered print sheets, loaded one at a time as you open them.
 - `index.html`: the built app that GitHub Pages serves. It needs the `print/` folder next to it.
