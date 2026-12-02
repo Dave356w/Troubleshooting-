@@ -108,10 +108,17 @@
    ]
   },
   "PWR_SW": {
-   "label": "Door power switch output",
-   "desc": "Internal connection from the closed door-power switch to the SI3 fuse.",
-   "access": "terminal",
-   "internal": true
+   "label": "SI3 input",
+   "desc": "Switch side of fuse SI3: the door-power switch output. Full supply here with 110V-CRIP dead means SI3 is open; 0 V here with CRIP X12.3 live means the switch pole is open.",
+   "access": "device",
+   "hs": [
+    [
+     5,
+     1171,
+     2148,
+     "SI3 input (switch side)"
+    ]
+   ]
   },
   "HOT": {
    "label": "110V-CRIP",
@@ -1480,7 +1487,7 @@
    "level": "Standard",
    "debrief": "SI3 is open. CRIP X12.3 still has the AC supply, but 110V-CRIP is dead. All six safety LEDs are dark and neither door-relay branch has supply.",
    "routes": [
-    "Verify X12.3 against X12.4 on sheet 5. Keep the return and measure 110V-CRIP after SI3.",
+    "Verify X12.3 against X12.4 on sheet 5. Keep the return and measure 110V-CRIP after SI3: 0 V. The SI3 input on the switch side is live, so the open is the fuse.",
     "Compare the dead 110V-CRIP entry on sheet 8 with the live CRIP X12.3 feed. Follow the supply back to SI3 on sheet 5."
    ]
   },

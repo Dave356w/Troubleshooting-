@@ -169,6 +169,7 @@ section h2 .grow{flex:1}
 .bled b{font-size:11.5px;font-weight:700;letter-spacing:.2px;font-variant-numeric:tabular-nums;color:#e3efe7}
 .bled span{font-size:9.5px;color:#86a593;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace}
 .bled.on span{color:#b6f5c9}
+.board-leds.longkeys .bled b{white-space:nowrap;font-size:10.5px;letter-spacing:0}
 
 .meter{background:#2b2f36;border-radius:14px;padding:9px;color:#e5e7eb;margin-top:8px}
 .lcd{background:var(--lcd);color:var(--lcd-ink);border-radius:8px;padding:6px 12px;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;display:flex;align-items:baseline;justify-content:space-between;min-height:56px;box-shadow:inset 0 2px 6px rgba(0,0,0,.25);gap:6px}
@@ -246,7 +247,7 @@ ol.seq li{margin:2px 0;font-size:13px}
 /* ---------- compact layouts (phones, small tablets, short landscape screens) ---------- */
 @media (max-width:900px), (max-height:540px){
   header .dwg{display:none}
-  .elevchip{padding:3px 9px}
+  .elevchip{padding:3px 9px;flex-shrink:0}
   aside{overflow:hidden}
   .dock{position:static;padding:8px 10px}
   .dock-hd{display:none}
@@ -314,7 +315,9 @@ ol.seq li{margin:2px 0;font-size:13px}
   .board-hd #ledTitle{overflow:hidden;text-overflow:ellipsis;min-width:0}
   .board-hd .st{flex:none}
   .board-leds:not(.esm) .bled{flex-direction:row;justify-content:center;gap:5px;padding:4px 0;min-height:30px}
-  .board-leds:not(.esm) .bled b{font-size:11px}
+  .board-leds:not(.esm) .bled b{font-size:11px;white-space:nowrap}
+  .board-leds.longkeys:not(.esm) .bled{flex-direction:column;gap:2px;padding:3px 0}
+  .board-leds.longkeys:not(.esm) .bled b{font-size:10.5px;letter-spacing:0}
   .esm-lcd{padding:3px 8px 2px}
   .esm-fix,.esm-star b{font-size:19px;line-height:23px}
   .esm-star span{font-size:8.5px;line-height:10px}
@@ -1519,6 +1522,7 @@ function renderEx() {
     }
   }
   row.style.gridTemplateColumns = `repeat(${row.children.length},minmax(0,1fr))`;
+  row.classList.toggle("longkeys", Object.keys(MODEL.leds).some(k => k.length > 5));
   let lit = 0;
   for (const b of row.children) {
     const k = b.dataset.led, on = L[k] === true; if (on) lit++;
