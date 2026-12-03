@@ -794,8 +794,7 @@
     2872
    ],
    "relay": "29",
-   "ohms": 3000,
-   "nofault": true
+   "ohms": 3000
   },
   {
    "id": "ret29",
@@ -808,7 +807,8 @@
     6,
     2160,
     2872
-   ]
+   ],
+   "nofault": true
   },
   {
    "id": "ds1",
@@ -1118,8 +1118,7 @@
     2170
    ],
    "relay": "40",
-   "ohms": 3000,
-   "nofault": true
+   "ohms": 3000
   },
   {
    "id": "ret40",
@@ -1132,7 +1131,8 @@
     6,
     2130,
     2170
-   ]
+   ],
+   "nofault": true
   },
   {
    "id": "coil_40a",
@@ -1580,12 +1580,12 @@
   },
   {
    "id": "MPH8",
-   "element": "ret29",
+   "element": "coil_29",
    "level": "Advanced",
-   "debrief": "The 29 coil return to ACC is open. The whole stop string reads full voltage, TC1-6 included, and RMH-DS1 is lit because it returns to ACC on its own. But the coil has no return, so 29 does not pick and K29 is dark.",
+   "debrief": "The 29 relay coil is open. The whole stop string reads full voltage, TC1-6 included, and RMH-DS1 is lit because it sits across the coil feed on its own. The coil's ACC-side terminal reads 0 V, so the full 115 VAC is across the coil, but with an open winding 29 does not pick and K29 is dark.",
    "routes": [
-    "RMH-DS1 lit with K29 dark: supply reaches the coil but the relay is not picking. Read TC1-6 against ACC: full voltage.",
-    "Read from the 29 coil's ACC-side terminal to ACC: about 115 VAC, because the coil return is open. Across the coil itself reads about 0 V."
+    "RMH-DS1 lit with K29 dark: supply reaches the coil but the relay is not picking. Read TC1-6 against ACC: full voltage. The 29 coil's ACC side reads 0 V.",
+    "Read across the 29 coil, TC1-6 to its ACC-side terminal: about 115 VAC with the relay dropped, so the coil itself is open."
    ]
   },
   {
@@ -1661,12 +1661,12 @@
   },
   {
    "id": "MPH16",
-   "element": "ret40",
+   "element": "coil_40",
    "level": "Advanced",
-   "debrief": "The 40 coil return to ACC is open. TC1-3 has full supply, so RMH-DS2 is lit and 40A picks (K40A lit), but 40 has no return and stays dropped: K40 is dark.",
+   "debrief": "The 40 relay coil is open. TC1-3 has full supply, so RMH-DS2 is lit and 40A picks (K40A lit), but 40 stays dropped: K40 is dark. Its ACC-side terminal reads 0 V, so the full supply is across the coil and the winding is open.",
    "routes": [
-    "K40 dark with K40A and RMH-DS2 lit: the 40 string is made and 40A is picked, so only 40 is not picking. TC1-3 reads full voltage.",
-    "Read from the 40 coil's ACC-side terminal to ACC: about 115 VAC, because its return is open. Across the coil itself reads about 0 V."
+    "K40 dark with K40A and RMH-DS2 lit: the 40 string is made and 40A is picked, so only 40 is not picking. TC1-3 reads full voltage and the 40 coil's ACC side reads 0 V.",
+    "Read across the 40 coil, TC1-3 to its ACC-side terminal: about 115 VAC with the relay dropped, so the coil is open."
    ]
   }
  ]

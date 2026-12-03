@@ -615,7 +615,8 @@ function solve(fault, meter) {
     for (let r = n - 1; r >= 0; r--) { let s = A[r][n]; for (let k = r + 1; k < n; k++) s -= A[r][k] * x[k]; x[r] = Math.abs(A[r][r]) < 1e-30 ? 0 : s / A[r][r]; }
     V = { ...fixed }; unk.forEach((u, i) => V[u] = x[i]);
     const next = {};
-    for (const e of els) if (e.kind === "coil") next[e.relay] = Math.abs(V[e.a] - V[e.b]) > RELAY_T;
+    // a relay picks on coil current: voltage across an open coil does not pull it in
+    for (const e of els) if (e.kind === "coil") next[e.relay] = conductance(e, relays, fault) > 0 && Math.abs(V[e.a] - V[e.b]) > RELAY_T;
     const same = Object.keys(relays).every(k => relays[k] === next[k]);
     relays = next;
     if (same) break;
@@ -641,7 +642,7 @@ const state = {
   sheet: 8, history: [], hintKeys: [], revealEl: null,
   refLeds: {}, refKey: null, exMode: "guided"      // reference mode: indications as set by the user, picked test point
 };
-let ledTruth = {};
+let ledTruth = {}, relayTruth = {};   // relayTruth: which relays are picked with the current fault
 
 /* ---------------- viewer ---------------- */
 const vp = $("#viewport"), stage = $("#stage"), img = $("#sheetImg"), svg = $("#overlay");
@@ -1120,7 +1121,8 @@ function applyLeds() {
 }
 const faultSpec = () => state.fault && (state.fault.faultOhms > 0 ? { id: state.fault.element, ohms: state.fault.faultOhms } : state.fault.element);
 function computeLedTruth() {
-  const { V } = solve(faultSpec(), null);
+  const { V, relays } = solve(faultSpec(), null);
+  relayTruth = relays;
   ledTruth = Object.fromEntries(Object.entries(MODEL.leds).map(([k, l]) => [k, V[l.node] - V[META.ret || "GND"] > LED_T]));
 }
 
@@ -1167,7 +1169,7 @@ function interpret(hr, hb, v, before) {
         if (PN.beyond) out.infer = META.beyondNote || "This point is past the end of the exercise path.";
         if (PN.mirror) out.infer = `${lbl(P)} is not on the series path. ${PN.desc}`;
         const ld = loadBelow(P.node);
-        if (ld) out.infer = `${lbl(P)} is on the return side of the ${ld.name}. 0 V here is normal: the load's return is intact.`;
+        if (ld) out.infer = `${lbl(P)} is on the return side of the ${ld.name}. 0 V here means its return is intact. ${ld.kind === "coil" ? "If the relay has still dropped with its feed live, the full supply is across the coil and the coil itself is open." : "That is normal for a working load."}`;
         guidedSplitNote(P.node, before, out);
       } else {
         out.tag = "neu"; out.tagText = "inconclusive";
@@ -1255,6 +1257,8 @@ function currentBrackets() {
     if (firstDead < 0) continue;
     const elsIn = pathElements(p, lastLive, firstDead);
     if (!elsIn.some(e => !e.nofault)) continue;           // live feed, dead return across a healthy load is normal
+    // the same across a relay coil that has picked: only a coil whose relay stays dropped is a suspect
+    if (elsIn.filter(e => !e.nofault).every(e => e.kind === "coil" && relayTruth[e.relay] !== false)) continue;
     const cands = [];
     for (let i = lastLive + 1; i < firstDead; i++) if (testable(p.nodes[i])) cands.push(p.nodes[i]);
     const byLed = [state.marks[p.nodes[lastLive]], state.marks[p.nodes[firstDead]]].some(m => m && m.how === "led");
@@ -1376,13 +1380,16 @@ function renderGuide() {
         acts.push(["Hint", () => { state.hintKeys = [n]; drawOverlay(); const h = hsList.find(h => h.node === n); focusHs(h.key); toast(`Test ${nodes[n].label}, the ${rl} coil terminal`); }]);
       } else if (lowNext) {
         const [e, { feed, low: n }] = lowNext, rl = e.relay.replace("20", "-20");
-        html += `<p class="small">The ${rl} coil feed <b>${nodes[feed].label}</b> is live. If ${rl} has still dropped, no current flows through its coil, so check the return side: read <b>${nodes[n].label}</b> against your verified return, or measure across the coil.</p>`;
+        html += `<p class="small">The ${rl} coil feed <b>${nodes[feed].label}</b> is live. If ${rl} has still dropped, check the coil itself: read <b>${nodes[n].label}</b>, its return side, against your verified return, or measure across the coil. Full supply across a coil that will not pick means the coil is open.</p>`;
         acts.push(["Hint", () => { state.hintKeys = [n]; drawOverlay(); const h = hsList.find(h => h.node === n); focusHs(h.key); toast(`Test ${nodes[n].label}, the ${rl} coil return side`); }]);
       }
     } else {
       const acr = (state.across || []).some(a => { const p = paths.find(p => p.id === a.path); return p === b.path && a.i <= b.i && a.j >= b.j; });
+      const coilOnly = fieldEls.length && fieldEls.every(e => e.kind === "coil");
       html = !state.marks[b.b] && nodes[b.b].return
         ? `<p><b>${A}</b> is on the return side of the load, yet it reads full supply against your verified return. No current flows, so the return conductor from ${A} to 0 V is open.</p><p>Call the fault.</p>`
+        : coilOnly
+        ? `<p>The coil feed <b>${A}</b> is live and its return side <b>${Bn}</b> reads 0 V, so the full supply is across the <b>${fieldEls[0].name}</b>. Its relay has still dropped: no current flows through the winding, so the coil itself is open.</p><p>${acr ? "Call the fault." : `Confirm by measuring <b>across</b> ${A} to ${Bn}, then call the fault.`}</p>`
         : `<p>No test points remain between <b>${A}</b> and <b>${Bn}</b>.</p><p>${acr ? "You've measured across the section. Call the fault." : `Measure <b>across</b> ${A} to ${Bn}, then call the fault. A clean open reads the full supply across it; a high-resistance contact reads part of it.`}</p>`;
       acts.push(["Call the fault", openCall]);
     }
@@ -1835,7 +1842,7 @@ $("#btnStartRef").onclick = () => {
 $("#elevChip").onclick = () => openStart();
 function switchElevator(id) {
   useElevator(id);
-  state.fault = null; state.history = []; ledTruth = {};
+  state.fault = null; state.history = []; ledTruth = {}; relayTruth = {};
   resetReadings(); state.leds = {}; state.refLeds = {}; state.refKey = null; refVElev = null;
   buildSheetbar();
 }

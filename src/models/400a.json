@@ -2038,7 +2038,6 @@
    "ohms": 3000,
    "name": "CDOOR relay coil",
    "sheet": 7,
-   "nofault": true,
    "pos": [
     7,
     657,
@@ -2056,7 +2055,8 @@
     7,
     658,
     2708
-   ]
+   ],
+   "nofault": true
   },
   {
    "id": "w52",
@@ -2104,7 +2104,6 @@
    "ohms": 3000,
    "name": "CDOOR-20 relay coil",
    "sheet": 7,
-   "nofault": true,
    "pos": [
     7,
     994,
@@ -2122,7 +2121,8 @@
     7,
     995,
     2708
-   ]
+   ],
+   "nofault": true
   },
   {
    "id": "tr2",
@@ -2201,7 +2201,11 @@
    "ohms": 3000,
    "name": "SDOOR relay coil",
    "sheet": 7,
-   "nofault": true
+   "pos": [
+    7,
+    2478,
+    2600
+   ]
   },
   {
    "id": "sdoorr",
@@ -2214,7 +2218,8 @@
     7,
     2480,
     2708
-   ]
+   ],
+   "nofault": true
   },
   {
    "id": "w73",
@@ -2267,7 +2272,11 @@
    "ohms": 3000,
    "name": "SDOOR-20 relay coil",
    "sheet": 7,
-   "nofault": true
+   "pos": [
+    7,
+    2814,
+    2600
+   ]
   },
   {
    "id": "sdoor20r",
@@ -2280,7 +2289,8 @@
     7,
     2816,
     2708
-   ]
+   ],
+   "nofault": true
   },
   {
    "id": "iskd1",
@@ -2908,12 +2918,12 @@
   },
   {
    "id": "F8",
-   "element": "sdoorr",
-   "level": "Return side",
-   "debrief": "The SDOOR coil had lost its return: the connection from coil pin 14 to the ASIB_110_GND bus on the ASIBNA was open. Nothing upstream was wrong, so the coil feed X2-1-3:3 still read the full 120 V. With no path back to the transformer, no current flowed and SDOOR dropped. Its contact on sheet 8 opened, so ISKD4 went off. Pin 14 also read the full 120 V against TC-X1.1, and across the coil read about 0 V. Supply on both ends of a load, with nothing across it, means its return is open.",
+   "element": "sdoorc",
+   "level": "Open coil",
+   "debrief": "The SDOOR relay coil was open: the winding between pins 13 and 14 had burnt open. Nothing in its feed was wrong, so the coil feed X2-1-3:3 read the full 120 V, and pin 14 read 0 V against TC-X1.1 because its return to the ASIB_110_GND bus was intact. Across the coil read the full 120 V, yet SDOOR stayed dropped. Its contact on sheet 8 opened, so ISKD4 went off. Full voltage across a relay coil that will not pick means the coil itself is open.",
    "routes": [
-    "ISKD3 on and ISKD4 off bracket the SDOOR and SDOOR-20 contacts. Follow /7.4 to the SDOOR coil: X2-1-3:3 is live, and so is SDOOR 14 against TC-X1.1. The return from pin 14 to the ASIB_110_GND bus is open.",
-    "Measure across the SDOOR coil, X2-1-3:3 to SDOOR 14: about 0 V, though the feed reads 120 V. No voltage across an unenergized coil with a live feed means no current, so test its return side next."
+    "ISKD3 on and ISKD4 off bracket the SDOOR and SDOOR-20 contacts. Follow /7.4 to the SDOOR coil: X2-1-3:3 is live and SDOOR 14 is dead against TC-X1.1. The only thing between them is the coil.",
+    "Measure across the SDOOR coil, X2-1-3:3 to SDOOR 14: the full 120 V, but the relay has dropped. Voltage across a coil that does not pull in means the winding is open."
    ]
   },
   {
@@ -2989,12 +2999,12 @@
   },
   {
    "id": "F16",
-   "element": "cdoorr",
-   "level": "Return side",
-   "debrief": "The CDOOR coil had lost its return: the connection from coil pin 14 to the ASIB_110_GND bus was open. The gate string was made, so the coil feed X6:3 / X5-1-1:3 read 120 V, and pin 14 read 120 V too. No current flowed, CDOOR dropped, and ISKD5 went off while ISKD4 stayed on.",
+   "element": "cdoorc",
+   "level": "Open coil",
+   "debrief": "The CDOOR relay coil was open. The gate string was made, so the coil feed X6:3 / X5-1-1:3 read 120 V, and pin 14 read 0 V because its return was intact. Across the coil read the full 120 V, but with an open winding no current flowed, CDOOR dropped, and ISKD5 went off while ISKD4 stayed on.",
    "routes": [
-    "ISKD4 on and ISKD5 off point at the CDOOR contacts. Follow them to the CDOOR coil on sheet 7: X5-1-1:3 is live, and so is CDOOR 14 against TC-X1.1.",
-    "Measure across the CDOOR coil, X5-1-1:3 to CDOOR 14: about 0 V with a live feed, so test its return side."
+    "ISKD4 on and ISKD5 off point at the CDOOR contacts. Follow them to the CDOOR coil on sheet 7: X5-1-1:3 is live and CDOOR 14 is dead against TC-X1.1.",
+    "Measure across the CDOOR coil, X5-1-1:3 to CDOOR 14: the full 120 V with the relay dropped, so the coil itself is open."
    ]
   }
  ]
