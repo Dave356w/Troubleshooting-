@@ -285,6 +285,7 @@ ol.seq li{margin:2px 0;font-size:13px}
 }
 /* tall narrow screens: print on top, panel below */
 @media (max-width:900px) and (orientation:portrait){
+  [data-pane="guide"] .guide .acts{flex-wrap:wrap;overflow-x:visible}
   main{display:flex;flex-direction:column}
   .viewer{flex:1 1 auto}
   aside{border-left:0;border-top:1px solid var(--line);height:50%;min-height:210px;max-height:540px}
@@ -354,7 +355,7 @@ ol.seq li{margin:2px 0;font-size:13px}
   .sheetbar{gap:5px;padding:5px 6px}
   .sb-btn{height:40px;min-width:40px;padding:0 8px}
 }
-@media (max-width:360px){ .sb-btn{min-width:36px;padding:0 6px} }
+@media (max-width:360px){ .sb-btn{min-width:36px;padding:0 6px} .sb-prev,.sb-next{display:none} }
 /* reference mode and search */
 .seg .l-short{display:none}
 body.ref .secAct,body.ref #meterHint{display:none}
