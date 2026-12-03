@@ -77,7 +77,7 @@
   "ETSL1": {"d": "Emergency Terminal Speed Limiting switch 1.", "loc": "Drawing legend"},
   "ETSL2": {"d": "Emergency Terminal Speed Limiting switch 2.", "loc": "Drawing legend"},
   "FATL": {"d": "Fatal operation status displayed by the controller.", "loc": "Drawing legend"},
-  "FC": {"d": "Soft-starter fault contact in the safety supply path shown on sheet 8.", "loc": "Drawing legend"},
+  "FC": {"d": "Fault contactor on soft-start units (sheet 2). The soft starter's NO Ready contact 9-11 holds its coil in; its main contacts close the motor delta and its auxiliary replaces SH-OL in the SKD6 string at CRIP X13.5-X13.6 (sheet 8). On inside-delta wiring an open FC does not isolate the motor.", "loc": "Pump starter"},
   "Fuse": {"d": "Overcurrent protection. The print shows the fuse identifier and current rating near the symbol.", "loc": "Schematic symbol"},
   "GCIO360": {"d": "Main processor board mounted on the CRIPHNA. It runs the elevator control software.", "loc": "Control cabinet"},
   "GROUP24V-CRIP": {"d": "24 VDC group supply rail shown after SI4 on the TDC power-supply sheet.", "loc": "Control cabinet"},
