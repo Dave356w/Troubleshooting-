@@ -1383,7 +1383,8 @@
     8,
     3132,
     1538
-   ]
+   ],
+   "code": "Error 110 Motor overload: logged when the motor overload trips or the motor overheats (field-verified). Not 108: that is hydraulic oil over-temperature from the thermistor."
   }
  },
  "refs": [
@@ -1560,7 +1561,7 @@
    "id": "HX6",
    "element": "motor_temp",
    "level": "Standard",
-   "debrief": "The motor thermostat is open. SKD5 stays lit while SKD6 goes dark. The reading at CRIP X13.7 separates the thermostat from the upstream SH overload contact.",
+   "debrief": "The motor thermostat is open. SKD5 stays lit while SKD6 goes dark. The reading at CRIP X13.7 separates the thermostat from the upstream SH overload contact. The controller logs error 110 (motor overload), which covers an overheated motor. Don't confuse it with 108 (over temp hyd), which comes from the oil thermistor, a separate sensor.",
    "routes": [
     "Measure CRIP X13.7 and X13.8 against 0VAC-CRIP. The first is live and the second is dead.",
     "Measure across CRIP X13.7 and X13.8 to see the voltage drop across the thermostat section."
