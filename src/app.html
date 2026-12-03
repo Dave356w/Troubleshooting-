@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="light only">
 <title>Safety Circuit Trainer</title>
 <!--__PWA__-->
 <style>
-:root{
+:root{ color-scheme:light;
   --bg:#f4f5f7; --panel:#ffffff; --ink:#111827; --ink2:#4b5563; --ink3:#596170; --line:#e5e7eb; --line2:#d1d5db;
   --accent:#1d4ed8; --accent-ink:#ffffff; --chip:#eef2ff;
   --live:#15803d; --live-bg:#dcfce7; --dead:#b91c1c; --dead-bg:#fee2e2; --ret:#1d4ed8; --ret-bg:#dbeafe;
@@ -16,24 +17,6 @@
   --shadow:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.06);
   --led-on:#39e46f; --led-glow:rgba(57,228,111,.75);
   --sat:env(safe-area-inset-top,0px); --sar:env(safe-area-inset-right,0px); --sab:env(safe-area-inset-bottom,0px); --sal:env(safe-area-inset-left,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0f1115; --panel:#171a21; --ink:#e5e7eb; --ink2:#a3aab8; --ink3:#8a92a3; --line:#262b35; --line2:#343a46;
-    --accent:#6b8cff; --accent-ink:#0b1020; --chip:#1e2433;
-    --live:#4ade80; --live-bg:#12301e; --dead:#f87171; --dead-bg:#3a1517; --ret:#7aa2ff; --ret-bg:#18233d;
-    --cand:#fbbf24; --cand-bg:#3a2d0c; --fault:#e879f9; --ref:#2dd4bf;
-    --lcd:#c9d6bd; --lcd-ink:#1a2414; --stage:#0b0d11; --glass:rgba(23,26,33,.92);
-    --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{ color-scheme:dark;
-    --bg:#0f1115; --panel:#171a21; --ink:#e5e7eb; --ink2:#a3aab8; --ink3:#8a92a3; --line:#262b35; --line2:#343a46;
-    --accent:#6b8cff; --accent-ink:#0b1020; --chip:#1e2433;
-    --live:#4ade80; --live-bg:#12301e; --dead:#f87171; --dead-bg:#3a1517; --ret:#7aa2ff; --ret-bg:#18233d;
-    --cand:#fbbf24; --cand-bg:#3a2d0c; --fault:#e879f9; --ref:#2dd4bf;
-    --lcd:#c9d6bd; --lcd-ink:#1a2414; --stage:#0b0d11; --glass:rgba(23,26,33,.92);
-    --shadow:0 1px 2px rgba(0,0,0,.4);
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overscroll-behavior:none}
@@ -85,15 +68,11 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax
 #viewport.dragging{cursor:grabbing}
 #stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #stage img{display:block;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none;pointer-events:none;background:var(--paper);box-shadow:0 2px 18px rgba(0,0,0,.18)}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #stage img{filter:invert(.92) hue-rotate(180deg)} }
-:root[data-theme="dark"] #stage img{filter:invert(.92) hue-rotate(180deg)}
 #overlay{position:absolute;left:0;top:0;overflow:visible;max-width:none}
 /* names with a description: the print's black ink is shown dark blue (lighten turns black ink to the tint, white paper stays white) */
 #tint{position:absolute;left:0;top:0;pointer-events:none;mix-blend-mode:lighten}
 #tint rect{fill:var(--tint)}
 :root{--tint:#1e40af}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #tint{mix-blend-mode:darken} :root:not([data-theme="light"]){--tint:#93c5fd} }
-:root[data-theme="dark"] #tint{mix-blend-mode:darken} :root[data-theme="dark"]{--tint:#93c5fd}
 #overlay .nohit{pointer-events:none}
 .loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--ink3);font-size:13px;pointer-events:none}
 .zoomctl{position:absolute;right:max(10px,var(--sar));bottom:10px;display:flex;flex-direction:column;gap:6px;z-index:5}
