@@ -1062,7 +1062,8 @@
     7,
     2550,
     2438
-   ]
+   ],
+   "nofault": true
   },
   {
    "id": "coil_cdoor",
@@ -1109,8 +1110,7 @@
     7,
     2550,
     2339
-   ],
-   "nofault": true
+   ]
   },
   {
    "id": "sense_sdoor",
@@ -1578,12 +1578,12 @@
   },
   {
    "id": "HX8",
-   "element": "sdoor_return",
+   "element": "coil_sdoor",
    "level": "Advanced",
-   "debrief": "The SDOOR coil's connection to 0VAC-CRIP is open. Both coil ends read near supply against the verified return, with almost no voltage across the coil. SDOOR drops out and SKD4 goes dark.",
+   "debrief": "The SDOOR relay coil is open. CRIP X17.5, the coil feed, reads full supply and the SDOOR coil return reads 0 V against the verified 0VAC-CRIP, so the full supply is across the coil, yet SDOOR stays dropped. SKD4 goes dark.",
    "routes": [
-    "With the AC return verified, compare the SDOOR coil feed and return on sheet 7. Both are live, locating the loss of continuity on the return side.",
-    "Compare the live CRIP X17.5 feed with the voltage across the SDOOR coil. A live feed and nearly zero volts across the coil point to its return connection."
+    "With the AC return verified, compare the SDOOR coil feed and return on sheet 7. The feed is live and the return side is dead: the only thing between them is the coil.",
+    "Measure across the SDOOR coil, CRIP X17.5 to the coil return: the full supply, but the relay has not picked. A coil with full voltage across it that does not pull in is open."
    ]
   },
   {
