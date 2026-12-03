@@ -1,5 +1,7 @@
 # Safety Circuit Trainer (prototype)
 
+Where this is heading: [docs/FRAMEWORK.md](docs/FRAMEWORK.md) describes the plan for an equipment-specific troubleshooting companion built on these schematics.
+
 An interactive safety-circuit troubleshooting exercise. Pick the elevator from the chip in the header or in the
 start dialog:
 
@@ -34,6 +36,7 @@ Open the GitHub Pages site, or download the offline build (see Files).
 - The HX-NI normal-service safety circuit and door-relay circuits use sheets 5 (TDC power supply), 7 (door locks), and 8 (safety circuit). The complete S44100156 print set is available in the sheet picker.
 - Six CRIPHNA LEDs (SKD1–SKD6) show the phase monitor, pit string, car stops, hoistway locks, car gates, and motor overload/thermostat sections. The simulator uses a 120 VAC supply and the print labels the fused rail 110V-CRIP.
 - Sixteen exercises cover the door-power switch and SI3 fuse, phase monitor, pit stop and pit door, in-car stop, KNA, the car-top stop and car inspection sections, the machine-room inspection switch, front hoistway lock string, SH-OL overload, motor thermostat, a high-resistance front gate contact, a high-resistance stop in the door-coil feed, and an open SDOOR relay coil. The guided pit exercise lets you call the section you can isolate at CRIP X17.1 and X17.2.
+- Error codes (field-verified): error 106 (phase monitor) is logged whenever SKD1 is lost on the CRIP, so an open SI3 or door-power switch logs 106 too. Error 110 (motor overload) is logged when the SH overload trips or the motor thermostat detects an overheated motor. Error 108 (over temp hyd) is the oil thermistor, a separate sensor. Reference mode shows 106 when SKD1 is the first dark LED and 110 when SKD6 is.
 - The exercise assumes TDC power, a three-phase wye-delta starter, front doors only, and the optional JHC2 and rear fixed stop contacts shown fitted. The Miconic HX manual and 330A Hydro I/O Simulation were used to cross-check the indication sequence.
 
 ### MPH II
