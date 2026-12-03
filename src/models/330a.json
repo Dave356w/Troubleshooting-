@@ -1337,7 +1337,8 @@
     8,
     878,
     640
-   ]
+   ],
+   "code": "Error 106 Phase monitor: logged whenever SKD1 is lost on the CRIP (field-verified)"
   },
   "SKD2": {
    "node": "SKD2",
@@ -1509,7 +1510,7 @@
    "id": "HX1",
    "element": "si3",
    "level": "Standard",
-   "debrief": "SI3 is open. CRIP X12.3 still has the AC supply, but 110V-CRIP is dead. All six safety LEDs are dark and neither door-relay branch has supply.",
+   "debrief": "SI3 is open. CRIP X12.3 still has the AC supply, but 110V-CRIP is dead. All six safety LEDs are dark and neither door-relay branch has supply. The CRIP still logs error 106 (phase monitor), because SKD1 is lost, even though RKPH is fine. The code says where the chain was lost, not which device failed.",
    "routes": [
     "Verify X12.3 against X12.4 on sheet 5. Keep the return and measure 110V-CRIP after SI3: 0 V. The SI3 input on the switch side is live, so the open is the fuse.",
     "Compare the dead 110V-CRIP entry on sheet 8 with the live CRIP X12.3 feed. Follow the supply back to SI3 on sheet 5."
@@ -1519,7 +1520,7 @@
    "id": "HX2",
    "element": "rkph",
    "level": "Standard",
-   "debrief": "RKPH is open. 110V-CRIP is live and the output at CRIP X17.1 is dead, so SKD1 and all later LEDs go dark. The separate door-relay feeder still has power.",
+   "debrief": "RKPH is open. 110V-CRIP is live and the output at CRIP X17.1 is dead, so SKD1 and all later LEDs go dark. The separate door-relay feeder still has power. The CRIP logs error 106 (phase monitor), which it records whenever SKD1 is lost.",
    "routes": [
     "Measure 110V-CRIP and CRIP X17.1 against the verified 0VAC-CRIP return.",
     "Measure the voltage drop from 110V-CRIP to CRIP X17.1 across RKPH."
@@ -1590,7 +1591,7 @@
    "id": "HX9",
    "element": "door_power",
    "level": "Standard",
-   "debrief": "The door-power switch's safety supply pole is open. CRIP X12.3 still has the AC supply, but the SI3 input and 110V-CRIP are dead. All six safety LEDs are dark, the same as an open SI3.",
+   "debrief": "The door-power switch's safety supply pole is open. CRIP X12.3 still has the AC supply, but the SI3 input and 110V-CRIP are dead. All six safety LEDs are dark, the same as an open SI3. As with SI3, the CRIP logs error 106 (phase monitor) because SKD1 is lost, not because the phase monitor tripped.",
    "routes": [
     "Verify X12.3 against X12.4 on sheet 5. Then read the SI3 input (switch side): 0 V. The open is before the fuse.",
     "Measure across CRIP X12.3 and the SI3 input: the full supply across the switch pole."
@@ -1650,7 +1651,7 @@
    "id": "HX15",
    "element": "sh_ol",
    "level": "Standard",
-   "debrief": "The SH-OL pump motor overload contact is open. CRIP X13.5 is live and CRIP X13.6 / X13.7 is dead. Only SKD6 goes dark.",
+   "debrief": "The SH-OL pump motor overload contact is open. CRIP X13.5 is live and CRIP X13.6 / X13.7 is dead. Only SKD6 goes dark. The controller logs error 110 (motor overload), which it records whenever a motor overload trips.",
    "routes": [
     "Only SKD6 is dark: the motor safety section. CRIP X13.5 is live, X13.6 / X13.7 is dead.",
     "Measure across CRIP X13.5 and X13.6: the full supply across the overload contact. (The motor thermostat is after X13.7.)"
