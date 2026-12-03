@@ -1,6 +1,6 @@
 /* Safety Circuit Trainer: offline cache. Source: src/sw.js. build.py fills in the cache name (a hash of
    the site's contents) and the core file list, and writes sw.js next to index.html. */
-const CACHE = "sct-82cc4248935d";
+const CACHE = "sct-bbec1d975eef";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "print/400a/sheet05.png", "print/400a/sheet07.png", "print/400a/sheet08.png", "print/400a/sheet15.png", "print/3300/sheet08.png", "print/3300/sheet13.png", "print/3300/sheet15.png", "print/330a/sheet05.png", "print/330a/sheet07.png", "print/330a/sheet08.png", "print/mph2/sheet04.png", "print/mph2/sheet06.png", "print/mph2/sheet08.png"];
 
 // install: cache the app and the sheets every exercise uses
