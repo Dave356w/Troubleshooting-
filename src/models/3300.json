@@ -47,7 +47,17 @@
    "<b>Sense inputs</b> on the WDPNA and CANCNA (iusk, irecd, iaccd, iuektc, iktc, ikts, ihm, ihw_1, ihc, ic_1, ihcff, isk) are modelled as 22 kΩ loads to 0 V. They are what pulls a dead section down to 0 V.",
    "<b>Simplifications:</b> the on-board diodes are treated as wires, and the switches between pit devices have no test points (the print shows none)."
   ],
-  "ledStyle": "esm"
+  "ledStyle": "esm",
+  "callSections": [
+   {
+    "name": "RUM / RUM1 relays on the CANCNA",
+    "path": "main",
+    "nodes": [
+     "S1B",
+     "REC5"
+    ]
+   }
+  ]
  },
  "nodes": {
   "USK": {
@@ -774,7 +784,7 @@
    "a": "S1B",
    "b": "R1",
    "kind": "contact",
-   "name": "RUM contact on the CANCNA",
+   "name": "RUM relay on the CANCNA (latching; SET coil driven by the board)",
    "sheet": 13,
    "pos": [
     13,
@@ -787,7 +797,7 @@
    "a": "R1",
    "b": "REC5",
    "kind": "contact",
-   "name": "RUM1 contact on the CANCNA",
+   "name": "RUM1 relay on the CANCNA (latching; SET coil driven by the board)",
    "sheet": 13,
    "pos": [
     13,
@@ -1001,7 +1011,8 @@
     13,
     2200,
     3010
-   ]
+   ],
+   "nofault": true
   },
   {
    "id": "jhm",
@@ -1705,12 +1716,12 @@
   },
   {
    "id": "G8",
-   "element": "ktsret",
-   "level": "Return side",
-   "debrief": "The hoistway return wire from KTS-1 back to SKS 5/5 was open. Every landing door contact still read the full 36 V against 0V, because the open was after them, on the conductor that brings the chain back to the WDPNA. The return terminal, WDPNA SKS 5/5, read 0 V. Testing only the door contacts finds nothing wrong: the reading on the return terminal is what isolates it.",
+   "element": "rum",
+   "level": "Relay coil",
+   "debrief": "The SET coil of the RUM relay on the CANCNA was open, so the latching relay could not be set and its contact stayed open. The ESM showed *___ (IUSK live, ISPT dead). CANCNA SKC 1/18 read 36 V against 0V, but REC1 5/12 read 0 V. Only the RUM and RUM1 contacts sit between those two terminals. Their SET/RESET coils are driven by transistors on the CANCNA (sheet 23, S41326408 p11) and have no field terminals, so you can't measure the coil. You call the RUM/RUM1 section, and in the field that means the CANCNA board.",
    "routes": [
-    "The ESM shows **__ (ISPT live, RTS/IKTS dead). KTS-n in, KTS-2 in and KTS-1 out all read 36 V against 0V. WDPNA SKS 5/5 reads 0 V. Measure across KTS-1 out to SKS 5/5: the full 36 V.",
-    "Start at the WDPNA: SKS 4/5 (out to the hoistway) is live and SKS 5/5 (back from it) is dead. Then go to the bottom landing: KTS-1 out is live, so the open is on the return conductor, not in a door contact."
+    "*___ puts the open before ISPT. WDPNA SKC 1/18 and CANCNA SKC 1/18 are live; REC1 5/12 is dead. Only RUM and RUM1 are between them.",
+    "Measure across CANCNA SKC 1/18 and REC1 5/12: the full 36 V. The relays are latched open, and their coils (sheet 23) are on the board with no test points, so call the RUM/RUM1 section."
    ]
   },
   {
