@@ -1,5 +1,7 @@
 # Safety Circuit Trainer (prototype)
 
+Where this is heading: [docs/FRAMEWORK.md](docs/FRAMEWORK.md) describes the plan for an equipment-specific troubleshooting companion built on these schematics.
+
 An interactive safety-circuit troubleshooting exercise. Pick the elevator from the chip in the header or in the
 start dialog:
 
